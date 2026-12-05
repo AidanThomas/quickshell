@@ -85,6 +85,19 @@ Item {
                 WorkspacesWidget { id: workspacesWidget }
             }
 
+            WidgetIsland {
+                id: activeContextIsland
+
+                visible: topBar.layoutMode !== LayoutPolicy.Minimum
+                hoverEnabled: false
+                horizontalPadding: 10
+
+                WindowTitleWidget {
+                    id: windowTitleWidget
+                    compact: topBar.layoutMode === LayoutPolicy.Compact
+                }
+            }
+
             // Ambient information belongs to the regional material without
             // pretending to be another interactive capsule.
             Item {
