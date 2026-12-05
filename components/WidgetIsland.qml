@@ -1,6 +1,7 @@
 import qs.config
 
 import QtQuick
+import QtQuick.Shapes
 
 Item {
     id: root
@@ -70,57 +71,61 @@ Item {
         )
         readonly property real interiorRadius: Math.max(0, Theme.islandRadius - Theme.islandBorderWidth)
 
-        Rectangle {
-            anchors {
-                top: parent.top
-                bottom: parent.bottom
-                left: parent.left
-            }
-            width: parent.interiorLeadingWidth
-            radius: parent.interiorRadius
-            color: root.leadingSectionColor
+        Shape {
+            id: sectionBackground
+            anchors.fill: parent
 
-            Rectangle {
-                anchors {
-                    top: parent.top
-                    right: parent.right
-                    bottom: parent.bottom
+            readonly property real split: parent.interiorLeadingWidth
+            readonly property real corner: parent.interiorRadius
+
+            ShapePath {
+                strokeWidth: -1
+                fillColor: root.leadingSectionColor
+                startX: sectionBackground.corner
+                startY: 0
+                PathLine { x: sectionBackground.split; y: 0 }
+                PathLine { x: sectionBackground.split; y: sectionBackground.height }
+                PathLine { x: sectionBackground.corner; y: sectionBackground.height }
+                PathArc {
+                    x: 0
+                    y: sectionBackground.height - sectionBackground.corner
+                    radiusX: sectionBackground.corner
+                    radiusY: sectionBackground.corner
                 }
-                width: Math.min(parent.width, parent.parent.interiorRadius)
-                color: parent.color
-            }
-        }
-
-        Rectangle {
-            anchors {
-                top: parent.top
-                bottom: parent.bottom
-                right: parent.right
-            }
-            width: Math.max(0, parent.width - parent.interiorLeadingWidth)
-            radius: parent.interiorRadius
-            color: root.surfaceColor
-
-            Rectangle {
-                anchors {
-                    top: parent.top
-                    left: parent.left
-                    bottom: parent.bottom
+                PathLine { x: 0; y: sectionBackground.corner }
+                PathArc {
+                    x: sectionBackground.corner
+                    y: 0
+                    radiusX: sectionBackground.corner
+                    radiusY: sectionBackground.corner
                 }
-                width: Math.min(parent.width, parent.parent.interiorRadius)
-                color: parent.color
             }
-        }
 
-        Rectangle {
-            anchors {
-                top: parent.top
-                bottom: parent.bottom
+            ShapePath {
+                strokeWidth: -1
+                fillColor: root.surfaceColor
+                startX: sectionBackground.split
+                startY: 0
+                PathLine { x: sectionBackground.width - sectionBackground.corner; y: 0 }
+                PathArc {
+                    x: sectionBackground.width
+                    y: sectionBackground.corner
+                    radiusX: sectionBackground.corner
+                    radiusY: sectionBackground.corner
+                }
+                PathLine {
+                    x: sectionBackground.width
+                    y: sectionBackground.height - sectionBackground.corner
+                }
+                PathArc {
+                    x: sectionBackground.width - sectionBackground.corner
+                    y: sectionBackground.height
+                    radiusX: sectionBackground.corner
+                    radiusY: sectionBackground.corner
+                }
+                PathLine { x: sectionBackground.split; y: sectionBackground.height }
+                PathLine { x: sectionBackground.split; y: 0 }
             }
-            x: parent.interiorLeadingWidth - width
-            width: 1
-            color: root.surfaceColor
-            opacity: 0.72
         }
     }
 
