@@ -27,6 +27,8 @@ Item {
         "media.pause": "pause-fill-mask.svg",
         "media.play": "play-fill-mask.svg",
         "media.previous": "skip-back-fill-mask.svg",
+        // Keep a dedicated asset URL so Qt does not reuse an older rasterized mask.
+        "navigation.search": "magnifying-glass-mask.svg",
         "navigation.next": "caret-right-fill-mask.svg",
         "navigation.previous": "caret-left-fill-mask.svg",
         "notifications.default": "bell-fill-mask.svg",

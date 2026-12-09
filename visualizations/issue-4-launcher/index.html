@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Issue #4 — Launcher concepts</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f5f7ff;
+      --muted: #aab2c5;
+      --cyan: #2debff;
+      --blue: #7c6cff;
+      --amber: #ffcc33;
+      --red: #ff4d78;
+      --surface: rgba(17, 22, 33, .91);
+      --raised: rgba(28, 34, 48, .95);
+      --island: rgba(21, 25, 36, .83);
+      --edge: rgba(255, 255, 255, .15);
+      --edge-soft: rgba(255, 255, 255, .08);
+      --shadow: 0 28px 80px rgba(0, 0, 0, .52);
+      --mono: "Roboto Mono", "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      color: var(--ink);
+      font: 16px/1.45 var(--mono);
+      background: #080b12;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .page {
+      min-height: 100vh;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(45, 235, 255, .08), transparent 28rem),
+        radial-gradient(circle at 84% 74%, rgba(124, 108, 255, .11), transparent 34rem),
+        #080b12;
+    }
+    .intro {
+      width: min(1180px, 100%);
+      margin: 0 auto 18px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 28px;
+      align-items: end;
+    }
+    .eyebrow { margin: 0 0 8px; color: var(--cyan); font-size: .78rem; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(1.55rem, 3vw, 2.45rem); line-height: 1.12; letter-spacing: -.055em; }
+    .intro-copy { max-width: 720px; margin: 10px 0 0; color: var(--muted); font-family: system-ui, sans-serif; }
+    .concept-tabs { display: flex; padding: 4px; gap: 4px; border: 1px solid var(--edge-soft); border-radius: 12px; background: rgba(255,255,255,.035); }
+    .concept-tab {
+      border: 0; border-radius: 8px; padding: 9px 13px; cursor: pointer; background: transparent;
+      color: var(--muted); font-size: .8rem; transition: 140ms ease;
+    }
+    .concept-tab:hover { color: var(--ink); background: rgba(255,255,255,.05); }
+    .concept-tab.active { color: #081015; background: var(--cyan); box-shadow: 0 0 22px rgba(45,235,255,.22); }
+    .stage {
+      width: min(1180px, 100%);
+      min-height: 690px;
+      margin: auto;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--edge);
+      border-radius: 22px;
+      background:
+        linear-gradient(180deg, rgba(2,5,12,.14), rgba(2,4,9,.7)),
+        radial-gradient(ellipse at 65% 45%, rgba(31,56,85,.2), transparent 30%),
+        linear-gradient(135deg, #141b27 0%, #0d1018 48%, #171020 100%);
+      box-shadow: 0 30px 100px rgba(0,0,0,.36), inset 0 1px rgba(255,255,255,.05);
+    }
+    .wallpaper-lines { position: absolute; inset: 0; opacity: .28; pointer-events: none; }
+    .wallpaper-lines::before, .wallpaper-lines::after { content: ""; position: absolute; border: 1px solid rgba(82,151,196,.15); transform: rotate(-24deg); }
+    .wallpaper-lines::before { width: 720px; height: 280px; right: -160px; top: 180px; }
+    .wallpaper-lines::after { width: 460px; height: 150px; right: 90px; top: 245px; }
+    .bar {
+      position: absolute; z-index: 2; inset: 0 0 auto; height: 52px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 8px; border-bottom: 1px solid rgba(255,255,255,.06); background: rgba(17,22,32,.28); backdrop-filter: blur(20px);
+    }
+    .bar-group { display: flex; align-items: center; gap: 10px; padding: 4px 8px; border: 1px solid rgba(255,255,255,.07); border-radius: 14px; background: rgba(17,22,32,.32); }
+    .bar-group.center { position: absolute; left: 50%; transform: translateX(-50%); }
+    .pill { height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 11px; border: 1px solid var(--edge-soft); border-radius: 17px; background: var(--island); color: var(--muted); font-size: .73rem; }
+    .workspace { gap: 7px; }
+    .workspace i { width: 7px; height: 7px; border-radius: 4px; background: #566071; }
+    .workspace i:first-child { width: 19px; background: var(--cyan); box-shadow: 0 0 12px rgba(45,235,255,.46); }
+    .origin { padding: 0; width: 34px; justify-content: center; color: var(--cyan); border-color: rgba(45,235,255,.3); background: rgba(45,235,255,.1); }
+    .symbol { width: 16px; height: 16px; display: block; }
+    .desktop-note { position: absolute; left: 28px; bottom: 25px; color: rgba(170,178,197,.5); font-size: .7rem; letter-spacing: .08em; }
+    .concept { display: none; position: absolute; z-index: 4; }
+    .concept.active { display: block; animation: reveal 240ms cubic-bezier(.2,.8,.2,1); }
+    @keyframes reveal { from { opacity: 0; transform: translateY(-8px) scale(.988); } }
+    .glass {
+      border: 1px solid var(--edge); background: var(--surface); backdrop-filter: blur(30px) saturate(130%);
+      box-shadow: var(--shadow), inset 0 1px rgba(255,255,255,.055); border-radius: 0 16px 16px 16px;
+    }
+    .connector { position: absolute; top: -14px; left: 18px; width: 36px; height: 15px; background: var(--surface); border: 1px solid var(--edge); border-bottom: 0; border-radius: 10px 10px 0 0; }
+    .compact { top: 60px; left: 18px; width: 420px; }
+    .canvas { top: 68px; left: 50%; width: min(780px, calc(100% - 64px)); transform: translateX(-50%); border-radius: 16px; }
+    .canvas.active { animation-name: revealCanvas; }
+    @keyframes revealCanvas { from { opacity: 0; transform: translateX(-50%) translateY(-10px) scale(.988); } }
+    .canvas .connector { left: 24px; }
+    .hybrid { top: 60px; left: 18px; width: min(690px, calc(100% - 36px)); }
+    .search-wrap { display: flex; align-items: center; gap: 11px; margin: 12px; padding: 0 14px; height: 48px; border: 1px solid rgba(45,235,255,.34); border-radius: 10px; background: rgba(5,10,17,.55); box-shadow: inset 0 0 24px rgba(45,235,255,.025); }
+    .search-wrap:focus-within { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(45,235,255,.1); }
+    .search-icon { color: var(--cyan); flex: none; }
+    .search { width: 100%; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: .95rem; }
+    .search::placeholder { color: #758095; }
+    kbd { border: 1px solid var(--edge); border-bottom-color: rgba(255,255,255,.25); border-radius: 5px; padding: 2px 6px; color: var(--muted); background: rgba(255,255,255,.05); font: .68rem var(--mono); }
+    .mode-row { display: flex; gap: 6px; padding: 0 12px 10px; overflow-x: auto; }
+    .mode { border: 1px solid transparent; border-radius: 7px; background: transparent; padding: 6px 9px; color: var(--muted); font-size: .7rem; white-space: nowrap; cursor: pointer; }
+    .mode.active { color: var(--cyan); border-color: rgba(45,235,255,.24); background: rgba(45,235,255,.075); }
+    .results { padding: 0 8px 9px; }
+    .section-label { padding: 8px 10px 6px; color: #7d8799; font-size: .66rem; letter-spacing: .11em; text-transform: uppercase; }
+    .result { display: grid; grid-template-columns: 38px 1fr auto; align-items: center; gap: 11px; min-height: 54px; padding: 7px 10px; border: 1px solid transparent; border-radius: 9px; }
+    .result.selected { border-color: rgba(45,235,255,.28); background: linear-gradient(90deg, rgba(45,235,255,.11), rgba(124,108,255,.06)); }
+    .result-icon { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--edge-soft); border-radius: 9px; color: var(--ink); background: rgba(255,255,255,.055); font-weight: 700; font-size: .78rem; }
+    .result-icon.blue { color: #b9b1ff; background: rgba(124,108,255,.16); }
+    .result-icon.cyan { color: var(--cyan); background: rgba(45,235,255,.1); }
+    .result-icon.amber { color: var(--amber); background: rgba(255,204,51,.1); }
+    .result-title { font-size: .8rem; }
+    .result-meta { margin-top: 2px; color: var(--muted); font-size: .66rem; }
+    .result-action { color: #7f899b; font-size: .65rem; }
+    .footer { display: flex; justify-content: space-between; gap: 16px; padding: 10px 14px 12px; border-top: 1px solid var(--edge-soft); color: #7f899b; font-size: .65rem; }
+    .footer span { display: flex; gap: 10px; align-items: center; }
+    .canvas-grid { display: grid; grid-template-columns: 1fr 220px; border-top: 1px solid var(--edge-soft); }
+    .canvas .results { padding: 8px; }
+    .context-pane { padding: 18px; border-left: 1px solid var(--edge-soft); background: rgba(255,255,255,.018); }
+    .preview-icon { display: grid; place-items: center; width: 58px; height: 58px; margin-bottom: 18px; border: 1px solid rgba(124,108,255,.35); border-radius: 15px; color: #c9c4ff; background: rgba(124,108,255,.18); font-size: 1.15rem; font-weight: 800; }
+    .context-pane h3 { margin: 0 0 5px; font-size: .9rem; }
+    .context-pane p { margin: 0 0 18px; color: var(--muted); font-size: .68rem; }
+    .context-stat { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--edge-soft); color: var(--muted); font-size: .66rem; }
+    .context-stat b { color: var(--ink); font-weight: 500; }
+    .scope-rail { display: flex; gap: 6px; margin: 0 12px 11px; padding: 4px; border: 1px solid var(--edge-soft); border-radius: 9px; background: rgba(0,0,0,.12); }
+    .scope-rail .mode { flex: 1; text-align: center; }
+    .hybrid-body { display: grid; grid-template-columns: minmax(0, 1fr) 200px; }
+    .quick-panel { margin: 8px 10px 12px 0; padding: 10px; border: 1px solid var(--edge-soft); border-radius: 10px; background: rgba(255,255,255,.025); }
+    .quick-title { color: #7d8799; font-size: .64rem; letter-spacing: .1em; text-transform: uppercase; }
+    .quick-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: var(--muted); font-size: .67rem; }
+    .quick-row i { width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); }
+    .quick-row:nth-child(3) i { background: var(--blue); }
+    .quick-row:nth-child(4) i { background: var(--amber); }
+    .state-panel { display: none; min-height: 250px; place-items: center; padding: 35px; text-align: center; }
+    .state-panel.show { display: grid; }
+    .state-orbit { width: 38px; height: 38px; margin: 0 auto 14px; border: 2px solid rgba(45,235,255,.18); border-top-color: var(--cyan); border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .state-panel h3 { margin: 0 0 7px; font-size: .85rem; }
+    .state-panel p { max-width: 320px; margin: 0; color: var(--muted); font: .75rem/1.5 system-ui, sans-serif; }
+    .state-controls { width: min(1180px, 100%); margin: 14px auto 0; display: flex; justify-content: space-between; gap: 20px; align-items: center; }
+    .rationale { color: var(--muted); font: .83rem/1.45 system-ui, sans-serif; }
+    .rationale strong { color: var(--ink); }
+    .state-buttons { display: flex; gap: 6px; flex: none; }
+    .state-button { border: 1px solid var(--edge-soft); border-radius: 8px; padding: 7px 9px; cursor: pointer; color: var(--muted); background: rgba(255,255,255,.035); font-size: .69rem; }
+    .state-button.active { color: var(--ink); border-color: rgba(45,235,255,.35); background: rgba(45,235,255,.08); }
+    .recommendation { color: var(--cyan); }
+    @media (max-width: 760px) {
+      .page { padding: 14px; }
+      .intro { grid-template-columns: 1fr; gap: 14px; }
+      .concept-tabs { width: 100%; }
+      .concept-tab { flex: 1; padding-inline: 5px; }
+      .stage { min-height: 650px; }
+      .bar-group.center, .bar-right .pill:not(:last-child), .active-app { display: none; }
+      .compact, .hybrid { left: 10px; width: calc(100% - 20px); }
+      .canvas { width: calc(100% - 20px); }
+      .canvas-grid, .hybrid-body { grid-template-columns: 1fr; }
+      .context-pane, .quick-panel { display: none; }
+      .state-controls { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="intro">
+      <div>
+        <p class="eyebrow">Issue #4 · Application launcher + search</p>
+        <h1>Three shell-native directions</h1>
+        <p class="intro-copy">Each concept begins at the compact navigation origin, prioritises keyboard input, and keeps applications, windows, commands, and actions in one predictable reading order.</p>
+      </div>
+      <nav class="concept-tabs" aria-label="Launcher concepts">
+        <button class="concept-tab" data-concept="compact">A · Tether</button>
+        <button class="concept-tab" data-concept="canvas">B · Command deck</button>
+        <button class="concept-tab active" data-concept="hybrid">C · Adaptive</button>
+      </nav>
+    </header>
+
+    <section class="stage" aria-label="Interactive desktop mockup">
+      <div class="wallpaper-lines"></div>
+      <div class="bar">
+        <div class="bar-group">
+          <div class="pill workspace" aria-label="Workspace 1"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="pill origin" title="Search and launch">
+            <svg class="symbol" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5" stroke="currentColor" stroke-width="2"/><path d="m15 15 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="pill active-app">◆&nbsp; Code</div>
+        </div>
+        <div class="bar-group center"><div class="pill">Ⅱ&nbsp; Tycho · Awake</div></div>
+        <div class="bar-group bar-right"><div class="pill">◉&nbsp; 42%</div><div class="pill">♧</div><div class="pill">14:42</div></div>
+      </div>
+
+      <section class="concept compact glass" data-panel="compact">
+        <div class="connector"></div>
+        <div class="search-wrap">
+          <svg class="symbol search-icon" viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="5.5" stroke="currentColor" stroke-width="2"/><path d="m15 15 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input class="search" value="fire" aria-label="Tether search" autocomplete="off"><kbd>esc</kbd>
+        </div>
+        <div class="mode-row"><button class="mode active">Everything</button><button class="mode">Apps</button><button class="mode">Windows</button><button class="mode">Actions</button></div>
+        <div class="live-content">
+          <div class="results">
+            <div class="section-label">Best match</div>
+            <div class="result selected"><span class="result-icon amber">F</span><span><div class="result-title">Firefox</div><div class="result-meta">Application · Web browser</div></span><span class="result-action">Launch</span></div>
+            <div class="section-label">Windows + actions</div>
+            <div class="result"><span class="result-icon blue">2</span><span><div class="result-title">Firefox — Issue #4</div><div class="result-meta">Browser workspace · Window</div></span><span class="result-action">Switch</span></div>
+            <div class="result"><span class="result-icon cyan">›_</span><span><div class="result-title">Run “fire” in terminal</div><div class="result-meta">Explicit command mode required</div></span><span class="result-action">⌘ Enter</span></div>
+          </div>
+          <div class="footer"><span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span><span><kbd>Enter</kbd> Open</span></div>
+        </div>
+        <div class="state-panel"></div>
+      </section>
+
+      <section class="concept canvas glass" data-panel="canvas">
+        <div class="connector"></div>
+        <div class="search-wrap">
+          <svg class="symbol search-icon" viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="5.5" stroke="currentColor" stroke-width="2"/><path d="m15 15 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input class="search" value="fire" aria-label="Command deck search" autocomplete="off"><kbd>super</kbd><kbd>space</kbd>
+        </div>
+        <div class="mode-row"><button class="mode active">All sources</button><button class="mode">Applications</button><button class="mode">Open windows</button><button class="mode">Workspaces</button><button class="mode">Commands</button></div>
+        <div class="live-content">
+          <div class="canvas-grid">
+            <div class="results">
+              <div class="section-label">Results · 5</div>
+              <div class="result selected"><span class="result-icon amber">F</span><span><div class="result-title">Firefox</div><div class="result-meta">Application · Recently used</div></span><kbd>enter</kbd></div>
+              <div class="result"><span class="result-icon blue">2</span><span><div class="result-title">Firefox — Issue #4</div><div class="result-meta">Window · Browser workspace</div></span><span class="result-action">Switch</span></div>
+              <div class="result"><span class="result-icon blue">4</span><span><div class="result-title">Firefox — Documentation</div><div class="result-meta">Window · Reference workspace</div></span><span class="result-action">Switch</span></div>
+              <div class="result"><span class="result-icon cyan">›_</span><span><div class="result-title">Enter command mode</div><div class="result-meta">Commands are never inferred from plain search</div></span><span class="result-action">Type &gt;</span></div>
+            </div>
+            <aside class="context-pane">
+              <div class="preview-icon">F</div><h3>Firefox</h3><p>Fast, private web browser</p>
+              <div class="context-stat"><span>Source</span><b>Application</b></div><div class="context-stat"><span>Open windows</span><b>2</b></div><div class="context-stat"><span>Workspace</span><b>Browser</b></div>
+            </aside>
+          </div>
+          <div class="footer"><span><kbd>tab</kbd> Change source</span><span><kbd>enter</kbd> Launch <kbd>esc</kbd> Close</span></div>
+        </div>
+        <div class="state-panel"></div>
+      </section>
+
+      <section class="concept hybrid glass active" data-panel="hybrid">
+        <div class="connector"></div>
+        <div class="search-wrap">
+          <svg class="symbol search-icon" viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="5.5" stroke="currentColor" stroke-width="2"/><path d="m15 15 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input class="search" value="fire" aria-label="Adaptive search" autocomplete="off"><kbd>esc</kbd>
+        </div>
+        <div class="scope-rail"><button class="mode active">Everything</button><button class="mode">Applications</button><button class="mode">Windows</button><button class="mode">Actions</button></div>
+        <div class="live-content">
+          <div class="hybrid-body">
+            <div class="results">
+              <div class="section-label">Best match</div>
+              <div class="result selected"><span class="result-icon amber">F</span><span><div class="result-title">Firefox</div><div class="result-meta">Application · 2 windows open</div></span><span class="result-action">Launch</span></div>
+              <div class="section-label">Continue in open work</div>
+              <div class="result"><span class="result-icon blue">2</span><span><div class="result-title">Issue #4 · Firefox</div><div class="result-meta">Browser workspace</div></span><span class="result-action">Switch</span></div>
+              <div class="result"><span class="result-icon blue">4</span><span><div class="result-title">MDN · Firefox</div><div class="result-meta">Reference workspace</div></span><span class="result-action">Switch</span></div>
+            </div>
+            <aside class="quick-panel"><span class="quick-title">Related routes</span><div class="quick-row"><i></i>New private window</div><div class="quick-row"><i></i>Move window here</div><div class="quick-row"><i></i>Search the web</div></aside>
+          </div>
+          <div class="footer"><span><kbd>↑</kbd><kbd>↓</kbd> Navigate <kbd>tab</kbd> Routes</span><span><kbd>enter</kbd> Open <kbd>ctrl</kbd><kbd>enter</kbd> Alternate</span></div>
+        </div>
+        <div class="state-panel"></div>
+      </section>
+
+      <div class="desktop-note">LIVE DESKTOP · SURFACE MOCKUP</div>
+    </section>
+
+    <div class="state-controls">
+      <div class="rationale" id="rationale"><strong class="recommendation">Recommended.</strong> Adaptive stays visibly tethered to navigation, remains fast for the common case, and earns extra width only when windows or routes add real value.</div>
+      <div class="state-buttons" aria-label="Preview states">
+        <button class="state-button active" data-state="results">Results</button>
+        <button class="state-button" data-state="loading">Loading</button>
+        <button class="state-button" data-state="empty">Empty</button>
+        <button class="state-button" data-state="none">No match</button>
+      </div>
+    </div>
+  </main>
+  <script>
+    const copy = {
+      compact: '<strong>A · Tether.</strong> The smallest footprint and clearest physical origin. Best for speed and low distraction, but mixed sources become cramped and window context is harder to scan.',
+      canvas: '<strong>B · Command deck.</strong> The strongest overview and clearest source separation. Best for power users and many results, but its centred geometry weakens the relationship to the left-side origin.',
+      hybrid: '<strong class="recommendation">Recommended.</strong> Adaptive stays visibly tethered to navigation, remains fast for the common case, and earns extra width only when windows or routes add real value.'
+    };
+    const tabs = [...document.querySelectorAll('.concept-tab')];
+    const panels = [...document.querySelectorAll('.concept')];
+    const stateButtons = [...document.querySelectorAll('.state-button')];
+    let activeConcept = 'hybrid';
+
+    function setConcept(name) {
+      activeConcept = name;
+      tabs.forEach(t => t.classList.toggle('active', t.dataset.concept === name));
+      panels.forEach(p => p.classList.toggle('active', p.dataset.panel === name));
+      document.querySelector('#rationale').innerHTML = copy[name];
+      setState('results');
+      requestAnimationFrame(() => document.querySelector(`[data-panel="${name}"] .search`).focus());
+    }
+
+    function setState(state) {
+      stateButtons.forEach(b => b.classList.toggle('active', b.dataset.state === state));
+      const panel = document.querySelector(`[data-panel="${activeConcept}"]`);
+      const live = panel.querySelector('.live-content');
+      const statePanel = panel.querySelector('.state-panel');
+      if (state === 'results') {
+        live.style.display = '';
+        statePanel.classList.remove('show');
+        return;
+      }
+      live.style.display = 'none';
+      statePanel.classList.add('show');
+      const states = {
+        loading: '<div><div class="state-orbit"></div><h3>Checking open windows</h3><p>Applications remain searchable while the optional window source reconnects.</p></div>',
+        empty: '<div><h3>Start anywhere</h3><p>Search applications and open windows, or type <kbd>&gt;</kbd> to explicitly enter command mode.</p></div>',
+        none: '<div><h3>No matches for “firetrail”</h3><p>Try fewer words. No command will run unless command mode is explicitly requested.</p></div>'
+      };
+      statePanel.innerHTML = states[state];
+    }
+
+    tabs.forEach(tab => tab.addEventListener('click', () => setConcept(tab.dataset.concept)));
+    stateButtons.forEach(button => button.addEventListener('click', () => setState(button.dataset.state)));
+    document.querySelectorAll('.mode').forEach(button => button.addEventListener('click', () => {
+      const group = button.parentElement;
+      group.querySelectorAll('.mode').forEach(item => item.classList.remove('active'));
+      button.classList.add('active');
+    }));
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') document.activeElement.blur();
+      if (event.altKey && ['1','2','3'].includes(event.key)) setConcept(['compact','canvas','hybrid'][Number(event.key)-1]);
+    });
+  </script>
+</body>
+</html>

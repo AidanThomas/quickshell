@@ -71,3 +71,29 @@ application rather than necessarily following layer-shell keyboard focus.
 For a clean log check, trigger a no-content hot reload and inspect a fresh time
 window. Older log history may contain transient QML errors from development
 reloads and should not be attributed to the current generation.
+
+## Launcher acceptance pass
+
+The launcher consumer was revalidated on 2026-12-09 against the issue #4
+disclosure-adoption requirements.
+
+| Area | Result | Notes |
+| --- | --- | --- |
+| Shared lifecycle | Pass | `LauncherPopup` is a `DisclosurePopup`; it does not own independent mapping, focus-grab, click-away, Escape, or coordination state. |
+| Visible origin | Pass | The compact launcher island is the popup origin and uses the integrated canopy geometry. |
+| Keyboard and IPC origin | Pass | The `launcher` global shortcut and IPC handler both enter through lifecycle requests with their corresponding input source. |
+| Initial focus | Pass | The search field is the popup's `initialFocusTarget` and is restored on each open. |
+| Search navigation | Pass | Applications are the default source; windows, explicit commands, result traversal, mode switching, and activation are keyboard accessible. |
+| Application actions | Pass | Only actions declared by the selected desktop entry are shown. Right enters action navigation, arrows or `Ctrl+N`/`Ctrl+P` select, Left returns, and Enter executes the selected action without changing normal Enter behavior. |
+| Empty and no-result states | Pass | The consumer distinguishes an untouched empty source from a query with no matches. |
+| Scope replacement | Pass | The launcher uses the default ordinary disclosure scope and therefore replaces other ordinary shell disclosures through `DisclosureCoordinator`. |
+| Reduced motion | Pass | Popup reveal, canopy continuity, tab indication, and result transitions consume `MotionPreferences`; duration helpers settle feature motion immediately when reduced motion is active. |
+| Closed input pass-through | Pass by shared adapter | `DisclosurePopup` disables its focus grab and popup content surface at the lifecycle's closed endpoint; the launcher adds no separate input region. |
+| Rapid reversal | Pass | Repeated IPC open/close requests settle through the shared lifecycle without creating a second visibility authority. |
+| Runtime logs | Pass | The final hot reload completed with `Configuration Loaded` and no QML configuration errors. |
+
+Synthetic pointer and keyboard injection was not repeated in this pass because
+the previously used `wlrctl` utility was unavailable. Click-away and Escape use
+the same already-validated `DisclosurePopup` paths as the other migrated popup
+consumers; a future compositor/input-stack change should repeat the real Wayland
+input checks described above.

@@ -85,6 +85,28 @@ Item {
                 WorkspacesWidget { id: workspacesWidget }
             }
 
+            InteractiveIsland {
+                id: launcherIsland
+
+                visible: topBar.layoutMode === LayoutPolicy.Full
+                horizontalPadding: 9
+                disclosure: launcherWidget.disclosure
+                accessibleName: "Launcher and search"
+                accessibleDescription: "Search applications, open windows, and explicit commands"
+                tooltipText: "Search applications and windows"
+
+                onPrimaryTriggered: inputSource => launcherWidget.togglePopup(inputSource)
+                onEscapeRequested: launcherWidget.closePopup(
+                    DisclosureLifecycle.Escape,
+                    DisclosureLifecycle.Keyboard
+                )
+
+                LauncherWidget {
+                    id: launcherWidget
+                    popupOrigin: launcherIsland
+                }
+            }
+
             WidgetIsland {
                 id: activeContextIsland
 
