@@ -279,12 +279,12 @@ behavioral expectations, not final widget layouts.
 | Workspaces | Select the represented workspace. | Arrow-key navigation within the workspace group; scrolling may navigate adjacent workspaces only if adopted and disclosed. | Future workspace/window overview from its own explicit origin. |
 | Launcher | Open or close search. | Global shortcut invokes the same state and focus destination. | Application, window, command, and action search. |
 | Focused application | Open application or window actions if provided; otherwise remain non-interactive. | No hidden action while it is only contextual text. | Future window switching or application actions. |
-| Media | Open or close media details. | Visible play/pause in the expanded surface; secondary activation may accelerate play/pause when disclosed. | Metadata, seeking, transport, player selection, and supported volume. |
+| Spotify / audio activity | Open or close Spotify details when Spotify is available; otherwise toggle the retained generic MPRIS player. | Secondary activation accelerates play/pause for Spotify or the retained fallback player. | Spotify metadata, seeking, transport, and supported volume; no expanded destination for generic sources. |
 | Notifications | Open or close notification history. | DND remains visibly controllable in the surface; secondary activation may accelerate it when disclosed. | Notification history, grouping, actions, and DND. |
 | Audio | Open or close audio controls when activating unclaimed island space. | Explicit microphone and speaker mute targets; scrolling output adjusts volume with visible feedback. | Volume, devices, and application streams. |
 | Clock | Open or close calendar/time details when that surface exists. | No hidden secondary action by default. | Calendar and time surface. |
 | System status | Open or close system controls. | Exceptional compact states may expose a clearly targeted safe action, but do not change the origin's general meaning. | Connectivity, privacy, tray, settings routes, and session controls. |
-| Ambient visualization | No action unless a destination is intentionally assigned. | No hover or focus treatment while read-only. | None by default. |
+| Ambient visualization | Shares the centre audio origin and toggles the retained generic player when Spotify is unavailable. | No metadata or player-selection UI for generic sources. | None without Spotify. |
 
 ## Exceptions and review
 

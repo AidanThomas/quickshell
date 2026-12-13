@@ -7,9 +7,12 @@ AbstractButton {
     id: root
 
     property string iconName: ""
+    property string hoverIconName: ""
     property color iconColor: Theme.textPrimary
     property real iconSize: 16
     property point iconOpticalOffset: Qt.point(0, 0)
+    property bool preserveIconColors: false
+    property bool gradientIconOnHover: false
     property string tooltipText: ""
     property bool unavailable: false
 
@@ -25,7 +28,9 @@ AbstractButton {
 
     background: Rectangle {
         radius: Theme.islandRadius
-        color: (root.down && !root.unavailable) || root.visualFocus
+        color: root.gradientIconOnHover && root.hovered && !root.down && !root.visualFocus
+            ? "transparent"
+            : (root.down && !root.unavailable) || root.visualFocus
             ? Theme.islandSurfaceActive
             : (root.hovered ? Theme.islandSurfaceHover : "transparent")
         border.width: root.visualFocus ? 1 : 0
@@ -40,10 +45,14 @@ AbstractButton {
     }
 
     contentItem: ShellIcon {
-        name: root.iconName
+        name: root.gradientIconOnHover && root.hovered && root.hoverIconName.length > 0
+            ? root.hoverIconName
+            : root.iconName
         color: root.iconColor
         iconSize: root.iconSize
         opticalOffset: root.iconOpticalOffset
+        preserveSourceColors: root.preserveIconColors
+            || (root.gradientIconOnHover && root.hovered)
         unavailable: false
     }
 

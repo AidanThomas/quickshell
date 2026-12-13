@@ -12,6 +12,7 @@ Item {
     property real iconSize: 16
     property point opticalOffset: Qt.point(0, 0)
     property bool unavailable: false
+    property bool preserveSourceColors: false
 
     readonly property var semanticSources: ({
         "action.check": "check-fill-mask.svg",
@@ -24,9 +25,13 @@ Item {
         "calendar.today": "calendar-fill-mask.svg",
         "device.select": "caret-down-fill-mask.svg",
         "media.next": "skip-forward-fill-mask.svg",
+        "media.nextGradient": "skip-forward-gradient.svg",
         "media.pause": "pause-fill-mask.svg",
+        "media.pauseGradient": "pause-gradient.svg",
         "media.play": "play-fill-mask.svg",
+        "media.playGradient": "play-gradient.svg",
         "media.previous": "skip-back-fill-mask.svg",
+        "media.previousGradient": "skip-back-gradient.svg",
         // Keep a dedicated asset URL so Qt does not reuse an older rasterized mask.
         "navigation.search": "magnifying-glass-mask.svg",
         "navigation.next": "caret-right-fill-mask.svg",
@@ -63,7 +68,8 @@ Item {
         layer.textureSize: Qt.size(Math.ceil(width * 2), Math.ceil(height * 2))
         layer.smooth: true
         layer.effect: MultiEffect {
-            colorization: 1
+            // Gradient and multicolour assets opt out of the normal semantic tint.
+            colorization: root.preserveSourceColors ? 0 : 1
             colorizationColor: root.color
         }
     }

@@ -11,6 +11,9 @@ Item {
     implicitHeight: Theme.islandHeight - Theme.islandPaddingVertical * 2
 
     property int barCount: 32
+    property bool active: true
+    property bool fillWidth: false
+    property real barWidth: 2
 
     function resetLevels(): void {
         for (let i = 0; i < levels.count; i++)
@@ -43,14 +46,14 @@ Item {
         id: cava
         property bool retryEnabled: true
 
-        running: retryEnabled && !MotionPreferences.reducedMotion
+        running: root.active && retryEnabled && !MotionPreferences.reducedMotion
         command: ["cava", "-p", "/home/aidant/.config/quickshell/config/cava.conf"]
 
         // Quickshell can start before PipeWire is ready. Cava exits when that
         // happens, so retry instead of leaving the visualizer permanently idle.
         onExited: {
             retryEnabled = false;
-            if (!MotionPreferences.reducedMotion)
+            if (root.active && !MotionPreferences.reducedMotion)
                 cavaRestartTimer.restart();
         }
 
@@ -79,16 +82,28 @@ Item {
             if (MotionPreferences.reducedMotion) {
                 cavaRestartTimer.stop();
                 root.resetLevels();
-            } else {
+            } else if (root.active) {
                 cava.retryEnabled = true;
             }
+        }
+    }
+
+    onActiveChanged: {
+        if (root.active && !MotionPreferences.reducedMotion) {
+            cava.retryEnabled = true;
+        } else {
+            cavaRestartTimer.stop();
+            root.resetLevels();
         }
     }
 
     Row {
         id: bars
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 1
+        width: root.fillWidth ? root.width : implicitWidth
+        spacing: root.fillWidth && root.barCount > 1
+            ? Math.max(1, (width - root.barCount * root.barWidth) / (root.barCount - 1))
+            : 1
 
         Repeater {
             model: levels
@@ -96,7 +111,7 @@ Item {
             Rectangle {
                 required property real level
 
-                width: 2
+                width: root.barWidth
                 height: 2 + level * (root.height - 2)
                 anchors.verticalCenter: parent.verticalCenter
                 color: root.barColor(level)

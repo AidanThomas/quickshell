@@ -110,8 +110,8 @@ island.
 | Workspaces | Persistent | Left | Current position plus restrained occupancy cues | Activity or urgency on another workspace | Workspace/window overview or switcher |
 | Launcher and search | Persistent origin, expansion-only content | Left | Its own visible, compact, discoverable entry point beside the wider navigation composition | No unsolicited attention state | Application, window, command, and action search |
 | Focused application | Contextual | Left | Minimal active-window title without additional application chrome | Urgent application or special workspace state | Window switching or application actions, if supported |
-| Media | Contextual | Centre | Current relevant player whenever it remains available to control, including while paused | State change may be transient; errors should remain restrained | Metadata, seeking, transport, player selection, supported volume |
-| Audio visualization | Persistent ambient widget | Left, retaining its current residence unless composition prototypes establish a stronger placement | Keeps its place in the normal layout; motion reflects actual audio availability | Never outranks actionable or privacy state | Usually none; may route to media or audio controls |
+| Spotify | Contextual content in a persistent centre origin | Centre | Track and artist while Spotify remains available, including while paused | State change may be transient; errors should remain restrained | Metadata, seeking, transport, and supported volume |
+| Audio visualization | Persistent ambient content at full width | Centre, sharing the Spotify origin | Remains visible beside Spotify metadata, or alone when Spotify is unavailable; compacts away before Spotify text | Never outranks actionable or privacy state | Generic play/pause for the current or most recently active MPRIS source when Spotify is unavailable |
 | Notifications | Persistent widget with transient and exceptional states | Right | Keeps a quiet compact presence, including with no unread notifications | New arrival, critical content, or deliberately enabled status | Notification history, grouping, actions, and do-not-disturb |
 | Audio output | Persistent audio-widget content | Right audio widget | Speaker state and output volume, matching the current widget | Muted output, missing endpoint, or meaningful device change | Primary volume, devices, and application streams |
 | Audio input | Persistent audio-widget content with exceptional states | Right audio widget | Microphone state, matching the current widget | Active capture, unexpected unmute, or missing endpoint | Input level, mute, device selection, and privacy context |
@@ -130,11 +130,11 @@ priority, not final geometry or styling.
 
 | Situation | Left | Centre | Right | Expected composition behaviour |
 | --- | --- | --- | --- | --- |
-| Resting desktop, no media | Workspaces, launcher origin, optional desktop/workspace context | Empty | Quiet notification, audio, and system widgets plus clock | Empty centre remains deliberate; side regions do not stretch into it. |
-| Focused application, no media | Workspaces plus restrained application identity | Empty | Normal quiet state | Application context does not become a conventional centre title bar. |
-| Media playing | Normal navigation state | Active media | Normal quiet state | Media is physically monitor-centred and may expand without moving either side. |
-| Media paused | Normal navigation state | Media remains present in a quieter paused state while its player is controllable | Normal quiet state | Pause is a player state, not a reason to remove an otherwise useful control. |
-| Multiple media players | Normal navigation state | Most relevant player | Normal quiet state | Player selection lives in expansion unless ambiguity requires a compact cue. |
+| Resting desktop, Spotify unavailable | Workspaces, launcher origin, optional desktop/workspace context | Audio visualization | Quiet notification, audio, and system widgets plus clock | The visualizer preserves the centre identity without presenting browser or video metadata. |
+| Focused application, Spotify unavailable | Workspaces plus restrained application identity | Audio visualization | Normal quiet state | Application context does not become a conventional centre title bar. |
+| Spotify playing | Normal navigation state | Full-strength audio visualization beside Spotify track and artist | Normal quiet state | The signal spine keeps live motion distinct and legible while the combined audio composition remains physically monitor-centred. |
+| Spotify paused | Normal navigation state | Audio visualization with quieter Spotify metadata | Normal quiet state | Pause is a Spotify state, not a reason to replace it with incidental browser media. |
+| Other MPRIS player active | Normal navigation state | Audio visualization | Normal quiet state | Non-Spotify metadata stays in its application; the centre offers only generic play/pause fallback. |
 | Notification arrives | Stable | Current activity remains stable | Toast/transient state connected to notification origin | Arrival does not reflow navigation or current activity. |
 | Critical notification | Stable | Current activity remains stable unless safety requires otherwise | Clear critical state with access to content | Critical treatment overrides quiet right-side styling, not the regional layout. |
 | Microphone/camera/screen capture active | Stable | Current activity remains stable | Unmistakable privacy state replaces or augments the quiet system summary | Privacy outranks routine connectivity, tray, and audio information. |
@@ -192,11 +192,10 @@ The normal-state order is:
 
 1. Launcher origin; its keyboard shortcut remains available.
 2. Focused-application context.
-3. Audio visualizer.
-4. System status, but only while it has no exceptional state.
-5. Notifications, but only while it has no unread, transient, or critical state.
-6. Media.
-7. Audio.
+3. System status, but only while it has no exceptional state.
+4. Notifications, but only while it has no unread, transient, or critical state.
+5. The combined Spotify/audio-visualizer centre origin.
+6. Audio.
 
 The clock and current-workspace control form the minimum persistent composition and
 are not hidden at the supported widths. Privacy, safety, and critical states are
@@ -231,15 +230,19 @@ space.
   needs somewhere legible to originate.
 - Focused-application context uses a minimal active-window title. Additional detail
   must justify itself rather than accumulate into duplicated application chrome.
-- Media remains in the centre for as long as a player is available to control,
-  including while paused. It disappears when no controllable player remains.
+- The centre is a persistent audio-presence origin. At full width the visualizer
+  remains visible and Spotify metadata joins it whenever Spotify is available,
+  including while paused. Other MPRIS sources never replace Spotify or publish
+  metadata into the bar.
 - Notifications and system status are separate widgets with separate conceptual and
   interaction boundaries.
 - Audio and system status are separate widgets. Audio retains direct, glanceable
   controls while connectivity, privacy, tray, session, and other system capabilities
   share the system-status origin.
-- The audio visualizer earns permanent residence for its contribution to the bar's
-  character, despite not needing a direct functional benefit.
+- The audio visualizer earns permanent full-width residence for its contribution
+  to the bar's character. With Spotify it forms the live lane of a signal spine,
+  separated from metadata by a quiet hinge; it compacts away before Spotify
+  metadata when horizontal space is constrained.
 - Concurrent exceptional states remain distinct. Widgets affected by a shared state
   each respond appropriately instead of being replaced by an aggregate warning.
 - Responsive compaction begins when the existing presentation would take required

@@ -89,8 +89,20 @@ module-wide accent should not compete with those signals.
 ### Ambient readout
 
 Read-only live information may sit directly in regional glass when an additional
-capsule would falsely imply interaction. The audio visualizer is the first use of
-this pattern. Ambient content receives no hover, focus, or open treatment.
+capsule would falsely imply interaction. The centre audio visualizer began as this
+pattern, but now shares Spotify's interactive origin. At full width it remains a
+full-strength motion lane beside Spotify metadata, separated by a quiet divider;
+when Spotify is unavailable it stands alone at the same visual strength. It can
+retain a generic play/pause fallback without making its motion an attention state.
+Spotify ownership is marked by its logo at the end of the spine: brand green while
+playing and black while paused.
+
+The expanded Spotify surface uses a sleeve-rack composition. Album artwork forms
+the full-height left edge, with only its outer corners rounded; metadata, a
+subtle signal well, transport, volume, and progress occupy a compact instrument
+panel to its right. A blue-to-cyan signal tint, fine section rule, and paired
+raised control modules echo the application runner. The artwork and controls
+read as one object rather than nested cards.
 
 ### Quiet readout
 

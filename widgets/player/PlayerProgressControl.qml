@@ -75,7 +75,12 @@ Column {
                     }
                     height: parent.height
                     radius: parent.radius
-                    color: Theme.accentCyan
+
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0; color: Theme.accentBlue }
+                        GradientStop { position: 1; color: Theme.accentCyan }
+                    }
                 }
 
                 Rectangle {
@@ -83,7 +88,7 @@ Column {
                     width: 10
                     height: 10
                     radius: width / 2
-                    color: Theme.accentCyan
+                    color: Theme.accentBlue
                     opacity: progressMouseArea.containsMouse || progressMouseArea.pressed ? 1 : 0
                     anchors.verticalCenter: parent.verticalCenter
                     x: Math.max(0, Math.min(track.width - width, progress.width - width / 2))

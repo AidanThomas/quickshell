@@ -120,26 +120,14 @@ Item {
                 }
             }
 
-            // Ambient information belongs to the regional material without
-            // pretending to be another interactive capsule.
-            Item {
-                visible: topBar.layoutMode === LayoutPolicy.Full
-                implicitWidth: visualizer.implicitWidth + 12
-                implicitHeight: Theme.islandHeight
-
-                AudioVisualizerWidget {
-                    id: visualizer
-                    anchors.centerIn: parent
-                }
-            }
         }
     }
 
     Item {
         id: centreRegion
 
-        readonly property bool occupied: playerWidget.hasPlayer
-            && topBar.layoutMode !== LayoutPolicy.Minimum
+        readonly property bool occupied: topBar.layoutMode !== LayoutPolicy.Minimum
+            && (playerWidget.spotifyAvailable || playerWidget.showVisualizer)
         anchors {
             top: parent.top
             bottom: parent.bottom
@@ -170,19 +158,18 @@ Item {
             anchors.centerIn: parent
             disclosure: playerWidget.disclosure
             secondaryActionEnabled: playerWidget.canTogglePlaying ?? false
-            accessibleName: "Media"
+            accessibleName: playerWidget.accessibleName
             accessibleDescription: playerWidget.trackDescription ?? ""
-            tooltipText: (playerWidget.canTogglePlaying ?? false)
-                ? "Media — secondary click to play or pause"
-                : "Media"
+            tooltipText: playerWidget.tooltipText
 
-            onPrimaryTriggered: inputSource => playerWidget.togglePopup(inputSource)
+            onPrimaryTriggered: inputSource => playerWidget.activate(inputSource)
             onSecondaryTriggered: playerWidget.togglePlaying()
             onEscapeRequested: playerWidget.closePopup(DisclosureLifecycle.Escape, DisclosureLifecycle.Keyboard)
 
             PlayerWidget {
                 id: playerWidget
                 popupOrigin: playerIsland
+                showVisualizer: topBar.layoutMode === LayoutPolicy.Full
             }
         }
     }
