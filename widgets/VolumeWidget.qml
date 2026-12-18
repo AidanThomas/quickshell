@@ -10,6 +10,7 @@ Item {
     id: root
 
     required property Item popupOrigin
+    property bool compact: false
 
     implicitWidth: content.implicitWidth
     implicitHeight: Math.max(24, content.implicitHeight)
@@ -33,6 +34,10 @@ Item {
 
     function togglePopup(inputSource = DisclosureLifecycle.ProgrammaticInput) {
         popup.toggle(inputSource);
+    }
+
+    function openPopup(inputSource: int) {
+        popup.requestOpen(inputSource);
     }
 
     function closePopup(reason = DisclosureLifecycle.Programmatic, inputSource = DisclosureLifecycle.ProgrammaticInput) {
@@ -122,6 +127,7 @@ Item {
                 Text {
                     font.family: Theme.fontFamily
                     id: speakerVolume
+                    visible: !root.compact
                     text: root.sink?.audio ? Math.round(root.sink.audio.volume * 100) + "%" : "--%"
                     color: root.outputMuted ? Theme.accentAmber : Theme.textPrimary
 

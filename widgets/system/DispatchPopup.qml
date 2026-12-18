@@ -1,0 +1,513 @@
+pragma ComponentBehavior: Bound
+
+import qs.components
+import qs.config
+import qs.widgets.system
+
+import QtQuick
+import QtQuick.Controls as Controls
+import QtQuick.Layouts
+import Quickshell.Networking
+
+DisclosurePopup {
+    id: popup
+
+    required property DispatchStatus status
+    required property NetworkActivity activity
+    signal audioRequested(int inputSource)
+
+    enum Section { Network, Privacy, Devices }
+
+    property int selectedSection: -1
+    property Network pendingConnection: null
+    property string connectionMessage: ""
+
+    readonly property int currentSection: selectedSection >= 0 ? selectedSection : preferredSection
+    readonly property int preferredSection: {
+        if (status.privacyIndicators.length)
+            return DispatchPopup.Privacy;
+        if (!status.networkAlert && status.batteryAlert)
+            return DispatchPopup.Devices;
+        return DispatchPopup.Network;
+    }
+    readonly property var sections: [
+        { label: "Network", icon: "system.network", section: DispatchPopup.Network },
+        { label: "Privacy", icon: "system.privacy", section: DispatchPopup.Privacy },
+        { label: "Devices", icon: "system.bluetooth", section: DispatchPopup.Devices }
+    ]
+    readonly property var secondaryAlerts: {
+        const alerts = [];
+        if (currentSection !== DispatchPopup.Privacy) {
+            for (const indicator of status.privacyIndicators)
+                alerts.push({ section: DispatchPopup.Privacy, label: indicator.label, icon: indicator.icon, color: Theme.accentPrivacy });
+        }
+        if (currentSection !== DispatchPopup.Network && status.networkAlert)
+            alerts.push({ section: DispatchPopup.Network, label: status.networkAlert, icon: status.networkIndicatorIcon, color: Theme.accentAmber });
+        if (currentSection !== DispatchPopup.Devices && status.batteryAlert)
+            alerts.push({ section: DispatchPopup.Devices, label: status.batteryAlert, icon: "session.power",
+                color: status.batteryCritical ? Theme.accentRed : Theme.accentAmber });
+        return alerts;
+    }
+
+    implicitWidth: 520
+    implicitHeight: 448
+    initialFocusTarget: dispatchContent
+    originEdge: DisclosureGeometry.Bottom
+    surfaceGap: (Theme.topBarHeight - Theme.islandHeight) / 2
+        + Theme.screenEdgeGap
+        + Theme.canopyBackingMargin
+
+    function tint(color: color, opacity: real): color {
+        return Qt.rgba(color.r, color.g, color.b, opacity);
+    }
+
+    function linkIcon(device): string {
+        if (device?.type === DeviceType.Wired)
+            return "system.ethernet";
+        if (device?.type === DeviceType.Wifi)
+            return "system.wifi";
+        return "system.network";
+    }
+
+    function linkDetails(device, network): string {
+        if (device?.type === DeviceType.Wired)
+            return device.linkSpeed > 0 ? "Ethernet · " + device.linkSpeed + " Mb/s" : "Ethernet";
+        if (device?.type === DeviceType.Wifi) {
+            const signal = network?.signalStrength ?? 0;
+            return signal > 0 ? "Wi-Fi · " + Math.round(signal * 100) + "% signal" : "Wi-Fi";
+        }
+        return device?.name ?? "";
+    }
+
+    function selectSection(section: int, keyboard: bool) {
+        if (selectedSection !== section) {
+            selectedSection = section;
+            ledger.contentY = 0;
+        }
+        if (keyboard)
+            sectionButtons.itemAt(section)?.forceActiveFocus(Qt.TabFocusReason);
+    }
+
+    function connectNetwork(network: Network) {
+        if (!network || network.connected || network.stateChanging || pendingConnection)
+            return;
+
+        connectionMessage = "";
+        pendingConnection = network;
+        reconnectTimeout.restart();
+        network.connect();
+    }
+
+    Connections {
+        target: popup.lifecycle
+
+        function onRequestedOpenChanged() {
+            if (popup.lifecycle.requestedOpen && popup.lifecycle.lifecycleState === DisclosureLifecycle.Closed) {
+                popup.selectSection(popup.preferredSection, false);
+                ledger.contentY = 0;
+                if (!popup.pendingConnection)
+                    popup.connectionMessage = "";
+            }
+        }
+    }
+
+    Connections {
+        target: popup.pendingConnection
+
+        function onConnectedChanged() {
+            if (popup.pendingConnection?.connected) {
+                popup.connectionMessage = "Connection restored.";
+                popup.pendingConnection = null;
+                reconnectTimeout.stop();
+            }
+        }
+
+        function onConnectionFailed() {
+            popup.connectionMessage = "Could not connect. Check the cable or saved connection.";
+            popup.pendingConnection = null;
+            reconnectTimeout.stop();
+        }
+    }
+
+    Timer {
+        id: reconnectTimeout
+        interval: 30000
+        onTriggered: {
+            popup.connectionMessage = popup.pendingConnection
+                ? "Connection is taking longer than expected." : "The selected network is no longer available.";
+            popup.pendingConnection = null;
+        }
+    }
+
+    DisclosureSurface {
+        id: surface
+        anchors.fill: parent
+        geometry: popup.geometry
+        revealProgress: popup.revealProgress
+        originEdge: popup.originEdge
+        connected: !popup.canopyPresentationActive
+        materialVisible: !popup.canopyPresentationActive
+        padding: 12
+
+        TechnicalSurface {
+            anchors.fill: parent
+            anchors.margins: -surface.padding
+            visible: popup.canopyPresentationActive
+            fillColor: Theme.islandSurface
+            outlineWidth: Theme.islandBorderWidth
+            outlineColor: Theme.borderDefault
+            radius: Math.max(0, Theme.popupRadius - Theme.canopyBackingMargin)
+        }
+
+        ColumnLayout {
+            id: dispatchContent
+
+            anchors.fill: parent
+            spacing: 8
+
+            Item {
+                Layout.fillWidth: true
+                implicitHeight: 38
+
+                Rectangle {
+                    anchors {
+                        left: parent.left
+                        right: parent.right
+                        bottom: parent.bottom
+                    }
+                    height: 1
+                    color: Theme.borderSubtle
+                }
+
+                Row {
+                    spacing: 3
+
+                    Repeater {
+                        id: sectionButtons
+                        model: popup.sections
+
+                        DispatchButton {
+                            required property var modelData
+                            width: implicitWidth + 10
+                            height: 38
+                            text: modelData.label
+                            iconName: modelData.icon
+                            framed: false
+                            emphasized: popup.currentSection === modelData.section
+                            Accessible.selected: emphasized
+                            onClicked: popup.selectSection(modelData.section, visualFocus)
+                        }
+                    }
+                }
+
+                DispatchButton {
+                    anchors {
+                        right: parent.right
+                        verticalCenter: parent.verticalCenter
+                    }
+                    implicitWidth: 36
+                    implicitHeight: 26
+                    framed: false
+                    text: "Esc"
+                    accessibleLabel: "Close system controls"
+                    onClicked: popup.requestClose(
+                        DisclosureLifecycle.Programmatic,
+                        visualFocus ? DisclosureLifecycle.Keyboard : DisclosureLifecycle.Pointer,
+                        visualFocus
+                    )
+                }
+
+                Rectangle {
+                    readonly property Item activeTab: sectionButtons.count > popup.currentSection
+                        ? sectionButtons.itemAt(popup.currentSection) : null
+
+                    x: activeTab?.x ?? 0
+                    anchors.bottom: parent.bottom
+                    width: activeTab?.width ?? 0
+                    height: 2
+                    radius: 1
+
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0; color: Theme.accentBlue }
+                        GradientStop { position: 1; color: Theme.accentCyan }
+                    }
+
+                    Behavior on x {
+                        NumberAnimation {
+                            duration: MotionPreferences.duration(Theme.motionStateDuration)
+                            easing.type: Theme.motionStateEasing
+                        }
+                    }
+
+                    Behavior on width {
+                        NumberAnimation {
+                            duration: MotionPreferences.duration(Theme.motionStateDuration)
+                            easing.type: Theme.motionStateEasing
+                        }
+                    }
+                }
+            }
+
+            Flickable {
+                id: ledger
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                contentWidth: width
+                contentHeight: ledgerContent.implicitHeight
+                boundsBehavior: Flickable.StopAtBounds
+                flickableDirection: Flickable.VerticalFlick
+                clip: true
+
+                Controls.ScrollBar.vertical: Controls.ScrollBar {}
+
+                Connections {
+                    target: ledger.Window.window
+
+                    function onActiveFocusItemChanged(): void {
+                        const item = ledger.Window.window?.activeFocusItem;
+                        let ancestor = item?.parent;
+                        while (ancestor && ancestor !== ledger.contentItem)
+                            ancestor = ancestor.parent;
+                        if (!ancestor)
+                            return;
+
+                        const top = item.mapToItem(ledger.contentItem, 0, 0).y;
+                        if (top < ledger.contentY)
+                            ledger.contentY = Math.max(0, top);
+                        else if (top + item.height > ledger.contentY + ledger.height)
+                            ledger.contentY = Math.max(0, Math.min(top + item.height - ledger.height, ledger.contentHeight - ledger.height));
+                    }
+                }
+
+                ColumnLayout {
+                    id: ledgerContent
+                    width: ledger.width - 8
+                    spacing: 14
+
+                    Repeater {
+                        model: popup.secondaryAlerts
+
+                        LedgerRow {
+                            id: attentionRow
+                            required property var modelData
+                            iconName: modelData.icon
+                            title: modelData.label
+                            tone: modelData.color
+                            actionText: "View"
+                            showRule: false
+                            onActivated: keyboard => popup.selectSection(modelData.section, keyboard)
+
+                            Rectangle {
+                                anchors.fill: parent
+                                z: -1
+                                radius: 6
+                                color: popup.tint(attentionRow.tone, 0.07)
+                            }
+                        }
+                    }
+
+                    LedgerGroup {
+                        visible: popup.currentSection === DispatchPopup.Network
+                        title: "Active interfaces"
+
+                        LedgerRow {
+                            visible: !popup.status.connectedInterfaces.length || !!popup.status.networkAlert
+                                || popup.status.canCheckConnectivity
+                            iconName: popup.status.networkAlert ? popup.status.networkIndicatorIcon : "system.network"
+                            title: popup.status.connectedInterfaces.length && !popup.status.networkAlert
+                                ? "Internet reachability" : popup.status.networkTitle
+                            detail: popup.status.connectedInterfaces.length && !popup.status.networkAlert
+                                ? "Check this connection for internet access." : popup.status.networkDescription
+                            tone: popup.status.networkAlert ? Theme.accentAmber : Theme.textMuted
+                            actionText: popup.status.canCheckConnectivity ? "Check connection" : ""
+                            onActivated: popup.status.checkConnectivity()
+                        }
+
+                        Repeater {
+                            model: popup.currentSection === DispatchPopup.Network ? popup.status.connectedInterfaces : []
+
+                            LedgerRow {
+                                required property NetworkDevice modelData
+                                readonly property var connection: modelData.networks.values.find(network => network.connected) ?? null
+                                iconName: popup.linkIcon(modelData)
+                                title: connection?.name || modelData.name
+                                detail: popup.linkDetails(modelData, connection)
+                                value: modelData === popup.status.connectedDevice ? "Preferred" : "Connected"
+                                tone: Theme.accentCyan
+                            }
+                        }
+
+                        LedgerRow {
+                            visible: popup.status.canEnableWifi
+                            iconName: "system.wifiOffline"
+                            title: "Wi-Fi is off"
+                            actionText: "Enable Wi-Fi"
+                            onActivated: popup.status.enableWifi()
+                        }
+                    }
+
+                    LedgerGroup {
+                        visible: popup.currentSection === DispatchPopup.Network && popup.activity.monitoring
+                        title: "Network activity"
+
+                        NetworkHistory {
+                            activity: popup.activity
+                        }
+                    }
+
+                    LedgerGroup {
+                        visible: popup.currentSection === DispatchPopup.Network && popup.status.networkAvailable
+                        title: "Other saved connections"
+
+                        LedgerRow {
+                            visible: popup.status.availableConnections.length === 0
+                            iconName: "system.network"
+                            title: "No other saved connections available"
+                            detail: "Reachable saved connections appear here."
+                        }
+
+                        Repeater {
+                            model: popup.currentSection === DispatchPopup.Network ? popup.status.availableConnections : []
+
+                            LedgerRow {
+                                required property Network modelData
+                                iconName: popup.linkIcon(modelData.device)
+                                title: modelData.name
+                                detail: popup.linkDetails(modelData.device, modelData)
+                                value: modelData.stateChanging ? "Connecting…" : ""
+                                actionText: modelData.stateChanging ? "" : "Connect"
+                                actionEnabled: !popup.pendingConnection
+                                onActivated: popup.connectNetwork(modelData)
+                            }
+                        }
+
+                        Text {
+                            Layout.fillWidth: true
+                            Layout.topMargin: 4
+                            visible: text.length > 0
+                            text: popup.pendingConnection ? "Connecting to " + popup.pendingConnection.name + "…" : popup.connectionMessage
+                            color: Theme.textMuted
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 11
+                            textFormat: Text.PlainText
+                            wrapMode: Text.Wrap
+                        }
+                    }
+
+                    LedgerGroup {
+                        visible: popup.currentSection === DispatchPopup.Privacy
+                        title: "Capture sources"
+
+                        LedgerRow {
+                            iconName: "audio.microphone"
+                            title: "Microphone"
+                            detail: !popup.status.captureAvailable ? "PipeWire activity unavailable"
+                                : (popup.status.microphoneActive ? "" : "No active microphone streams detected")
+                            value: !popup.status.captureAvailable ? "Unavailable" : (popup.status.microphoneActive ? "Active" : "Idle")
+                            tone: popup.status.microphoneActive ? Theme.accentPrivacy : Theme.textMuted
+                            actionText: popup.status.captureAvailable ? "Audio controls" : ""
+                            onActivated: keyboard => popup.audioRequested(keyboard ? DisclosureLifecycle.Keyboard : DisclosureLifecycle.Pointer)
+                        }
+
+                        Repeater {
+                            model: popup.currentSection === DispatchPopup.Privacy ? popup.status.captureClients : []
+
+                            LedgerRow {
+                                required property string modelData
+                                iconName: "audio.microphone"
+                                title: modelData
+                                value: "Capturing"
+                                tone: Theme.accentPrivacy
+                            }
+                        }
+
+                        LedgerRow {
+                            iconName: "system.camera"
+                            title: "Camera"
+                            detail: !popup.status.captureAvailable ? "PipeWire activity unavailable"
+                                : (popup.status.cameraActive ? "" : "No active PipeWire camera capture detected")
+                            value: popup.status.cameraActive ? "Active" : "Unknown"
+                            tone: popup.status.cameraActive ? Theme.accentPrivacy : Theme.textMuted
+                        }
+
+                        Repeater {
+                            model: popup.currentSection === DispatchPopup.Privacy ? popup.status.cameraClients : []
+
+                            LedgerRow {
+                                required property string modelData
+                                iconName: "system.camera"
+                                title: modelData
+                                value: "Capturing"
+                                tone: Theme.accentPrivacy
+                            }
+                        }
+
+                        LedgerRow {
+                            iconName: "system.screenshare"
+                            title: "Screen sharing"
+                            detail: !popup.status.captureAvailable ? "PipeWire activity unavailable"
+                                : (popup.status.screenActive ? "" : "No active PipeWire screen capture detected")
+                            value: popup.status.screenActive ? "Active" : "Unknown"
+                            tone: popup.status.screenActive ? Theme.accentPrivacy : Theme.textMuted
+                        }
+
+                        Repeater {
+                            model: popup.currentSection === DispatchPopup.Privacy ? popup.status.screenClients : []
+
+                            LedgerRow {
+                                required property string modelData
+                                iconName: "system.screenshare"
+                                title: modelData
+                                value: "Capturing"
+                                tone: Theme.accentPrivacy
+                            }
+                        }
+                    }
+
+                    LedgerGroup {
+                        visible: popup.currentSection === DispatchPopup.Devices
+                        title: "Bluetooth"
+
+                        LedgerRow {
+                            visible: !popup.status.bluetoothDevices.length
+                            iconName: "system.bluetooth"
+                            title: popup.status.bluetoothAvailable
+                                ? (popup.status.bluetoothEnabled ? "Bluetooth is on" : "Bluetooth is off") : "Bluetooth unavailable"
+                            detail: popup.status.bluetoothEnabled ? "No connected devices"
+                                : (popup.status.bluetoothAvailable ? "" : "No Bluetooth adapter available")
+                            actionText: popup.status.bluetoothAvailable && !popup.status.bluetoothEnabled ? "Enable Bluetooth" : ""
+                            onActivated: popup.status.enableBluetooth()
+                        }
+
+                        Repeater {
+                            model: popup.currentSection === DispatchPopup.Devices ? popup.status.bluetoothDevices : []
+
+                            LedgerRow {
+                                required property var modelData
+                                iconName: "system.bluetooth"
+                                title: modelData.name || "Bluetooth device"
+                                detail: modelData.batteryAvailable ? Math.round(modelData.battery * 100) + "% device battery" : ""
+                                value: "Connected"
+                                tone: Theme.accentCyan
+                            }
+                        }
+                    }
+
+                    LedgerGroup {
+                        visible: popup.currentSection === DispatchPopup.Devices && !!popup.status.powerDevice
+                        title: "Power"
+
+                        LedgerRow {
+                            iconName: "session.power"
+                            title: popup.status.powerLabel
+                            detail: popup.status.powerDescription
+                            value: popup.status.batteryPercent + "%" + (popup.status.batteryAlert ? " · " + popup.status.batteryAlert : "")
+                            tone: popup.status.batteryCritical ? Theme.accentRed : (popup.status.batteryAlert ? Theme.accentAmber : Theme.textMuted)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

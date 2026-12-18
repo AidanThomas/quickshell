@@ -34,6 +34,7 @@ Singleton {
     readonly property color accentBlue: "#7C6CFF"
     readonly property color accentAmber: "#FFCC33"
     readonly property color accentRed: "#FF4D78"
+    readonly property color accentPrivacy: "#F3A3DD"
 
     // Ambient telemetry
     readonly property color visualizerBar: "#44D7FF"

@@ -80,6 +80,8 @@ PanelWindow {
     }
 
     BarMaterial {
+        id: barMaterial
+
         leftTarget: topBar.leftInputRegion
         centreTarget: topBar.centreInputRegion
         rightTarget: topBar.rightInputRegion
@@ -90,6 +92,16 @@ PanelWindow {
         disclosureOriginRect: topBar.canopyOriginRect()
         disclosureProgress: CanopyDisclosure.presenter?.canopyProgress ?? 0
         disclosureRadius: Theme.popupRadius
+    }
+
+    Connections {
+        target: CanopyDisclosure.presenter
+
+        // A fitted rectangle can change before the popup submits its resized
+        // Wayland buffer. Repaint the backing once that frame has been queued.
+        function onCanopyFrameResized(): void {
+            barMaterial.repaintDisclosure();
+        }
     }
 
     TopBar {

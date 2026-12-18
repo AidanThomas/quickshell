@@ -40,6 +40,8 @@ PopupWindow {
 
     property Item initialFocusTarget: contentContainer
 
+    signal canopyFrameResized
+
     function requestOpen(inputSource = DisclosureLifecycle.ProgrammaticInput): bool {
         return disclosureLifecycle.requestOpen(inputSource);
     }
@@ -119,6 +121,18 @@ PopupWindow {
         anchors.fill: parent
         enabled: disclosureLifecycle.interactive
         visible: disclosureLifecycle.effectiveOpen
+    }
+
+    Connections {
+        target: contentContainer.Window.window
+        enabled: root.canopyPresentationActive && state.mapped
+            && (state.lastCanopyFrameSize.width !== contentContainer.width
+                || state.lastCanopyFrameSize.height !== contentContainer.height)
+
+        function onFrameSwapped(): void {
+            state.lastCanopyFrameSize = Qt.size(contentContainer.width, contentContainer.height);
+            root.canopyFrameResized();
+        }
     }
 
     DisclosureLifecycle {
@@ -202,7 +216,10 @@ PopupWindow {
     }
 
     property QtObject adapterState: QtObject {
+        id: state
+
         property bool mapped: false
+        property size lastCanopyFrameSize: Qt.size(0, 0)
     }
 
     onVisibleChanged: {

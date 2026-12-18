@@ -20,7 +20,7 @@ parallel set of physical-pixel breakpoints.
 | --- | --- | --- |
 | Full | 1280 and above | Normal three-region composition. |
 | Compact | 960–1279 | Removes ambient visualization before actionable content. |
-| Minimum | Below 960 | Preserves workspaces, time, audio, and meaningful notification state; contextual media and quiet notification state yield. |
+| Minimum | Below 960 | Preserves workspaces, time, compact audio, meaningful notification state, and system alerts. The quiet system origin is shown when there is room. |
 
 At widths below 800, the minimum profile is the graceful fallback rather than a
 promise that every combination of exceptional state fits without truncation.

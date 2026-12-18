@@ -17,6 +17,15 @@ Item {
     signal keyboardNavigationExitRequested
 
     readonly property int layoutMode: LayoutPolicy.modeForWidth(width)
+    readonly property bool notificationsNeedSpace: notificationWidget.unreadCount > 0
+        || notificationWidget.hasUrgent || notificationWidget.doNotDisturb
+    readonly property real rightSpace: centreRegion.occupied
+        ? (width - playerIsland.implicitWidth - 16) / 2 - 6
+        : width - leftRegion.width - 6
+    readonly property real rightBaseWidth: volumeIsland.implicitWidth + clockIsland.implicitWidth + 16 + Theme.islandGap
+    readonly property real notificationSpace: notificationIsland.implicitWidth + Theme.islandGap
+    readonly property real systemSpace: rightSpace - rightBaseWidth
+        - (notificationIsland.visible ? notificationSpace : 0) - Theme.islandGap
 
     function focusFirstInteractive() {
         workspacesWidget.forceActiveFocus(Qt.TabFocusReason);
@@ -197,10 +206,9 @@ Item {
             InteractiveIsland {
                 id: notificationIsland
 
-                visible: topBar.layoutMode !== LayoutPolicy.Minimum
-                    || notificationWidget.unreadCount > 0
-                    || notificationWidget.hasUrgent
-                    || notificationWidget.doNotDisturb
+                visible: topBar.notificationsNeedSpace
+                    || (topBar.layoutMode !== LayoutPolicy.Minimum && (!systemWidget.hasAttention
+                        || topBar.rightSpace - topBar.rightBaseWidth >= topBar.notificationSpace + systemIsland.minimumSpace + Theme.islandGap))
 
                 disclosure: notificationWidget.disclosure
                 attention: notificationWidget.unreadCount > 0
@@ -248,6 +256,33 @@ Item {
                 VolumeWidget {
                     id: volumeWidget
                     popupOrigin: volumeIsland
+                    compact: topBar.layoutMode === LayoutPolicy.Minimum
+                }
+            }
+
+            InteractiveIsland {
+                id: systemIsland
+
+                readonly property real minimumSpace: systemWidget.implicitWidth + 2 * horizontalPadding
+
+                visible: systemWidget.hasAttention || topBar.systemSpace >= minimumSpace
+                horizontalPadding: 9
+                disclosure: systemWidget.disclosure
+                attention: systemWidget.hasAttention
+                accessibleName: "System controls"
+                accessibleDescription: systemWidget.statusDescription
+                tooltipText: systemWidget.tooltipText
+
+                onPrimaryTriggered: inputSource => systemWidget.togglePopup(inputSource)
+                onEscapeRequested: systemWidget.disclosure.requestClose(
+                    DisclosureLifecycle.Escape,
+                    DisclosureLifecycle.Keyboard
+                )
+
+                SystemStatusWidget {
+                    id: systemWidget
+                    popupOrigin: systemIsland
+                    onAudioRequested: inputSource => volumeWidget.openPopup(inputSource)
                 }
             }
 

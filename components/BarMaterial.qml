@@ -29,6 +29,13 @@ Canvas {
     )
     antialiasing: true
 
+    function repaintDisclosure(): void {
+        requestPaint();
+        // The canvas can go idle while the pointer and bar content are still.
+        // Schedule a frame on the host layer so the new paint is submitted.
+        root.Window.window?.update();
+    }
+
     function addRegion(ctx, region, curveLeft, curveRight, extendLeftEdge, extendRightEdge) {
         if (region.width <= 0)
             return;
@@ -203,7 +210,7 @@ Canvas {
     onWidthChanged: requestPaint()
     onHeightChanged: requestPaint()
     onFillColorChanged: requestPaint()
-    onDisclosureRectChanged: requestPaint()
-    onDisclosureOriginRectChanged: requestPaint()
-    onDisclosureProgressChanged: requestPaint()
+    onDisclosureRectChanged: repaintDisclosure()
+    onDisclosureOriginRectChanged: repaintDisclosure()
+    onDisclosureProgressChanged: repaintDisclosure()
 }

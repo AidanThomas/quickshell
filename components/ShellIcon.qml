@@ -38,7 +38,20 @@ Item {
         "navigation.previous": "caret-left-fill-mask.svg",
         "notifications.default": "bell-fill-mask.svg",
         "notifications.muted": "bell-slash-fill-mask.svg",
-        "session.power": "power-fill-mask.svg"
+        "session.power": "power-fill-mask.svg",
+        "system.bluetooth": "bluetooth-fill-mask.svg",
+        "system.camera": "video-camera-fill-mask.svg",
+        "system.controls": "cpu-fill-mask.svg",
+        "system.ethernet": "network-fill-mask.svg",
+        "system.ethernetOffline": "network-slash-fill-mask.svg",
+        "system.network": "globe-simple-fill-mask.svg",
+        "system.networkAlert": "warning-circle-fill-mask.svg",
+        "system.privacy": "shield-fill-mask.svg",
+        "system.screenshare": "screencast-fill-mask.svg",
+        "system.upload": "caret-up-fill-mask.svg",
+        "system.download": "caret-down-fill-mask.svg",
+        "system.wifi": "wifi-high-fill-mask.svg",
+        "system.wifiOffline": "wifi-slash-fill-mask.svg"
     })
     readonly property string assetName: semanticSources[name] ?? ""
 

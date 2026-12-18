@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detailed system status · Quickshell</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --ink: #f1f4fb;
+    --muted: #aab6cc;
+    --faint: #8998b4;
+    --canvas: #0c1019;
+    --panel: #141c2a;
+    --raised: #1e293b;
+    --line: #354155;
+    --cyan: #79e6f0;
+    --green: #9cdec2;
+    --amber: #f6ca82;
+    --rose: #efaade;
+    --mono: "RobotoMono Nerd Font Propo", "Cascadia Mono", ui-monospace, monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--canvas); color: var(--ink); font: 14px/1.5 system-ui, sans-serif; }
+  button, select { color: inherit; font: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, select:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+  .page { max-width: 1232px; margin: auto; padding: clamp(15px, 4vw, 46px); }
+  .eyebrow, .field-label, .section-label {
+    margin: 0; font: 600 11px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase;
+  }
+  .eyebrow { color: var(--cyan); }
+  h1 { margin: 10px 0 8px; font-weight: 600; font-size: clamp(35px, 6vw, 60px); line-height: 1.04; letter-spacing: -.065em; }
+  .intro { max-width: 56ch; margin: 0 0 24px; color: var(--muted); }
+  .demo-controls, .switcher { display: flex; flex-wrap: wrap; align-items: end; gap: 6px; }
+  .demo-controls { justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .switcher button, select {
+    min-height: 40px; padding: 7px 11px; background: #172030; border: 1px solid var(--line); border-radius: 8px;
+  }
+  .switcher button { color: var(--muted); }
+  .switcher button[aria-pressed="true"] { border-color: #75d7e0a8; background: #233745; color: var(--ink); }
+  .field { display: grid; gap: 4px; color: var(--muted); }
+  .field select { color: var(--ink); max-width: 100%; }
+
+  .scene {
+    position: relative; isolation: isolate; border: 1px solid #aabbd03d; border-radius: 16px; min-height: 555px;
+    background:
+      radial-gradient(ellipse at 23% 96%, #417c8f58, transparent 47%),
+      radial-gradient(ellipse at 61% 65%, #7e66ba39, transparent 60%),
+      linear-gradient(140deg, #10192a, #111729 70%, #101824);
+  }
+  .scene::before {
+    content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; pointer-events: none;
+    background: repeating-linear-gradient(154deg, transparent 0 55px, #a7c8ee0a 56px, transparent 57px 92px);
+    mask-image: linear-gradient(170deg, transparent 42%, #000);
+  }
+  .bar {
+    min-height: 50px; display: flex; justify-content: space-between; gap: 6px; padding: 6px 10px;
+    font: 12px/1 var(--mono); position: relative;
+  }
+  .bar::before {
+    content: ""; position: absolute; inset: 0 0 auto; height: 6px; border-radius: 16px 16px 0 0; background: #1a273ea8;
+  }
+  .region {
+    display: flex; align-items: center; gap: 5px; padding: 4px; border-radius: 10px;
+    background: #121b2adf; border: 1px solid #7e96b031;
+  }
+  .pill {
+    display: inline-flex; position: relative; align-items: center; justify-content: center; gap: 6px; min-height: 30px;
+    padding: 0 8px; border: 1px solid #6c81984d; border-radius: 17px; background: #1b2637;
+    color: var(--muted); white-space: nowrap;
+  }
+  .origin { color: var(--ink); border-color: #76deea86; background: #253a4b; }
+  .origin[aria-expanded="true"]::after {
+    content: ""; position: absolute; top: 100%; left: 50%; translate: -50% 0;
+    width: 24px; height: 23px; background: #30465c; z-index: -1;
+  }
+  .icon { width: 16px; height: 16px; flex: none; display: inline-block; background: currentColor; mask: var(--icon) center / contain no-repeat; }
+  .icon[data-kind="system"] { --icon: url("../../assets/icons/cpu-fill-mask.svg"); }
+  .icon[data-kind="wired"] { --icon: url("../../assets/icons/network-fill-mask.svg"); }
+  .icon[data-kind="wifi"] { --icon: url("../../assets/icons/wifi-high-fill-mask.svg"); }
+  .icon[data-kind="network"] { --icon: url("../../assets/icons/globe-simple-fill-mask.svg"); }
+  .icon[data-kind="privacy"] { --icon: url("../../assets/icons/shield-fill-mask.svg"); }
+  .icon[data-kind="mic"] { --icon: url("../../assets/icons/microphone-fill-mask.svg"); }
+  .icon[data-kind="power"] { --icon: url("../../assets/icons/power-fill-mask.svg"); }
+  .icon[data-kind="bluetooth"] { --icon: url("../../assets/icons/bluetooth-fill-mask.svg"); }
+  .icon[data-kind="audio"] { --icon: url("../../assets/icons/speaker-high-fill-mask.svg"); }
+  .icon[data-kind="warning"] { --icon: url("../../assets/icons/warning-circle-fill-mask.svg"); }
+  .icon[data-kind="close"] { --icon: url("../../assets/icons/x-fill-mask.svg"); }
+  .icon[data-kind="display"] { mask: none; background: transparent; border: 1.5px solid currentColor; border-radius: 2px; width: 14px; height: 10px; position: relative; margin-inline: 1px; }
+  .icon[data-kind="display"]::after { content: ""; position: absolute; inset: auto 2px -4px; height: 1.5px; background: currentColor; }
+
+  .surface {
+    position: relative; width: min(810px, calc(100% - 26px)); margin: 10px 13px 22px auto;
+    border: 1px solid #53657d; border-radius: 13px; background: #131c2af7;
+    box-shadow: 0 0 0 5px #30465cbf, 0 23px 55px #04080d9c;
+  }
+  .surface[data-concept="ledger"] { width: min(635px, calc(100% - 26px)); }
+  .surface[data-concept="routes"] { width: min(890px, calc(100% - 26px)); }
+  .surface-body { padding: clamp(11px, 2vw, 21px); }
+  .surface-tools { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+  .tab {
+    display: inline-flex; gap: 6px; align-items: center; padding: 6px 9px; min-height: 37px;
+    color: var(--muted); background: transparent; border: 0; border-bottom: 2px solid transparent;
+    border-radius: 6px 6px 0 0; font: 12px/1.4 var(--mono);
+  }
+  .tab[aria-pressed="true"] { color: var(--ink); background: #2a3650; border-bottom-color: var(--cyan); }
+  .tab .icon { width: 13px; height: 13px; }
+  .current-tag { display: flex; margin-bottom: 11px; align-items: center; gap: 7px; min-width: 0; color: var(--green); font: 11px/1.4 var(--mono); }
+  .current-tag .icon { width: 13px; height: 13px; }
+  .close {
+    display: grid; place-items: center; width: 36px; min-height: 33px; padding: 4px; border: 1px solid var(--line);
+    border-radius: 6px; background: #202b3b; color: var(--muted); flex: none;
+  }
+  .attention { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr)); gap: 6px; margin-bottom: 13px; }
+  .notice {
+    border-left: 2px solid currentColor; background: #ffffff07; padding: 6px 8px; display: flex;
+    gap: 6px; align-items: center; font: 11px/1.35 var(--mono);
+  }
+  .rose { color: var(--rose); }
+  .amber { color: var(--amber); }
+  .green { color: var(--green); }
+  .muted { color: var(--muted); }
+  .route-hero {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 9px;
+    padding: 12px; border: 1px solid #517a95; border-radius: 9px;
+    background: linear-gradient(107deg, #293950, #1f3446 55%, #1d2b3c);
+  }
+  .route-hero h2 { margin: 3px 0 2px; font-size: clamp(22px, 4vw, 29px); line-height: 1.08; letter-spacing: -.04em; overflow-wrap: anywhere; }
+  p { margin: 0; }
+  .route-hero p:last-child { color: var(--muted); font-size: 12px; }
+  .route-hero > .icon { width: 25px; height: 25px; color: var(--cyan); }
+  .section-label { color: var(--muted); }
+  .section-top { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px; padding-bottom: 7px; }
+  .section-top .sub { color: var(--faint); font-size: 11px; }
+  .rows { margin: 0; padding: 0; list-style: none; }
+  .row {
+    display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 9px; align-items: center;
+    min-height: 42px; padding: 6px 0; border-top: 1px solid #73869f32;
+  }
+  .row > .icon { width: 15px; height: 15px; }
+  .name { display: block; font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+  .details { display: block; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+  .state { font: 10px/1.4 var(--mono); text-align: right; }
+  .action { background: #233348; color: #bdf2fb; border: 1px solid #51758e; border-radius: 6px; min-height: 29px; padding: 4px 7px; font: 10px/1.3 var(--mono); }
+  button:hover { border-color: #a9dbe2; }
+  .tab-body, .route-group, .ledger { min-width: 0; }
+  .tab-body, .ledger, .route-layout { display: grid; align-content: start; gap: 14px; }
+  .split, .route-groups { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .route-group { padding: 10px 11px; background: #1a2637; border: 1px solid #3e5069; border-radius: 8px; }
+  .route-group.online { border-top: 2px solid #7bd8d9; padding-top: 9px; }
+  .route-group .row:last-child { padding-bottom: 0; }
+  .activity { padding: 8px 12px; color: var(--cyan); font: 11px/1.4 var(--mono); background: #111a27; border-top: 1px solid var(--line); border-radius: 0 0 13px 13px; }
+  .concept-note { display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; margin-top: 13px; color: var(--muted); }
+  .concept-note strong { color: var(--cyan); }
+  @media (max-width: 600px) {
+    .route-groups, .split { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 490px) {
+    .tab { padding-inline: 5px; }
+    .workspace-label, .origin-label { display: none; }
+    .bar { padding-inline: 4px; }
+    .region, .pill { gap: 4px; }
+    .pill { padding-inline: 5px; }
+    .bar .icon { width: 13px; height: 13px; }
+  }
+  @media (pointer: coarse) {
+    .action, .close, .tab, .switcher button, select { min-height: 44px; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <p class="eyebrow">Quickshell · Issue #5</p>
+    <h1>System status in detail</h1>
+    <p class="intro">Compare three treatments of the Network, Privacy, and Devices tabs. Each tab shows its details as soon as you open it. Controls use simulated data.</p>
+  </header>
+  <div class="demo-controls">
+    <div class="switcher" role="group" aria-label="Layout concept">
+      <button type="button" data-variant="desk" aria-pressed="true">Status desk</button>
+      <button type="button" data-variant="ledger" aria-pressed="false">System ledger</button>
+      <button type="button" data-variant="routes" aria-pressed="false">Parallel panels</button>
+    </div>
+    <label class="field"><span class="field-label">Machine</span>
+      <select id="profile">
+        <option value="desktop">Wired desktop</option>
+        <option value="laptop">Laptop on battery</option>
+        <option value="docked" selected>Docked laptop</option>
+      </select>
+    </label>
+  </div>
+  <section class="scene" aria-label="Quickshell bar preview">
+    <div class="bar">
+      <div class="region"><span class="pill"><span class="green" aria-hidden="true">●</span><span class="workspace-label">Workspace 1</span></span></div>
+      <div class="region">
+        <span class="pill"><i class="icon" data-kind="audio" aria-hidden="true"></i>68%</span>
+        <button id="origin" type="button" class="pill origin" aria-controls="surface" aria-expanded="true"></button>
+        <time class="pill" datetime="16:42">16:42</time>
+      </div>
+    </div>
+    <section id="surface" class="surface" data-concept="desk" aria-label="System controls">
+      <div class="surface-body">
+        <div class="surface-tools">
+          <div class="tabs" role="group" aria-label="System section">
+            <button type="button" class="tab" data-section="network" aria-pressed="true"><i class="icon" data-kind="network" aria-hidden="true"></i>Network</button>
+            <button type="button" class="tab" data-section="privacy" aria-pressed="false"><i class="icon" data-kind="privacy" aria-hidden="true"></i>Privacy</button>
+            <button type="button" class="tab" data-section="devices" aria-pressed="false"><i class="icon" data-kind="bluetooth" aria-hidden="true"></i>Devices</button>
+          </div>
+          <button type="button" class="close" aria-label="Close system controls"><i class="icon" data-kind="close" aria-hidden="true"></i></button>
+        </div>
+        <div id="current-tag" class="current-tag"></div>
+        <div id="body"></div>
+      </div>
+      <p class="activity" role="status" hidden></p>
+    </section>
+  </section>
+  <p class="concept-note"><strong id="concept-name"></strong><span id="concept-note"></span></p>
+</main>
+<script>
+  const concepts = {
+    desk: {
+      name: 'Status desk',
+      note: 'A prominent readout leads each tab, with the complete list of related details immediately below.',
+    },
+    ledger: {
+      name: 'System ledger',
+      note: 'A single reading column keeps the details in a predictable order, with actions beside their items.',
+    },
+    routes: {
+      name: 'Parallel panels',
+      note: 'Related details sit side by side where there’s room, such as Ethernet and Wi-Fi on a docked laptop.',
+    },
+  };
+
+  const profiles = {
+    desktop: { wired: 'Wired connection', speed: '2.5 Gb/s', wifi: null, saved: [], capture: [], bluetooth: null, battery: null },
+    laptop: {
+      wired: null, wifi: 'Venue Guest', portal: true,
+      saved: [{ name: 'Venue Guest', security: 'Open · browser sign-in', inRange: true },
+        { name: 'Phone hotspot', security: 'WPA3 · Good signal', inRange: true },
+        { name: 'Studio', security: 'WPA2', inRange: false }],
+      capture: [], bluetooth: 'Headphones', battery: { value: 18, source: 'Discharging · About 42 min left' },
+    },
+    docked: {
+      wired: 'USB-C dock Ethernet', speed: '1 Gb/s', wifi: 'Studio',
+      saved: [{ name: 'Studio', security: 'WPA3 · Strong signal', inRange: true },
+        { name: 'Studio Guest', security: 'WPA2 · Good signal', inRange: true },
+        { name: 'Phone hotspot', security: 'WPA3', inRange: false }],
+      capture: [{ name: 'Screen sharing', app: 'Firefox · Display 1', icon: 'display' },
+        { name: 'Microphone in use', app: 'Firefox · WebRTC call', icon: 'mic' }],
+      bluetooth: 'Keyboard', battery: { value: 78, source: 'Charging · USB-C dock' },
+    },
+  };
+
+  const profileSelect = document.querySelector('#profile');
+  const origin = document.querySelector('#origin');
+  const surface = document.querySelector('#surface');
+  const body = document.querySelector('#body');
+  const activity = document.querySelector('.activity');
+  const scene = document.querySelector('.scene');
+  const close = document.querySelector('.close');
+  const state = { concept: 'desk', section: 'network', wifi: '', portal: false };
+
+  function icon(kind) {
+    return `<i class="icon" data-kind="${kind}" aria-hidden="true"></i>`;
+  }
+
+  function activeRoute(profile) {
+    if (profile.wired)
+      return { name: profile.wired, details: 'Ethernet · ' + profile.speed + ' · 192.168.50.24', badge: 'Ethernet is primary', icon: 'wired' };
+    if (state.portal)
+      return { name: state.wifi, details: 'Wi-Fi connected · browser sign-in required', badge: 'Network sign-in required', icon: 'warning' };
+    return { name: state.wifi, details: 'Wi-Fi · Internet available · 192.168.50.91', badge: 'Wi-Fi is primary', icon: 'wifi' };
+  }
+
+  function row(kind, name, detail, trailing = '', tone = 'muted') {
+    return `<li class="row"><span class="${tone}">${icon(kind)}</span><span><span class="name">${name}</span><span class="details">${detail}</span></span>${trailing}</li>`;
+  }
+
+  function status(text, tone = 'muted') {
+    return `<span class="state ${tone}">${text}</span>`;
+  }
+
+  function action(label, command, network = '', accessibleName = label) {
+    return `<button type="button" class="action" data-command="${command}" data-network="${network}" aria-label="${accessibleName}">${label}</button>`;
+  }
+
+  function savedRows(profile, saved = profile.saved) {
+    return saved.map(network => {
+      if (network.name === state.wifi) {
+        const button = state.portal ? action('Sign in', 'sign-in') : status(profile.wired ? 'Also connected' : 'Connected', 'green');
+        const detail = profile.wired ? network.security + ' · 192.168.50.91' : network.security;
+        return row('wifi', network.name, detail, button, state.portal ? 'amber' : 'green');
+      }
+      const button = network.inRange ? action('Connect', 'connect', network.name, 'Connect to ' + network.name) : status('Out of range');
+      return row('wifi', network.name, network.security, button);
+    }).join('');
+  }
+
+  function interfaceRows(profile) {
+    const ethernet = profile.wired ? row('wired', profile.wired, 'Ethernet · ' + profile.speed + ' · 192.168.50.24', status('Primary', 'green'), 'green') : '';
+    const wifi = state.wifi ? row('wifi', state.wifi, state.portal ? 'Wi-Fi · Sign-in required' : 'Wi-Fi · 192.168.50.91',
+      state.portal ? action('Sign in', 'sign-in') : status(profile.wired ? 'Also connected' : 'Primary', 'green'),
+      state.portal ? 'amber' : 'green') : '';
+    return ethernet + wifi;
+  }
+
+  function section(title, rows, css = '', caption = '') {
+    return `<section class="${css}"><div class="section-top"><h2 class="section-label">${title}</h2>${
+      caption ? `<span class="sub">${caption}</span>` : ''
+    }</div><ul class="rows">${rows}</ul></section>`;
+  }
+
+  function hero(label, name, details, kind) {
+    return `<div class="route-hero"><div><p class="section-label">${label}</p><h2>${name}</h2><p>${details}</p></div>${icon(kind)}</div>`;
+  }
+
+  function privacyView(profile) {
+    const active = profile.capture.map(item => row(item.icon, item.name, item.app, status('Active', 'rose'), 'rose')).join('');
+    const idle = profile.capture.length ? '' : row('privacy', 'Microphone and screen', 'No active capture detected', status('Idle'));
+    const availability = row('privacy', 'Camera', 'Camera activity is unavailable in this scenario', status('Unknown'));
+    if (state.concept === 'routes')
+      return `<div class="route-groups">${section('Capture', active || idle, 'route-group')}${section('Detection coverage', availability, 'route-group')}</div>`;
+    const apps = [...new Set(profile.capture.map(item => item.app.split(' · ')[0]))];
+    const overview = state.concept === 'desk' && profile.capture.length
+      ? hero('Active capture', profile.capture.length + ' active sources', apps.join(' · '), 'privacy') : '';
+    return `<div class="tab-body">${overview}${section('Capture sources', (active || idle) + availability)}</div>`;
+  }
+
+  function devicesView(profile) {
+    const bluetooth = profile.bluetooth
+      ? row('bluetooth', profile.bluetooth, 'Bluetooth', status('Connected', 'green'), 'green')
+      : row('bluetooth', 'Bluetooth', 'No adapter present');
+    const battery = profile.battery
+      ? row('power', profile.battery.value + '% battery', profile.battery.source,
+        profile.battery.value < 20 ? status('Low', 'amber') : '', profile.battery.value < 20 ? 'amber' : 'muted')
+      : '';
+    if (state.concept === 'routes' && battery)
+      return `<div class="route-groups">${section('Bluetooth', bluetooth, 'route-group')}${section('Power', battery, 'route-group')}</div>`;
+    if (state.concept === 'desk' && profile.battery)
+      return `<div class="tab-body">${hero('Power', profile.battery.value + '% battery', profile.battery.source, 'power')}${section('Bluetooth', bluetooth)}</div>`;
+    return `<div class="tab-body">${section('Bluetooth', bluetooth)}${battery ? section('Power', battery) : ''}</div>`;
+  }
+
+  function attention(profile) {
+    const notices = state.section === 'privacy' ? [] : profile.capture.map(item => ({ name: item.name, icon: item.icon, tone: 'rose' }));
+    if (state.portal && state.section !== 'network') notices.push({ name: 'Network sign-in required', icon: 'warning', tone: 'amber' });
+    if (profile.battery && profile.battery.value < 20 && state.section !== 'devices') notices.push({ name: 'Low battery', icon: 'power', tone: 'amber' });
+    return notices.length ? `<div class="attention" aria-label="Conditions needing attention">${notices.map(
+      notice => `<span class="notice ${notice.tone}">${icon(notice.icon)}${notice.name}</span>`
+    ).join('')}</div>` : '';
+  }
+
+  function networkView(profile, route) {
+    const profilesInList = state.concept === 'ledger' ? profile.saved.filter(network => network.name !== state.wifi) : profile.saved;
+    const saved = profilesInList.length ? section(state.concept === 'ledger' ? 'Other saved Wi-Fi connections' : 'Saved Wi-Fi connections',
+      savedRows(profile, profilesInList)) : '';
+    if (state.concept === 'desk')
+      return `<div class="tab-body">${hero('Current route', route.name, route.details, route.icon)}${saved}</div>`;
+    if (state.concept === 'ledger')
+      return `<div class="ledger">${section('Active interfaces', interfaceRows(profile))}${saved}</div>`;
+
+    const wired = profile.wired ? section('Ethernet', row('wired', profile.wired,
+      profile.speed + ' · 192.168.50.24', status('Primary', 'green'), 'green'), 'route-group online') : '';
+    const wifi = profile.saved.length ? section('Wi-Fi', savedRows(profile),
+      'route-group' + (!profile.wired && !state.portal ? ' online' : ''), 'Saved connections') : '';
+    return `<div class="route-layout">${wired && wifi ? `<div class="route-groups">${wired}${wifi}</div>` : wired || wifi}</div>`;
+  }
+
+  function render() {
+    const profile = profiles[profileSelect.value];
+    const route = activeRoute(profile);
+    surface.dataset.concept = state.concept;
+    const routeTone = state.portal ? 'amber' : 'green';
+    const currentTag = document.querySelector('#current-tag');
+    currentTag.hidden = state.section !== 'network';
+    currentTag.className = 'current-tag ' + routeTone;
+    const summary = state.concept === 'desk' && !state.portal ? 'Internet available' : route.badge;
+    currentTag.innerHTML = icon(route.icon) + summary;
+    origin.innerHTML = icon('system') + '<span class="origin-label">System</span>'
+      + `<span class="${state.portal ? 'amber' : 'muted'}">${icon(route.icon)}</span>`
+      + (profile.capture.length ? `<span class="rose">${icon(profile.capture[0].icon)}</span>` : '');
+    origin.setAttribute('aria-label', ['System controls', route.badge, ...profile.capture.map(item => item.name)].join(', '));
+    const views = { network: () => networkView(profile, route), privacy: () => privacyView(profile), devices: () => devicesView(profile) };
+    body.innerHTML = attention(profile) + views[state.section]();
+    document.querySelectorAll('[data-section]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.section === state.section));
+    });
+    document.querySelector('#concept-name').textContent = concepts[state.concept].name;
+    document.querySelector('#concept-note').textContent = concepts[state.concept].note;
+    document.querySelectorAll('[data-variant]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.variant === state.concept));
+    });
+  }
+
+  function feedback(message = '') {
+    activity.hidden = !message;
+    activity.textContent = message;
+  }
+
+  function setOpen(open, keyboardFocus = false) {
+    surface.hidden = !open;
+    origin.setAttribute('aria-expanded', String(open));
+    if (keyboardFocus) (open ? close : origin).focus();
+  }
+
+  function resetProfile() {
+    const profile = profiles[profileSelect.value];
+    state.wifi = profile.wifi;
+    state.portal = !!profile.portal;
+    feedback();
+    render();
+  }
+
+  profileSelect.addEventListener('change', resetProfile);
+  document.querySelectorAll('[data-variant]').forEach(button => button.addEventListener('click', () => {
+    state.concept = button.dataset.variant;
+    render();
+    setOpen(true);
+  }));
+  document.querySelectorAll('[data-section]').forEach(button => button.addEventListener('click', () => {
+    state.section = button.dataset.section;
+    feedback();
+    render();
+  }));
+  origin.addEventListener('click', event => setOpen(surface.hidden, event.detail === 0));
+  close.addEventListener('click', () => setOpen(false, true));
+  scene.addEventListener('click', event => {
+    if (!surface.hidden && !surface.contains(event.target) && !origin.contains(event.target)) setOpen(false);
+  });
+  scene.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !surface.hidden) setOpen(false, true);
+  });
+
+  body.addEventListener('click', event => {
+    const button = event.target.closest('[data-command]');
+    if (!button) return;
+    const keyboard = event.detail === 0;
+    const index = Array.from(body.querySelectorAll('.action')).indexOf(button);
+    if (button.dataset.command === 'connect') {
+      state.wifi = button.dataset.network;
+      state.portal = state.wifi === 'Venue Guest';
+      feedback('Simulation · Connected to ' + state.wifi + '.');
+    } else {
+      state.portal = false;
+      feedback('Simulation · Sign-in complete.');
+    }
+    render();
+    if (keyboard) {
+      const actions = body.querySelectorAll('.action');
+      (actions[Math.min(index, actions.length - 1)] || close).focus();
+    }
+  });
+
+  resetProfile();
+</script>
+</body>
+</html>

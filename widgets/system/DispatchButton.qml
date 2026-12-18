@@ -1,0 +1,75 @@
+pragma ComponentBehavior: Bound
+
+import qs.components
+import qs.config
+
+import QtQuick
+import QtQuick.Controls as Controls
+import QtQuick.Layouts
+
+Controls.Button {
+    id: button
+
+    property string iconName: ""
+    property bool emphasized: false
+    property bool framed: true
+    property string accessibleLabel: text
+
+    implicitHeight: 29
+    padding: 7
+    leftPadding: 8
+    rightPadding: 8
+    focusPolicy: Qt.StrongFocus
+    hoverEnabled: true
+    Accessible.name: accessibleLabel
+
+    function blueTint(opacity: real): color {
+        const color = Theme.accentBlue;
+        return Qt.rgba(color.r, color.g, color.b, opacity);
+    }
+
+    background: Rectangle {
+        radius: 7
+        color: button.down ? Theme.islandSurfaceActive
+            : (button.hovered ? Theme.islandSurfaceHover
+                : (button.emphasized ? button.blueTint(button.framed ? 0.16 : 0.08)
+                    : (button.framed ? Theme.islandSurface : "transparent")))
+        border.width: button.visualFocus ? 2 : (button.framed ? 1 : 0)
+        border.color: button.visualFocus ? Theme.textPrimary
+            : (button.emphasized ? button.blueTint(0.42) : Theme.borderDefault)
+
+        Behavior on color {
+            ColorAnimation {
+                duration: MotionPreferences.duration(Theme.motionFeedbackDuration)
+                easing.type: Theme.motionFeedbackEasing
+            }
+        }
+    }
+
+    contentItem: RowLayout {
+        spacing: 4
+        opacity: button.enabled ? 1 : Theme.iconUnavailableOpacity
+
+        ShellIcon {
+            visible: button.iconName.length > 0
+            name: button.iconName
+            iconSize: 13
+            color: button.emphasized ? Theme.textPrimary : Theme.textMuted
+        }
+
+        Text {
+            Layout.fillWidth: true
+            text: button.text
+            color: button.emphasized || button.framed || button.hovered ? Theme.textPrimary : Theme.textMuted
+            font.family: Theme.fontFamily
+            font.pixelSize: button.framed ? 11 : (button.iconName.length > 0 ? 12 : 9)
+            font.weight: Font.DemiBold
+            horizontalAlignment: Text.AlignHCenter
+            textFormat: Text.PlainText
+            elide: Text.ElideRight
+        }
+
+    }
+
+    HoverHandler { cursorShape: button.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor }
+}
