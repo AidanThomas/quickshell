@@ -60,6 +60,7 @@ navigation origin for workspaces, launching, window switching, and restrained
 focused-application context.
 
 - Workspace position is persistent.
+- The NixOS logo is the leftmost persistent origin and opens the full-screen session overlay.
 - The launcher has its own visible compact origin, but not a large permanent search
   field. This makes the feature discoverable, supports pointer access, and gives
   its expansion a clear spatial origin.
@@ -123,7 +124,7 @@ island.
 | Other system health | Exceptional | Right system summary | Hidden while healthy | Thermal, storage, update, or degraded-service condition requiring awareness | Explanation and route to an appropriate action or setting |
 | System tray | Expansion-only; exceptional item state may surface | Right system summary | Application icons and names stay in the Applications section of the System Ledger | A single amber dot represents items reporting attention | Application selector alongside a persistent menu inspector with activation, secondary activation and scrolling |
 | Clock and date | Persistent | Right | Custom-weight time with restrained date context | Timers or alarms only if later included intentionally | Locale-aware calendar with hourly and five-day local forecast |
-| Session and power | Expansion-only | Right system summary | No separate permanent power control | No attention state; availability failures belong inside the surface | Lock, logout, suspend, reboot, and power controls |
+| Session and power | Persistent origin, expansion-only actions | Far-left NixOS logo and System Ledger | Compact NixOS logo | No attention state; availability failures belong inside the surface | Full-screen lock, logout, suspend, reboot, and power controls |
 
 ## Composition state matrix
 
@@ -199,7 +200,7 @@ The normal-state order is:
 5. The combined Spotify/audio-visualizer centre origin.
 6. Audio.
 
-The clock and current-workspace control form the minimum persistent composition and
+The clock, NixOS session-control origin, and current-workspace control form the minimum persistent composition and
 are not hidden at the supported widths. Privacy, safety, and critical states are
 never discarded by this order: they displace the lowest remaining normal-state
 content if necessary.
@@ -265,7 +266,7 @@ to the monitor rather than to the space left over by the side regions.
 
 ```text
 LEFT                                    CENTRE                                  RIGHT
-[Workspaces] [Launcher] [Window] [Visualizer]          ·          [Notifications] [Audio] [System] [Clock]
+[NixOS] [Workspaces] [Launcher] [Window] [Visualizer]          ·          [Notifications] [Audio] [System] [Clock]
 ```
 
 The centre is intentionally empty. Persistent widgets retain their space in quiet
@@ -275,7 +276,7 @@ states; the side groups do not expand into the centre.
 
 ```text
 LEFT                                    CENTRE                                  RIGHT
-[Workspaces] [Launcher] [Window] [Visualizer]      [Player]        [Notifications] [Audio] [System] [Clock]
+[NixOS] [Workspaces] [Launcher] [Window] [Visualizer]      [Player]        [Notifications] [Audio] [System] [Clock]
 ```
 
 The window context stays with navigation. The player appears and disappears around
@@ -285,7 +286,7 @@ the physical centre without moving either side group.
 
 ```text
 LEFT                                    CENTRE                                  RIGHT
-[Workspaces] [Launcher] [Window] [Visualizer]      [Player]        [Notifications !] [Audio] [System PRIVACY] [Clock]
+[NixOS] [Workspaces] [Launcher] [Window] [Visualizer]      [Player]        [Notifications !] [Audio] [System PRIVACY] [Clock]
 ```
 
 Notification and privacy states remain independently identifiable. Neither is
@@ -294,7 +295,7 @@ collapsed into a combined warning, and their emphasis does not reflow the bar.
 ### Expanded navigation and system surfaces
 
 ```text
-[Workspaces] [Launcher*] [Window] [Visualizer]      [Player]        [Notifications] [Audio] [System*] [Clock]
+[NixOS] [Workspaces] [Launcher*] [Window] [Visualizer]      [Player]        [Notifications] [Audio] [System*] [Clock]
                  |                                                       |
         +----------------------+                           +---------------------------+
         | apps / windows /     |                           | connectivity / privacy /  |
@@ -308,10 +309,10 @@ comparison; normal interaction may permit only one expanded surface at a time.
 ### Constrained width
 
 ```text
-Normal   [Workspaces] [Launcher] [Window] [Visualizer]   [Player]   [Notifications] [Audio] [System] [Clock]
-Compact  [Workspaces] [Launcher]           [Visualizer]   [Player]   [Notifications] [Audio] [System] [Time]
-Narrow   [Workspaces]                                   [Player]                   [Audio]          [Time]
-Minimum  [Workspaces]                                                                         [Time]
+Normal   [NixOS] [Workspaces] [Launcher] [Window] [Visualizer]   [Player]   [Notifications] [Audio] [System] [Clock]
+Compact  [NixOS] [Workspaces] [Launcher]           [Visualizer]   [Player]   [Notifications] [Audio] [System] [Time]
+Narrow   [NixOS] [Workspaces]                                   [Player]                   [Audio]          [Time]
+Minimum  [NixOS] [Workspaces]                                                                         [Time]
 ```
 
 Each row is reached only when the previous row can no longer preserve required

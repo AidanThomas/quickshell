@@ -34,10 +34,8 @@ Singleton {
 
         // Hyprland has no persistent primary-output flag. The output containing
         // the compositor origin is the stable convention used by this shell.
-        if (screen.x === 0 && screen.y === 0)
-            return true;
-
-        return screens?.length > 0 && screens[0] === screen;
+        const origin = Array.from(screens ?? []).find(output => output.x === 0 && output.y === 0);
+        return origin ? origin === screen : screens?.length > 0 && screens[0] === screen;
     }
 
     function primaryScreens(screens: var): list<var> {

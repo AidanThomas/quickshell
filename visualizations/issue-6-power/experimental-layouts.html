@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power overlay · composition explorations</title>
+<style>
+:root {
+  color-scheme: dark;
+  --ink: #f5f7ff;
+  --muted: #aab2c5;
+  --cyan: #2debff;
+  --violet: #7c6cff;
+  --amber: #ffcc33;
+  --red: #ff4d78;
+  --edge: #ffffff24;
+  --glass: #111621d9;
+  --mono: "RobotoMono Nerd Font Propo", "Roboto Mono", monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #0e121a; color: var(--ink); font: 14px/1.5 system-ui, sans-serif; }
+main { max-width: 1500px; margin: auto; padding: 26px 32px; }
+h1 { margin: 0; font-size: 30px; letter-spacing: -.045em; font-weight: 650; }
+p { margin: 8px 0 17px; color: var(--muted); }
+button { color: inherit; font: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+a { color: var(--cyan); }
+.toolbar { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.toolbar button, .small { padding: 9px 14px; border: 1px solid var(--edge); background: #1c2230; border-radius: 8px; }
+.toolbar button[aria-pressed=true] { border-color: var(--cyan); color: var(--cyan); background: #16313a; }
+.toolbar .tools { margin-left: auto; display: flex; gap: 8px; }
+.stage { position: relative; isolation: isolate; overflow: hidden; background: #111622; border: 1px solid var(--edge); border-radius: 12px; aspect-ratio: 16/9; min-height: 690px; font: 13px/1.45 var(--mono); }
+.desktop { position: absolute; inset: -18px; filter: blur(27px); background: radial-gradient(ellipse at 77% 18%, #4f6d85, transparent 55%), radial-gradient(ellipse at 15% 75%, #584675, transparent 45%), linear-gradient(145deg,#182c3b,#202539 63%,#404652); }
+.desktop::before, .desktop::after { content: ""; position: absolute; top: 16%; bottom: 15%; background: #111622ac; border: 1px solid #ffffff24; border-radius: 13px; box-shadow: 0 10px 60px #0009; }
+.desktop::before { left: 7%; width: 46%; }
+.desktop::after { right: 7%; width: 37%; background: linear-gradient(155deg,#182835b0,#364559b0); }
+.veil { position: absolute; inset: 0; background: #080c1573; }
+.overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 56px 40px; }
+.close { position: absolute; top: 20px; right: 24px; font-size: 11px; background: #111622af; z-index: 4; }
+.hint { position: absolute; bottom: 19px; color: var(--muted); font-size: 10px; text-align: center; }
+#content { width: min(100%, 1080px); }
+.clock { text-align: center; }
+.clock strong { display: block; font-size: 70px; line-height: 1.03; font-weight: 400; letter-spacing: -.085em; }
+.date { color: var(--muted); font-size: 12px; margin-top: 11px; }
+.action { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: 120px; min-height: 108px; padding: 12px 9px; background: #151924c9; border: 1px solid var(--edge); border-radius: 14px; font: 13px var(--mono); transition: background .15s, border-color .15s; }
+.action:hover { background: #20293a; border-color: var(--cyan); }
+.action[data-action="Log out"]:hover,.action[data-action="Restart"]:hover { border-color: var(--amber); }
+.action[data-action="Power off"]:hover { border-color: var(--red); color: var(--red); }
+.icon { width: 26px; height: 26px; flex: 0 0 auto; display: inline-block; object-fit: contain; }
+.action .detail { color: var(--muted); font-size: 10px; line-height: 1.3; }
+.glass { background: var(--glass); border: 1px solid var(--edge); border-radius: 14px; }
+.label { color: var(--muted); font-size: 11px; }
+.value { font-size: 23px; font-weight: 500; line-height: 1.1; margin: 7px 0; }
+.value small { font-size: 12px; color: var(--muted); font-weight: 400; }
+.sub { color: var(--muted); font-size: 10px; }
+.meter { position: relative; height: 8px; border-radius: 3px; background: #ffffff14; overflow: hidden; }
+.meter b { display: block; height: 100%; width: var(--level); background: var(--meter-color,var(--violet)); border-radius: 3px; }
+.meter i { position: absolute; top: 0; height: 100%; left: var(--level); width: var(--cache); background: #2debff50; }
+.temperature { height: 6px; border-radius: 3px; background: linear-gradient(90deg,var(--cyan),var(--violet) 50%,var(--amber) 78%,var(--red)); position: relative; }
+.temperature b { position: absolute; left: var(--level); top: -5px; height: 16px; width: 3px; border-radius: 1px; background: var(--ink); }
+.chart { display: flex; align-items: end; height: 55px; gap: 3px; padding-top: 4px; border-bottom: 1px solid var(--edge); background: repeating-linear-gradient(to top,transparent 0,transparent 16px,#ffffff12 17px,#ffffff12 18px); }
+.chart i { flex: 1; min-width: 1px; border-radius: 2px 2px 0 0; background: linear-gradient(to top,#2debff35,var(--cyan)); height: var(--level); }
+.chart .hot { background: linear-gradient(to top,#ffcc3340,var(--amber)); }
+.endpoints { display: flex; justify-content: space-between; margin-top: 6px; }
+.status { display: flex; align-items: center; justify-content: center; gap: 20px; color: var(--muted); font-size: 11px; flex-wrap: wrap; }
+.status b { color: var(--ink); font-weight: 400; }
+.status .warn { color: var(--amber); }
+.dot { width: 6px; height: 6px; display: inline-block; background: currentColor; border-radius: 50%; margin-right: 6px; }
+.gauge { --size: 78px; width: var(--size); aspect-ratio: 1; border-radius: 50%; background: conic-gradient(from 225deg, var(--gauge-color,var(--cyan)) 0 var(--angle), #ffffff18 var(--angle) 270deg, transparent 270deg); display: grid; place-items: center; position: relative; }
+.gauge::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: #141a26; }
+.gauge span { position: relative; font-size: 18px; letter-spacing: -.06em; font-weight: 500; }
+.gauge-card { display: flex; gap: 16px; align-items: center; text-align: left; min-width: 0; }
+.gauge-card .sub { margin-top: 4px; }
+.metric { min-width: 0; }
+.metric .chart { margin-top: 9px; }
+.metric .meter,.metric .temperature { margin: 18px 0 7px; }
+.confirm { max-width: 470px; margin: auto; padding: 28px; }
+.confirm h2 { font-weight: 500; font-size: 26px; margin: 0 0 14px; display: flex; gap: 12px; align-items: center; }
+.confirm p { line-height: 1.7; }
+.confirm footer { display: flex; justify-content: flex-end; gap: 9px; margin-top: 26px; }
+.danger { border-color: #ff4d7880; color: var(--red); }
+.caution { border-color: #ffcc3380; color: var(--amber); }
+
+/* Orbital controls: time and telemetry form a central instrument. */
+.orbit { position: relative; width: min(100%, 820px); height: 545px; margin: auto; }
+.orbit .ring { position: absolute; width: 340px; height: 340px; border: 1px solid #95d9eb27; border-radius: 50%; top: 19px; left: 50%; transform: translateX(-50%); }
+.orbit .ring::after { content:""; position: absolute; inset: 17px; border: 1px dashed #ffffff14; border-radius: 50%; }
+.orbit .clock { position: absolute; left: 50%; top: 138px; transform: translateX(-50%); }
+.orbit .clock strong { font-size: 60px; }
+.orbit .metric { position: absolute; width: 205px; }
+.orbit .cpu { top: 28px; left: 0; }
+.orbit .memory { top: 28px; right: 0; }
+.orbit .temp { top: 198px; left: 0; }
+.orbit .storage { top: 198px; right: 0; }
+.orbit .metric .label { font-size: 11px; }
+.orbit .actions { position: absolute; width: 100%; top: 304px; height: 170px; display: flex; justify-content: center; gap: 13px; align-items: flex-start; }
+.orbit .actions .action { position: relative; width: 118px; min-height: 109px; }
+.orbit .actions .action:nth-child(1),.orbit .actions .action:nth-child(5) { margin-top: 0; }
+.orbit .actions .action:nth-child(2),.orbit .actions .action:nth-child(4) { margin-top: 35px; }
+.orbit .actions .action:nth-child(3) { margin-top: 54px; }
+.orbit .actions .action:nth-child(2) { margin-right: 17px; }
+.orbit .status { position: absolute; left: 0; right: 0; bottom: 8px; }
+
+/* Split command deck: a single wide material with action hierarchy. */
+.deck { display: grid; grid-template-columns: 1.2fr .9fr; width: min(100%, 950px); margin: auto; padding: 25px; gap: 25px; box-shadow: 0 20px 80px #0005; }
+.deck .system { padding: 4px 20px 4px 4px; border-right: 1px solid var(--edge); }
+.deck .clock { text-align: left; margin-bottom: 25px; }
+.deck .clock strong { font-size: 61px; }
+.deck .cpu .chart { height: 78px; }
+.deck .gauges { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 23px; }
+.deck .gauges .gauge-card { gap: 10px; }
+.deck .gauges .gauge { --size: 58px; }
+.deck .gauges .gauge span { font-size: 13px; }
+.deck .temp { margin-top: 23px; }
+.deck .temp .value { font-size: 18px; }
+.deck .status { justify-content: flex-start; gap: 10px 16px; border-top: 1px solid var(--edge); padding-top: 13px; margin-top: 17px; }
+.deck .group-label { margin: 3px 0 10px; font-size: 11px; color: var(--muted); }
+.deck .safe { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 26px; }
+.deck .safe .action { width: 100%; min-height: 116px; }
+.deck .ending { display: grid; gap: 8px; }
+.deck .ending .action { width: 100%; min-height: 70px; flex-direction: row; justify-content: flex-start; gap: 14px; padding: 13px 16px; text-align: left; }
+.deck .ending .icon { width: 22px; height: 22px; }
+.deck .ending .detail { display: block; margin-top: 4px; }
+
+/* Cross-axis: action rails flank a central clock and diagnostics. */
+.cross { width: min(100%, 1000px); margin: auto; display: grid; grid-template-columns: 145px 1fr 145px; gap: 22px; align-items: center; }
+.cross .rail { display: grid; gap: 10px; }
+.cross .rail .label { text-align: center; }
+.cross .rail .action { width: 100%; min-height: 99px; }
+.cross .rail:first-child { border-right: 1px solid var(--edge); padding-right: 17px; }
+.cross .rail:last-child { border-left: 1px solid var(--edge); padding-left: 17px; }
+.cross .clock { margin-bottom: 30px; }
+.cross .clock strong { font-size: 78px; }
+.cross .instrument { padding: 18px; }
+.cross .instrument .cpu { padding-bottom: 14px; border-bottom: 1px solid var(--edge); }
+.cross .instrument .cpu .label { display: flex; align-items: center; justify-content: space-between; }
+.cross .instrument .cpu .value { margin: 0; }
+.cross .instrument .cpu .chart { height: 68px; }
+.cross .instrument .measures { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-top: 17px; }
+.cross .instrument .measures .value { font-size: 18px; }
+.cross .status { margin-top: 16px; }
+
+/* Session map: show consequences as two connected branches. */
+.session-map { width: min(1040px,100%); margin: auto; }
+.session-map .clock strong { font-size: 68px; }
+.session-map .root-node { position: relative; text-align: center; width: 250px; margin: 0 auto; padding: 18px 12px; }
+.session-map .root-node .date { margin-top: 6px; }
+.session-map .root-node::after { content: ""; position: absolute; top: 100%; left: 50%; height: 29px; width: 1px; background: #7ca1b34a; }
+.session-map .branches { display: grid; grid-template-columns: 2fr 3fr; gap: 38px; position: relative; padding-top: 55px; }
+.session-map .branches::before { content: ""; position: absolute; left: 19%; right: 29%; top: 29px; height: 1px; background: #7ca1b34a; }
+.session-map .branch { position: relative; border: 1px solid var(--edge); border-radius: 14px; padding: 15px; background: #1116218f; }
+.session-map .branch::before { content: ""; position: absolute; bottom: 100%; left: 50%; height: 26px; width: 1px; background: #7ca1b34a; }
+.session-map .branch h2 { font: 500 15px var(--mono); margin: 0 0 5px; text-align: center; }
+.session-map .branch p { font: 11px var(--mono); text-align: center; margin: 0 0 14px; }
+.session-map .branch .actions { display: flex; gap: 8px; }
+.session-map .branch .action { flex: 1; width: auto; min-width: 0; min-height: 95px; }
+.session-map .branch .detail { display: none; }
+.session-map .diagnostic { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1fr; gap: 18px; margin-top: 25px; padding: 16px; }
+.session-map .diagnostic .metric + .metric { padding-left: 14px; border-left: 1px solid var(--edge); }
+.session-map .diagnostic .value { font-size: 18px; }
+.session-map .diagnostic .chart { height: 36px; }
+.session-map .status { margin-top: 14px; }
+@media(max-width:680px) {
+  .session-map .branches { grid-template-columns: 1fr; padding-top: 20px; gap: 15px; }
+  .session-map .branches::before,.session-map .branch::before,.session-map .root-node::after { display: none; }
+  .session-map .diagnostic { grid-template-columns: repeat(2,1fr); }
+  .session-map .diagnostic .metric + .metric { padding-left: 0; border: 0; }
+}
+
+/* System canvas: the power shelf sits between the clock and telemetry. */
+.canvas { position: absolute; inset: 0; padding: 75px 40px 80px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(28px, 5vh, 58px); }
+.canvas .clock strong { font-size: 82px; }
+.canvas .telemetry { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 24px; align-items: center; width: min(920px,100%); margin: 0; padding: 12px 0; }
+.canvas .telemetry .cpu { border-right: 1px solid var(--edge); padding-right: 24px; }
+.canvas .telemetry .cpu .chart { height: 94px; }
+.canvas .readings { display: grid; gap: 22px; }
+.canvas .readings .gauge-card .gauge { --size: 65px; }
+.canvas .readings .gauge-card .gauge span { font-size: 15px; }
+.canvas .thermal { text-align: left; border-left: 1px solid var(--edge); padding-left: 24px; }
+.canvas .thermal .value { font-size: 38px; }
+.canvas .thermal .status { align-items: flex-start; flex-direction: column; justify-content: flex-start; gap: 9px; margin-top: 25px; }
+.canvas .shelf { display: flex; align-items: stretch; justify-content: center; padding: 11px; gap: 8px; width: min(900px,100%); box-shadow: 0 16px 56px #0004; }
+.canvas .shelf .action { flex: 1; min-width: 0; min-height: 81px; background: #ffffff07; border-radius: 9px; border-color: transparent; gap: 7px; }
+.canvas .shelf .action:hover { background: #20293a; border-color: var(--cyan); }
+.canvas .shelf .action[data-action="Power off"]:hover { border-color: var(--red); }
+.canvas .shelf .icon { width: 24px; height: 24px; }
+.shelf-rule { width: 1px; margin: 6px; background: var(--edge); }
+/* Unified four-way view: separate glass surfaces with negative space. */
+.quadrants { width: min(100%, 860px); margin: auto; }
+.quadrants .clock { margin-bottom: 28px; }
+.quadrants .widget-clock { display: flex; align-items: center; justify-content: center; gap: 24px; margin: 0 auto 28px; font: 76px/1.1 var(--mono); }
+.quadrants .widget-clock .hour { font-weight: 700; }
+.quadrants .widget-clock .minute { font-weight: 300; }
+.quadrants .widget-clock .calendar { display: grid; font-size: 35px; font-weight: 400; line-height: 1.1; text-align: left; }
+.quadrants .widget-clock .calendar span:last-child { color: var(--muted); }
+.quadrants .four-way { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: repeat(2,minmax(0,1fr)); gap: 16px; }
+.quadrants .quadrant { min-width: 0; min-height: 215px; padding: 20px 26px; display: flex; flex-direction: column; justify-content: center; background: var(--glass); border: 1px solid var(--edge); border-radius: 14px; }
+.quadrants .quadrant-title { font-size: 11px; color: var(--muted); margin: 0 0 12px; }
+.quadrants .power-quadrant { justify-content: center; }
+.quadrants .power-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+.quadrants .power-grid .action { width: 100%; min-height: 70px; flex-direction: row; justify-content: flex-start; padding: 11px 16px; gap: 12px; background: #151924bb; }
+.quadrants .power-grid .action:hover { background: #20293a; }
+.quadrants .power-grid .icon { width: 23px; height: 23px; }
+.quadrants .power-grid.five { display: flex; flex-direction: column; gap: 9px; }
+.quadrants .power-row { display: flex; gap: 9px; }
+.quadrants .power-row .action { flex: 1; width: auto; min-width: 0; justify-content: center; flex-direction: column; gap: 7px; padding: 9px 5px; min-height: 72px; font-size: 12px; }
+.quadrants .power-row .icon { width: 21px; height: 21px; }
+.quadrants .cpu .value { font-size: 34px; }
+.quadrants .cpu .chart { height: 100px; margin-top: 15px; }
+.quadrants .capacity { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.quadrants .capacity .gauge-card { gap: 12px; flex-direction: column; text-align: center; }
+.quadrants .capacity .gauge { --size: 90px; }
+.quadrants .capacity .gauge span { font-size: 21px; }
+.quadrants .thermal .value { font-size: 35px; }
+.quadrants .thermal .temperature { margin-top: 23px; }
+.quadrants .thermal .status { justify-content: flex-start; gap: 12px; margin-top: 22px; }
+@media(max-width:680px) {
+  .quadrants .widget-clock { font-size: 52px; gap: 17px; }
+  .quadrants .widget-clock .calendar { font-size: 24px; }
+  .quadrants .clock { margin-bottom: 15px; }
+  .quadrants .four-way { gap: 10px; }
+  .quadrants .quadrant { min-height: 180px; padding: 16px 9px; }
+  .quadrants .power-grid .action { min-height: 64px; font-size: 10px; flex-direction: column; justify-content: center; padding: 5px; gap: 6px; }
+  .quadrants .power-row { gap: 5px; flex-wrap: wrap; }
+  .quadrants .power-row .action { min-width: 47px; }
+  .quadrants .capacity .gauge-card { gap: 9px; flex-direction: column; text-align: center; }
+  .quadrants .capacity { gap: 10px; }
+  .quadrants .capacity .gauge { --size: 50px; }
+  .quadrants .capacity .gauge span { font-size: 12px; }
+  .quadrants .thermal .status { align-items: flex-start; flex-direction: column; }
+}
+.stage:fullscreen { aspect-ratio: auto; height: 100vh; border: 0; border-radius: 0; }
+.stage:fullscreen .canvas { padding-top: 10vh; padding-bottom: 9vh; }
+.stage:fullscreen .orbit { transform: scale(1.12); }
+.stage:fullscreen .deck,.stage:fullscreen .cross { transform: scale(1.08); }
+[hidden] { display: none !important; }
+.legend { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 12px 0; color: var(--muted); font-size: 13px; }
+.legend strong { color: var(--ink); font-weight: 500; }
+@media(max-width: 950px) {
+  main { padding: 20px; }
+  .stage { min-height: 760px; aspect-ratio: auto; }
+  .overlay { padding: 55px 20px; }
+  .orbit .metric { width: 175px; }
+  .orbit .ring { width: 290px; height: 290px; top: 42px; }
+  .orbit .clock { top: 139px; }
+  .orbit .actions .action { width: 100px; }
+  .cross { grid-template-columns: 105px 1fr 105px; gap: 12px; }
+  .cross .rail:first-child { padding-right: 9px; }
+  .cross .rail:last-child { padding-left: 9px; }
+  .cross .rail .action { min-height: 84px; font-size: 11px; }
+  .canvas { padding: 75px 20px 55px; }
+  .deck { gap: 16px; padding: 17px; }
+  .deck .system { padding-right: 14px; }
+}
+@media(max-width: 680px) {
+  main { padding: 12px; }
+  .toolbar .tools { margin-left: 0; }
+  .stage { min-height: 1020px; }
+  .overlay { padding: 60px 13px; }
+  .orbit { display: grid; height: auto; grid-template-columns: 1fr 1fr; gap: 24px 14px; }
+  .orbit .ring { display: none; }
+  .orbit .clock,.orbit .metric,.orbit .actions,.orbit .status { position: static; transform: none; width: auto; }
+  .orbit .clock,.orbit .actions,.orbit .status { grid-column: 1/-1; }
+  .orbit .actions { height: auto; flex-wrap: wrap; }
+  .orbit .actions .action:nth-child(n) { margin: 0; }
+  .deck { grid-template-columns: 1fr; }
+  .deck .system { border-right: 0; border-bottom: 1px solid var(--edge); padding: 0 0 12px; }
+  .deck .gauges { gap: 12px; }
+  .deck .safe { margin-bottom: 14px; }
+  .deck .safe .action { min-height: 86px; }
+  .deck .ending .action { min-height: 54px; }
+  .cross { grid-template-columns: 1fr 1fr; }
+  .cross .middle { grid-row: 1; grid-column: 1/-1; }
+  .cross .rail:first-child,.cross .rail:last-child { border: 0; padding: 0; }
+  .cross .rail { align-self: start; }
+  .canvas .telemetry { grid-template-columns: 1fr 1fr; gap: 22px 14px; }
+  .canvas .telemetry .cpu { grid-column: 1/-1; border: 0; padding: 0; }
+  .canvas .thermal { padding-left: 12px; }
+  .canvas .shelf { flex-wrap: wrap; }
+  .canvas .shelf .action { min-width: 95px; }
+  .canvas .shelf-rule { display: none; }
+  .canvas .clock strong { font-size: 65px; }
+  .stage:fullscreen .orbit,.stage:fullscreen .deck,.stage:fullscreen .cross { transform: none; }
+}
+@media(prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Power overlay composition explorations</h1>
+  <p>Six approaches to arranging session controls and diagnostics on a blurred desktop.</p>
+  <nav class="toolbar" aria-label="Layout concepts">
+    <button data-layout="orbit" aria-pressed="false">A · Orbital instruments</button>
+    <button data-layout="deck" aria-pressed="false">B · Command deck</button>
+    <button data-layout="cross" aria-pressed="false">C · Cross-axis</button>
+    <button data-layout="canvas" aria-pressed="false">D · System canvas</button>
+    <button data-layout="map" aria-pressed="false">E · Session map</button>
+    <button data-layout="quadrants" aria-pressed="true">F · Four-way view</button>
+    <div class="tools">
+      <button id="suspend" aria-pressed="true" hidden>Include Suspend</button>
+      <button id="load" aria-pressed="false">High-load preview</button>
+      <button id="fullscreen">Full screen ↗</button>
+    </div>
+  </nav>
+  <div id="stage" class="stage">
+    <div class="desktop" aria-hidden="true"></div>
+    <div class="veil" aria-hidden="true"></div>
+    <div class="overlay" id="overlay">
+      <button class="small close" id="close">Esc · Return to desktop</button>
+      <div id="content"></div>
+      <span class="hint">Tab to navigate · Enter to select · Esc to return</span>
+    </div>
+  </div>
+  <div class="legend"><span id="description"></span><span><a href="index.html">Previous concepts</a> · <a href="nixos-branding.html">NixOS branding</a></span></div>
+  <p>Illustrative readings and simulated power actions. Select a control to preview its interaction.</p>
+</main>
+<script>
+const icons = "../../assets/icons/";
+const actions = [
+  {name:"Lock",icon:"lock-key-fill-mask.svg",detail:"Secure your screen"},
+  {name:"Suspend",icon:"moon-fill-mask.svg",detail:"Pause your session"},
+  {name:"Log out",icon:"sign-out-fill-mask.svg",detail:"End your desktop session",confirm:"Your session will end and open applications will close. Unsaved work may be lost."},
+  {name:"Restart",icon:"arrow-clockwise-fill-mask.svg",detail:"Reboot the computer",confirm:"The computer will restart. Open applications will close and unsaved work may be lost."},
+  {name:"Power off",icon:"power-fill-mask.svg",detail:"Shut down the computer",confirm:"The computer will shut down. Open applications will close and unsaved work may be lost."}
+];
+const normal = {cpu:12,memory:29,cache:20,used:"9.2",temp:48,storage:62,free:"238 GiB",restart:false,history:[9,12,15,12,10,18,30,24,13,16,20,50,63,46,29,17,12,18,15,10,28,24,16,11,12]};
+const high = {cpu:86,memory:81,cache:8,used:"25.9",temp:83,storage:91,free:"56 GiB",restart:true,history:[24,30,29,36,51,48,58,65,61,74,82,71,85,74,92,85,78,74,82,91,87,81,90,83,86]};
+const descriptions = {
+  orbit:"A · Orbital instruments — Four diagnostic readouts flank the clock. The action arc follows the circular instrument, with a gap between temporary and session-ending choices.",
+  deck:"B · Command deck — A single glass console combines a large CPU history, circular resource gauges and a clearly differentiated action hierarchy. Useful when diagnostics deserve more detail.",
+  cross:"C · Cross-axis — Temporary actions form a left rail, session-ending actions a right rail, and a central instrument contains the clock and telemetry.",
+  canvas:"D · System canvas — A large clock leads into the centered power shelf, with open diagnostic graphs underneath. The composition gives the session controls a central position while retaining the spacious lock-screen feel.",
+  map:"E · Session map — A visual branching diagram organizes power actions by consequence. The two branches make it immediately clear whether applications survive or close, with a common diagnostic baseline.",
+  quadrants:"F · Four-way view — The power controls, CPU history, memory and storage gauges, and temperature readout share a single 2 × 2 composition. Toggle Suspend to compare the four- and five-action arrangements."
+};
+const stage = document.getElementById("stage"), content = document.getElementById("content"), overlay = document.getElementById("overlay");
+let layout = "quadrants", data = normal, pending = null, includeSuspend = true;
+const requestedLayout = new URLSearchParams(location.search).get("layout");
+if (Object.hasOwn(descriptions, requestedLayout)) layout = requestedLayout;
+const icon = name => '<img class="icon" src="'+icons+name+'" alt="" aria-hidden="true">';
+const action = (a, detail=false) => '<button class="action" data-action="'+a.name+'">'+icon(a.icon)+'<span>'+a.name+(detail?'<span class="detail">'+a.detail+'</span>':'')+'</span></button>';
+const widgetClock = () => '<div class="widget-clock"><div><span class="hour">18</span><span class="minute">42</span></div><div class="calendar"><span>20 Dec</span><span>Sun</span></div></div>';
+const clock = () => '<div class="clock"><strong>18:42</strong><div class="date">Sunday, 20 December</div></div>';
+const chart = () => '<div class="chart" aria-label="CPU utilization over the last 60 seconds">'+data.history.map(v=>'<i aria-hidden="true" class="'+(v>=75?'hot':'')+'" style="--level:'+v+'%"></i>').join("")+'</div><div class="sub endpoints"><span>60s ago</span><span>Now</span></div>';
+const gauge = (percent,label,color="var(--cyan)") => '<div class="gauge" style="--angle:'+Math.max(0,Math.min(100,percent))*2.7+'deg;--gauge-color:'+color+'"><span>'+label+'</span></div>';
+const meter = (percent,cache=0) => '<div class="meter" style="--level:'+percent+'%;--cache:'+cache+'%;--meter-color:'+(percent>=80?"var(--amber)":"var(--violet)")+'" aria-hidden="true"><b></b>'+(cache?'<i></i>':'')+'</div>';
+const status = () => '<div class="status"><span>Uptime <b>2d 6h 14m</b></span><span>Sessions <b>1 active</b></span>'+(data.restart?'<span class="warn"><i class="dot"></i>Restart recommended</span>':'')+'</div>';
+const cpu = () => '<div class="metric cpu"><div class="label">CPU utilization</div><div class="value">'+data.cpu+'<small>%</small></div>'+chart()+'</div>';
+const mem = (radial=false) => radial?'<div class="gauge-card">'+gauge(data.memory,data.memory+"%",data.memory>=80?"var(--amber)":"var(--violet)")+'<div><div class="label">Memory</div><div>'+data.used+' / 32 GiB</div><div class="sub">'+data.cache+'% cache</div></div></div>':'<div class="metric memory"><div class="label">Memory</div><div class="value">'+data.used+' <small>/ 32 GiB</small></div>'+meter(data.memory,data.cache)+'<div class="sub">'+data.memory+'% used · '+data.cache+'% cache</div></div>';
+const storage = (radial=false) => radial?'<div class="gauge-card">'+gauge(data.storage,data.storage+"%",data.storage>=90?"var(--amber)":"var(--violet)")+'<div><div class="label">Storage</div><div>'+data.free+' free</div></div></div>':'<div class="metric storage"><div class="label">Storage</div><div class="value">'+data.storage+'<small>% used</small></div>'+meter(data.storage)+'<div class="sub">'+data.free+' free</div></div>';
+const temp = () => '<div class="metric temp"><div class="label">CPU temperature</div><div class="value">'+data.temp+'<small>°C</small></div><div class="temperature" style="--level:'+Math.min(100,(data.temp-20)/70*100)+'%"><b></b></div><div class="sub endpoints"><span>20°C</span><span>90°C</span></div></div>';
+function render() {
+  pending = null;
+  document.getElementById("description").textContent = descriptions[layout];
+  const suspendToggle = document.getElementById("suspend");
+  suspendToggle.hidden = layout !== "quadrants";
+  suspendToggle.setAttribute("aria-pressed", String(includeSuspend));
+  if (layout === "orbit") {
+    content.innerHTML = '<div class="orbit"><div class="ring" aria-hidden="true"></div>'+clock()+cpu()+'<div class="metric memory">'+mem(true)+'</div>'+temp()+'<div class="metric storage">'+storage(true)+'</div><div class="actions">'+actions.map(a=>action(a)).join("")+'</div>'+status()+'</div>';
+  } else if (layout === "deck") {
+    content.innerHTML = '<div class="deck glass"><section class="system">'+clock()+cpu()+'<div class="gauges">'+mem(true)+storage(true)+'</div>'+temp()+status()+'</section><section><div class="group-label">Temporary actions</div><div class="safe">'+actions.slice(0,2).map(a=>action(a)).join("")+'</div><div class="group-label">End session</div><div class="ending">'+actions.slice(2).map(a=>action(a,true)).join("")+'</div></section></div>';
+  } else if (layout === "cross") {
+    content.innerHTML = '<div class="cross"><div class="rail"><div class="label">Temporary</div>'+actions.slice(0,2).map(a=>action(a)).join("")+'</div><div class="middle">'+clock()+'<div class="glass instrument">'+cpu()+'<div class="measures">'+mem()+temp()+storage()+'</div></div>'+status()+'</div><div class="rail"><div class="label">End session</div>'+actions.slice(2).map(a=>action(a)).join("")+'</div></div>';
+  } else if (layout === "map") {
+    content.innerHTML = '<div class="session-map"><div class="root-node glass">'+clock()+'<div class="sub" style="margin-top:10px">Current desktop session</div></div><div class="branches"><section class="branch"><h2>Keep session</h2><p>Applications stay open</p><div class="actions">'+actions.slice(0,2).map(a=>action(a)).join("")+'</div></section><section class="branch"><h2>End session</h2><p>Applications close · confirmation required</p><div class="actions">'+actions.slice(2).map(a=>action(a)).join("")+'</div></section></div><div class="diagnostic glass">'+cpu()+mem()+temp()+storage()+'</div>'+status()+'</div>';
+  } else if (layout === "quadrants") {
+    const arrangement = includeSuspend
+      ? '<div class="power-grid five"><div class="power-row">'+actions.slice(0,2).map(a=>action(a)).join("")+'</div><div class="power-row">'+actions.slice(2).map(a=>action(a)).join("")+'</div></div>'
+      : '<div class="power-grid">'+actions.filter(a=>a.name!=="Suspend").map(a=>action(a)).join("")+'</div>';
+    content.innerHTML =  '<div class="quadrants">'+widgetClock()+'<div class="four-way"><section class="quadrant power-quadrant">'+arrangement+'</section><section class="quadrant">'+cpu()+'</section><section class="quadrant"><div class="capacity">'+mem(true)+storage(true)+'</div></section><section class="quadrant thermal">'+temp()+status()+'</section></div></div>';
+  } else {
+    content.innerHTML = '<div class="canvas">'+clock()+'<div class="glass shelf">'+actions.slice(0,2).map(a=>action(a)).join("")+'<div class="shelf-rule"></div>'+actions.slice(2).map(a=>action(a)).join("")+'</div><section class="telemetry">'+cpu()+'<div class="readings">'+mem(true)+storage(true)+'</div><div class="thermal">'+temp()+status()+'</div></section></div>';
+  }
+}
+function cancel() {
+  const name = pending?.name;
+  render();
+  if (name) content.querySelector('[data-action="'+name+'"]')?.focus();
+}
+function choose(a) {
+  if (!a.confirm) { simulate(a); return; }
+  pending = a;
+  content.innerHTML = '<div class="confirm glass" role="dialog" aria-label="Confirm '+a.name+'"><h2>'+icon(a.icon)+a.name+'?</h2><p>'+a.confirm+'</p><footer><button class="small" id="cancel">Cancel</button><button class="small '+(a.name==="Power off"?"danger":"caution")+'" id="confirm">'+a.name+'</button></footer></div>';
+  document.getElementById("cancel").focus();
+}
+function simulate(a) {
+  pending = null;
+  content.innerHTML = '<div class="confirm glass"><h2>'+icon(a.icon)+a.name+'</h2><p>Action simulated. Your desktop session is unaffected.</p><button class="small" id="return">Return to controls</button></div>';
+  document.getElementById("return").focus();
+}
+function openOverlay() {
+  overlay.hidden = false;
+  stage.querySelector(".veil").hidden = false;
+  render();
+}
+function closeOverlay() {
+  if (pending) { cancel(); return; }
+  if (document.fullscreenElement) document.exitFullscreen();
+  overlay.hidden = true;
+  stage.querySelector(".veil").hidden = true;
+  document.getElementById("description").innerHTML = '<button class="small" id="reopen">Open session overlay</button>';
+  document.getElementById("reopen").addEventListener("click",openOverlay);
+}
+document.querySelectorAll("[data-layout]").forEach(b=>b.addEventListener("click",()=>{
+  layout=b.dataset.layout;
+  document.querySelectorAll("[data-layout]").forEach(button=>button.setAttribute("aria-pressed",String(button===b)));
+  openOverlay();
+}));
+document.getElementById("suspend").addEventListener("click",()=>{
+  includeSuspend = !includeSuspend;
+  openOverlay();
+});
+document.getElementById("load").addEventListener("click",e=>{
+  data=data===normal?high:normal;
+  e.currentTarget.setAttribute("aria-pressed",String(data===high));
+  openOverlay();
+});
+document.getElementById("fullscreen").addEventListener("click",()=>{openOverlay();stage.requestFullscreen?.()});
+document.getElementById("close").addEventListener("click",closeOverlay);
+content.addEventListener("click",e=>{
+  const b=e.target.closest("button");
+  if(!b) return;
+  if(b.dataset.action) choose(actions.find(a=>a.name===b.dataset.action));
+  else if(b.id==="cancel") cancel();
+  else if(b.id==="confirm" && pending) simulate(pending);
+  else if(b.id==="return") render();
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&!overlay.hidden){e.preventDefault();closeOverlay();}
+});
+document.querySelectorAll("[data-layout]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.layout===layout)));
+render();
+</script>
+</body>
+</html>

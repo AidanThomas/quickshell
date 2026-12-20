@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NixOS identity · session overlay concepts</title>
+<style>
+:root {
+  color-scheme: dark; --ink:#f5f7ff; --muted:#aab2c5; --cyan:#2debff; --violet:#7c6cff;
+  --amber:#ffcc33; --red:#ff4d78; --edge:#ffffff24; --glass:#111621d9;
+  --nix-light:#7ebae4; --nix-dark:#5277c3;
+  --mono:"RobotoMono Nerd Font Propo","Roboto Mono",monospace;
+}
+* { box-sizing:border-box; }
+body { margin:0; font:14px/1.5 system-ui,sans-serif; background:#0e121a; color:var(--ink); }
+main { max-width:1500px; margin:auto; padding:26px 32px; }
+h1 { margin:0; font-size:30px; letter-spacing:-.04em; font-weight:650; }
+p { margin:8px 0 17px; color:var(--muted); }
+button { font:inherit; color:inherit; cursor:pointer; }
+button:focus-visible,a:focus-visible { outline:2px solid var(--cyan); outline-offset:4px; }
+a { color:var(--cyan); }
+.toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+.toolbar button,.small { padding:9px 14px; border:1px solid var(--edge); border-radius:8px; background:#1c2230; }
+.toolbar button[aria-pressed=true] { color:var(--cyan); border-color:var(--cyan); background:#16313a; }
+.toolbar .tools { display:flex; gap:8px; margin-left:auto; }
+.stage { position:relative; isolation:isolate; overflow:hidden; aspect-ratio:16/9; min-height:690px; border-radius:12px; border:1px solid var(--edge); font:13px/1.45 var(--mono); background:#111622; }
+.desktop { position:absolute; inset:-25px; filter:blur(28px); background:radial-gradient(ellipse at 76% 20%,#4f6d85,transparent 50%),radial-gradient(ellipse at 15% 75%,#584675,transparent 45%),linear-gradient(145deg,#213444,#202539 63%,#404652); }
+.desktop::before,.desktop::after { content:""; position:absolute; top:16%; bottom:15%; border:1px solid #ffffff24; border-radius:14px; box-shadow:0 10px 60px #0009; }
+.desktop::before { left:7%; width:46%; background:#111622ac; }
+.desktop::after { right:7%; width:37%; background:linear-gradient(155deg,#182835b0,#364559b0); }
+.veil { position:absolute; inset:0; background:#080c1573; }
+.overlay { position:absolute; inset:0; display:grid; place-items:center; padding:58px 30px; }
+.hint { position:absolute; bottom:19px; color:var(--muted); font-size:10px; z-index:2; }
+#content { width:min(860px,100%); position:relative; z-index:1; }
+.clock { display:flex; align-items:center; justify-content:center; gap:24px; font:76px/1.1 var(--mono); margin:0 auto 28px; }
+.hour { font-weight:700; }
+.minute { font-weight:300; }
+.calendar { display:grid; font-size:35px; font-weight:400; line-height:1.1; text-align:left; }
+.calendar span:last-child { color:var(--muted); }
+.four-way { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:16px; }
+.panel { min-width:0; min-height:223px; padding:20px 24px; display:flex; flex-direction:column; justify-content:center; background:var(--glass); border:1px solid var(--edge); border-radius:14px; }
+.power { display:grid; gap:9px; }
+.power-row { display:flex; gap:9px; }
+.action { flex:1; min-width:0; min-height:79px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:8px; padding:9px 5px; background:#151924bb; border:1px solid var(--edge); border-radius:14px; font:12px var(--mono); transition:background .15s,border-color .15s; }
+.action:hover { background:#20293a; border-color:var(--cyan); }
+.action[data-action="Log out"]:hover,.action[data-action="Restart"]:hover { border-color:var(--amber); }
+.action[data-action="Power off"]:hover { border-color:var(--red); color:var(--red); }
+.action img { width:22px; height:22px; object-fit:contain; }
+.label { color:var(--muted); font-size:11px; }
+.value { font-size:34px; line-height:1.15; font-weight:500; margin:8px 0; }
+.value small { font-size:14px; color:var(--muted); font-weight:400; }
+.chart { display:flex; align-items:flex-end; gap:3px; height:100px; margin-top:13px; border-bottom:1px solid var(--edge); background:repeating-linear-gradient(to top,transparent 0,transparent 23px,#ffffff12 24px,#ffffff12 25px); }
+.chart i { flex:1; min-width:1px; height:var(--percent); border-radius:2px 2px 0 0; background:linear-gradient(to top,#2debff35,var(--cyan)); }
+.sub { color:var(--muted); font-size:10px; }
+.endpoints { display:flex; justify-content:space-between; margin-top:7px; }
+.capacity { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.gauge-card { display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; }
+.gauge-card .label { margin-bottom:5px; }
+.gauge-card .sub { margin-top:4px; min-height:15px; }
+.gauge { width:90px; aspect-ratio:1; border-radius:50%; position:relative; display:grid; place-items:center; background:conic-gradient(from 225deg,var(--violet) 0 var(--angle),#ffffff22 var(--angle) 270deg,transparent 270deg); }
+.gauge::before { content:""; position:absolute; inset:7px; border-radius:50%; background:#141a26; }
+.gauge span { position:relative; font:500 21px var(--mono); }
+.thermal { height:6px; border-radius:3px; margin-top:22px; position:relative; background:linear-gradient(90deg,var(--cyan),var(--violet) 50%,var(--amber) 78%,var(--red)); }
+.thermal b { position:absolute; left:40%; top:-5px; width:3px; height:16px; border-radius:1px; background:var(--ink); }
+.status { display:flex; align-items:center; gap:18px; flex-wrap:wrap; color:var(--muted); font-size:11px; margin-top:23px; }
+.status b { color:var(--ink); font-weight:400; }
+.brand-logo { display:block; object-fit:contain; flex:0 0 auto; }
+.corner-brand { position:absolute; top:22px; left:24px; display:flex; align-items:center; gap:11px; z-index:2; }
+.corner-brand .brand-logo { width:36px; height:36px; }
+.brand-title { font-size:16px; font-weight:600; letter-spacing:-.035em; }
+.brand-meta { color:var(--muted); font-size:10px; margin-top:1px; }
+.clock-brand { display:flex; align-items:center; padding-right:24px; border-right:1px solid var(--edge); gap:15px; }
+.clock-brand .brand-logo { width:75px; height:75px; }
+.watermark { position:absolute; width:min(78%,850px); max-height:90%; left:50%; top:50%; transform:translate(-50%,-50%); object-fit:contain; pointer-events:none; opacity:.16; z-index:0; }
+.footer-brand { display:flex; align-items:center; justify-content:center; gap:17px; margin:23px auto 0; font-size:11px; color:var(--muted); flex-wrap:wrap; }
+.footer-brand .brand-logo { width:23px; height:23px; }
+.footer-brand .brand-title { color:var(--ink); font-size:12px; }
+.footer-brand .divider { width:1px; height:19px; background:var(--edge); }
+.footer-brand strong { font-weight:500; color:var(--ink); }
+.brand-blue { --glass:#101c2bdc; --edge:#7ebae42a; --cyan:var(--nix-light); --violet:var(--nix-dark); }
+.brand-blue .panel { border-color:#7ebae43b; position:relative; }
+.brand-blue .panel::after { content:""; position:absolute; left:14px; right:14px; top:0; height:1px; background:linear-gradient(90deg,transparent,#7ebae460,transparent); }
+.brand-blue .action { background:#182739b8; }
+.brand-blue .gauge::before { background:#142131; }
+.brand-blue .chart i { background:linear-gradient(to top,#5277c33f,var(--nix-light)); }
+.brand-blue .overlay::before { content:""; position:absolute; inset:0; background:radial-gradient(ellipse at 22% 22%,#5277c32f,transparent 58%),radial-gradient(ellipse at 78% 78%,#7ebae41b,transparent 60%); pointer-events:none; }
+.confirm { max-width:470px; margin:auto; padding:26px; border:1px solid var(--edge); background:var(--glass); border-radius:14px; }
+.confirm h2 { font-size:25px; font-weight:500; margin:0 0 10px; }
+.confirm p { line-height:1.7; }
+.confirm footer { display:flex; justify-content:flex-end; gap:10px; margin-top:26px; }
+.danger { color:var(--red); border-color:#ff4d7880; }
+.caution { color:var(--amber); border-color:#ffcc3380; }
+.legend { display:flex; align-items:start; justify-content:space-between; gap:15px; margin:12px 0; color:var(--muted); font-size:13px; }
+.legend a { white-space:nowrap; }
+.stage:fullscreen { aspect-ratio:auto; height:100vh; border:0; border-radius:0; }
+[hidden] { display:none!important; }
+@media(max-width:850px) { main { padding:16px; } .stage { aspect-ratio:auto; min-height:740px; } .overlay { padding:60px 16px; } .clock { font-size:62px; gap:16px; } .calendar { font-size:28px; } .panel { padding:16px; } }
+@media(max-width:580px) { .stage { min-height:880px; } .four-way { gap:9px; } .panel { padding:11px; min-height:185px; } .clock { font-size:48px; gap:12px; } .calendar { font-size:22px; } .clock-brand { padding-right:13px; } .clock-brand .brand-logo { width:45px; height:45px; } .action { min-height:64px; font-size:10px; } .action img { width:18px; height:18px; } .power-row { gap:5px; } .gauge { width:60px; } .gauge span { font-size:14px; } .gauge::before { inset:5px; } .capacity { gap:7px; } .chart { height:76px; } .value { font-size:26px; } .status { gap:8px; } .footer-brand { gap:8px; } .legend { flex-wrap:wrap; } }
+@media(prefers-reduced-motion:reduce) { * { transition:none!important; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>NixOS branding for session controls</h1>
+  <p>Explore six ways to carry the NixOS identity into the current four-panel power overlay.</p>
+  <nav class="toolbar" aria-label="Branding concepts">
+    <button data-brand="corner" aria-pressed="false">A · System signature</button>
+    <button data-brand="clock" aria-pressed="false">B · Clock lockup</button>
+    <button data-brand="watermark" aria-pressed="false">C · Snowflake watermark</button>
+    <button data-brand="footer" aria-pressed="false">D · System provenance</button>
+    <button data-brand="blue" aria-pressed="false">E · Blue glass</button>
+    <button data-brand="combined" aria-pressed="true">F · Watermark &amp; provenance</button>
+    <div class="tools"><button id="fullscreen">Full screen ↗</button></div>
+  </nav>
+  <div id="stage" class="stage">
+    <div class="desktop" aria-hidden="true"></div>
+    <div class="veil" aria-hidden="true"></div>
+    <img id="watermark" class="watermark" alt="" hidden>
+    <div class="overlay" id="overlay">
+      <div id="corner" class="corner-brand" hidden></div>
+      <div id="content"></div>
+      <span class="hint">Tab to navigate · Enter to select · Esc to return</span>
+    </div>
+  </div>
+  <div class="legend"><span id="description"></span><a href="experimental-layouts.html">Layout concepts</a></div>
+  <p>Power actions are simulated. Release, generation and kernel labels use the current local NixOS installation as a reference.</p>
+</main>
+<script>
+const icons = "../../assets/icons/";
+const systemIcons = "file:///run/current-system/sw/share/icons/hicolor/scalable/apps/";
+const logo = (white=true) => '<img class="brand-logo" src="'+systemIcons+(white?"nix-snowflake-white.svg":"nix-snowflake.svg")+'" alt="NixOS">';
+const actions = [
+  {name:"Lock",icon:"lock-key-fill-mask.svg"},
+  {name:"Suspend",icon:"moon-fill-mask.svg"},
+  {name:"Log out",icon:"sign-out-fill-mask.svg",confirm:"Your session will end and open applications will close. Unsaved work may be lost."},
+  {name:"Restart",icon:"arrow-clockwise-fill-mask.svg",confirm:"The computer will restart. Open applications will close and unsaved work may be lost."},
+  {name:"Power off",icon:"power-fill-mask.svg",confirm:"The computer will shut down. Open applications will close and unsaved work may be lost."}
+];
+const descriptions = {
+  corner:"A · System signature — A small white snowflake, NixOS name and release sit at the top left. The clock and four instrument panels remain visually central.",
+  clock:"B · Clock lockup — The white snowflake becomes a part of the clock composition, separated from the bold-hour/light-minute readout by a fine vertical rule.",
+  watermark:"C · Snowflake watermark — A large, low-opacity coloured snowflake sits in the open desktop background, behind the glass panels. The brand becomes an atmospheric part of the overlay.",
+  footer:"D · System provenance — A horizontal signature below the dashboard shows NixOS release, active system generation and kernel. The branding contributes meaningful system information.",
+  blue:"E · Blue glass — The coloured logo and NixOS blue palette influence the surfaces, graph accents and subtle edge highlights. The temperature and confirmation colours retain their severity meanings.",
+  combined:"F · Watermark & provenance — The atmospheric NixOS snowflake sits behind the four glass panels, with the release, generation and kernel in a compact signature beneath them."
+};
+const stage=document.getElementById("stage"), overlay=document.getElementById("overlay"), content=document.getElementById("content");
+const corner=document.getElementById("corner"), watermark=document.getElementById("watermark");
+let brand="combined", pending=null;
+const requested=new URLSearchParams(location.search).get("brand");
+if(Object.hasOwn(descriptions,requested)) brand=requested;
+watermark.src=systemIcons+"nix-snowflake.svg";
+const action=(a)=>'<button class="action" data-action="'+a.name+'"><img src="'+icons+a.icon+'" alt=""><span>'+a.name+'</span></button>';
+const clock=()=>'<div class="clock">'+(brand==="clock"?'<div class="clock-brand">'+logo()+'</div>':'')+'<div><span class="hour">18</span><span class="minute">42</span></div><div class="calendar"><span>20 Dec</span><span>Sun</span></div></div>';
+const history=[9,12,15,12,10,18,30,24,13,16,20,50,63,46,29,17,12,18,15,10,28,24,16,11,12];
+const gauge=(title,ratio,detail,secondary="")=>'<div class="gauge-card"><div class="gauge" style="--angle:'+ratio*2.7+'deg"><span>'+ratio+'%</span></div><div><div class="label">'+title+'</div>'+detail+'<div class="sub">'+secondary+'</div></div></div>';
+function dashboard(){
+  return '<div class="four-way"><section class="panel"><div class="power"><div class="power-row">'+actions.slice(0,2).map(action).join("")+'</div><div class="power-row">'+actions.slice(2).map(action).join("")+'</div></div></section>'+
+    '<section class="panel"><div class="label">CPU utilization</div><div class="value">12<small>%</small></div><div class="chart" aria-label="CPU utilization over the last minute">'+history.map(v=>'<i aria-hidden="true" style="--percent:'+v+'%"></i>').join("")+'</div><div class="sub endpoints"><span>60s ago</span><span>Now</span></div></section>'+
+    '<section class="panel"><div class="capacity">'+gauge("Memory",29,"9.2 / 32 GiB","20% cache")+gauge("Storage",62,"238 GiB free")+'</div></section>'+
+    '<section class="panel"><div class="label">CPU temperature</div><div class="value">48<small>°C</small></div><div class="thermal"><b></b></div><div class="sub endpoints"><span>20°C</span><span>90°C</span></div><div class="status"><span>Uptime <b>2d 6h 14m</b></span><span>Sessions <b>1 active</b></span></div></section></div>';
+}
+function render(){
+  pending=null;
+  stage.className="stage brand-"+brand;
+  document.getElementById("description").textContent=descriptions[brand];
+  document.querySelectorAll("[data-brand]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.brand===brand)));
+  corner.hidden=!(brand==="corner"||brand==="blue");
+  corner.innerHTML=logo(brand!=="blue")+'<div><div class="brand-title">NixOS</div><div class="brand-meta">26.05 · Yarara</div></div>';
+  watermark.hidden=brand!=="watermark"&&brand!=="combined";
+  const footer=(brand==="footer"||brand==="combined")?'<div class="footer-brand">'+logo()+'<span class="brand-title">NixOS 26.05 · Yarara</span><span class="divider"></span><span>Generation <strong>54</strong></span><span class="divider"></span><span>Linux <strong>6.18.68</strong></span></div>':'';
+  content.innerHTML=clock()+dashboard()+footer;
+}
+function cancel(){
+  const name=pending?.name;
+  render();
+  if(name) content.querySelector('[data-action="'+name+'"]')?.focus();
+}
+function choose(a){
+  if(!a.confirm){simulate(a);return;}
+  pending=a;
+  content.innerHTML='<div class="confirm" role="dialog" aria-label="Confirm '+a.name+'"><h2>'+a.name+'?</h2><p>'+a.confirm+'</p><footer><button class="small" id="cancel">Cancel</button><button class="small '+(a.name==="Power off"?"danger":"caution")+'" id="confirm">'+a.name+'</button></footer></div>';
+  document.getElementById("cancel").focus();
+}
+function simulate(a){
+  pending=null;
+  content.innerHTML='<div class="confirm"><h2>'+a.name+' selected</h2><p>Simulated action. Your desktop session is unaffected.</p><button class="small" id="return">Return to controls</button></div>';
+  document.getElementById("return").focus();
+}
+function openOverlay(){overlay.hidden=false;stage.querySelector(".veil").hidden=false;render();}
+function closeOverlay(){
+  if(pending){cancel();return;}
+  if(document.fullscreenElement)document.exitFullscreen();
+  overlay.hidden=true;watermark.hidden=true;stage.querySelector(".veil").hidden=true;
+  document.getElementById("description").innerHTML='<button class="small" id="reopen">Open session overlay</button>';
+  document.getElementById("reopen").onclick=openOverlay;
+}
+document.querySelectorAll("[data-brand]").forEach(button=>button.onclick=()=>{brand=button.dataset.brand;openOverlay()});
+document.getElementById("fullscreen").onclick=()=>{openOverlay();stage.requestFullscreen?.()};
+overlay.addEventListener("click",e=>{if(e.target===overlay)closeOverlay()});
+content.addEventListener("click",e=>{
+  const b=e.target.closest("button");
+  if(!b)return;
+  if(b.dataset.action)choose(actions.find(a=>a.name===b.dataset.action));
+  else if(b.id==="cancel")cancel();
+  else if(b.id==="confirm"&&pending)simulate(pending);
+  else if(b.id==="return")render();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!overlay.hidden){e.preventDefault();closeOverlay()}});
+render();
+</script>
+</body>
+</html>

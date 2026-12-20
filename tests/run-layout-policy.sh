@@ -12,6 +12,6 @@ trap cleanup EXIT
 ln -s "$repository_root/config" "$runtime_root/config"
 cp "$repository_root/tests/layout/Policy.qml" "$runtime_root/shell.qml"
 
-output=$(timeout --signal=KILL 5s quickshell -p "$runtime_root" 2>&1)
+output=$(env -u QUICKSHELL_PRIMARY_MONITOR timeout --signal=KILL 5s quickshell -p "$runtime_root" 2>&1)
 printf '%s\n' "$output"
 grep -q "LAYOUT_POLICY_PASS" <<<"$output"

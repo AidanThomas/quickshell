@@ -1,5 +1,6 @@
 import qs.config
 import qs.widgets
+import qs.widgets.power
 
 import QtQuick
 import QtQuick.Layouts
@@ -83,6 +84,37 @@ Item {
                 leftMargin: 8
             }
             spacing: Theme.islandGap
+
+            InteractiveIsland {
+                id: sessionIsland
+
+                horizontalPadding: 8
+                open: PowerSession.opened
+                accessibleName: "NixOS power and session controls"
+                tooltipText: "Power and session controls"
+
+                onPrimaryTriggered: inputSource => PowerSession.open(
+                    inputSource === DisclosureLifecycle.Keyboard ? sessionIsland : null
+                )
+                onEscapeRequested: PowerSession.close()
+
+                Item {
+                    width: 24
+                    height: 24
+
+                    NixLogo {
+                        id: nixLogo
+                        anchors.fill: parent
+                    }
+
+                    ShellIcon {
+                        anchors.centerIn: parent
+                        visible: nixLogo.status !== Image.Ready
+                        name: "session.power"
+                        iconSize: 24
+                    }
+                }
+            }
 
             WidgetIsland {
                 id: workspaceIsland

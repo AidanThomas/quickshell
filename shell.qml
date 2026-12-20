@@ -1,5 +1,6 @@
 import qs.components
 import qs.config
+import qs.widgets.power
 
 import QtQuick
 import Quickshell
@@ -7,6 +8,15 @@ import Quickshell.Wayland
 
 ShellRoot {
     id: root
+
+    Variants {
+        model: Quickshell.screens
+        PowerMenu {
+            required property ShellScreen modelData
+            output: modelData
+            primary: LayoutPolicy.primaryScreens(Quickshell.screens)[0] === modelData
+        }
+    }
 
     Variants {
         model: LayoutPolicy.primaryScreens(Quickshell.screens)

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session overlay concepts · Quickshell</title>
+<style>
+:root{color-scheme:dark;--ink:#f5f7ff;--muted:#aab2c5;--cyan:#2debff;--amber:#ffcc33;--red:#ff4d78;--line:#ffffff24;--mono:"RobotoMono Nerd Font Propo",monospace}
+*{box-sizing:border-box}body{margin:0;background:#0e121a;color:var(--ink);font:15px/1.5 system-ui,sans-serif}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}main{max-width:1440px;margin:auto;padding:32px}h1{font-size:32px;letter-spacing:-.04em;margin:0}p{color:var(--muted);margin:8px 0 20px}nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}nav button,.small{border:1px solid var(--line);background:#1c2230;border-radius:7px;padding:9px 14px}nav button[aria-pressed=true]{border-color:var(--cyan);color:var(--cyan)}nav .full{margin-left:auto} .stage{position:relative;isolation:isolate;overflow:hidden;min-height:630px;aspect-ratio:16/9;border:1px solid var(--line);border-radius:12px;background:#121825;font:14px/1.5 var(--mono)}.desktop{position:absolute;inset:0;background:radial-gradient(ellipse at 78% 10%,#526c83 0,transparent 48%),radial-gradient(ellipse at 13% 90%,#544471 0,transparent 50%),linear-gradient(135deg,#182936,#1b2339 65%,#303949);filter:blur(13px);transform:scale(1.03)}.deskbar{height:42px;background:#131824;display:flex;justify-content:space-between;padding:8px 28px}.window{position:absolute;background:#111723e8;border:1px solid #ffffff42;border-radius:14px;box-shadow:0 12px 40px #000a;padding:20px}.window.one{top:16%;left:7%;width:45%;height:66%}.window.two{top:16%;right:7%;width:38%;height:66%}.lines{margin-top:30px;display:grid;gap:14px}.lines i{display:block;height:7px;background:#6588a5;border-radius:3px;opacity:.55}.lines i:nth-child(3n){background:#a68de1}.veil{position:absolute;inset:0;background:#080c15a6}.overlay{position:relative;min-height:inherit;height:100%;display:grid;place-items:center;padding:55px 24px}.close{position:absolute;right:24px;top:22px;background:#111622b0;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:12px var(--mono)}.center{width:min(820px,100%);text-align:center}.time{font-size:13px;color:var(--muted);letter-spacing:.04em}.title{font-size:34px;letter-spacing:-.06em;margin:8px 0 25px;font-weight:500}.group{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.action{width:126px;min-height:112px;display:grid;place-items:center;align-content:center;gap:12px;background:#151924c9;border:1px solid var(--line);border-radius:14px;font-size:13px;transition:background .14s,border-color .14s}.action:hover{background:#20293a;border-color:#ffffff55}.action[data-action="Power off"]:hover{border-color:var(--red);color:var(--red)}.icon{display:block;width:29px;height:29px;background:currentColor;mask:var(--icon) center/contain no-repeat}.symbol{font:32px/1 system-ui;color:inherit}.divider{width:1px;align-self:stretch;background:var(--line);margin:3px 4px}.diag{display:flex;justify-content:center;gap:25px;margin:30px auto 0;color:var(--muted);font-size:12px}.diag b{display:block;color:var(--ink);font-weight:500;margin-top:4px}.diag .warn{color:var(--amber)}.hint{position:absolute;bottom:20px;font-size:11px;color:var(--muted)}.panel{border:1px solid var(--line);border-radius:14px;background:#111621db;padding:30px;box-shadow:0 18px 70px #0005}.section{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;margin:0 0 10px}.split{display:grid;grid-template-columns:1.15fr 1fr;gap:28px;text-align:left}.split .group{display:grid;grid-template-columns:1fr}.split .action{width:100%;min-height:49px;display:flex;justify-content:flex-start;padding:0 13px;gap:12px;border-radius:8px}.split .icon{width:19px;height:19px}.split .symbol{font-size:22px}.split .divider{height:1px;width:100%;margin:2px 0}.split .diag{display:grid;gap:15px;margin:0;align-content:start;border-left:1px solid var(--line);padding-left:25px}.split .diag b{font-size:18px}.meter{height:4px;background:#ffffff18;margin-top:6px;border-radius:3px}.meter i{display:block;height:100%;background:var(--cyan);border-radius:3px}.variant-c .title{font-size:56px;margin:0;line-height:1.2}.variant-c .time{margin-bottom:38px}.variant-c .action{border-radius:50%;width:90px;height:90px;min-height:90px;gap:6px;background:#151924b5;font-size:11px}.variant-c .diag{position:absolute;bottom:65px;left:0;right:0;margin:0}.variant-c .hint{bottom:20px}.confirm{max-width:480px;margin:auto;text-align:left}.confirm h2{font-size:25px;font-weight:500;margin:0 0 12px}.confirm p{font:14px/1.6 var(--mono)}.confirm footer{display:flex;gap:10px;justify-content:flex-end;margin-top:28px}.danger{color:var(--red);border-color:#ff4d7888}.caution{color:var(--amber);border-color:#ffcc3388}.note{font-size:13px;margin:12px 0}.stage:fullscreen{border:0;border-radius:0;aspect-ratio:auto;min-height:100vh}.stage:fullscreen .overlay{height:100vh}.stage[hidden],[hidden]{display:none!important}@media(max-width:750px){main{padding:16px}.stage{aspect-ratio:auto;min-height:740px}.overlay{padding:65px 14px}.group{gap:8px}.action{width:100px;min-height:90px}.diag{gap:12px;flex-wrap:wrap}.split{grid-template-columns:1fr}.split .diag{border-left:0;padding:0;grid-template-columns:repeat(2,1fr)}.panel{padding:20px}.divider{display:none}.variant-c .diag{position:static;margin-top:25px}.title{font-size:28px}}
+
+.variant-c .center{width:min(920px,100%)}
+.variant-c .title{font-size:72px;font-weight:400;line-height:1.05;letter-spacing:-.07em}
+.variant-c .time{margin:12px 0 32px}
+.variant-c .action{border-radius:14px;width:126px;height:112px;min-height:112px;gap:12px;font-size:13px}
+.telemetry{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;text-align:left;background:#111622b8;border:1px solid var(--line);border-radius:14px;margin:42px auto 0;max-width:860px;overflow:hidden}
+.metric{padding:16px 18px;min-width:0;border-right:1px solid var(--line)}
+.metric:last-child{border-right:0}
+.metric-label{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.metric-value{font-size:22px;line-height:1.2;margin:10px 0;font-weight:500}
+.metric-value small{font-size:11px;color:var(--muted);font-weight:400}
+.metric-foot{color:var(--muted);font-size:10px;display:flex;justify-content:space-between;gap:6px;margin-top:8px}
+.history{height:46px;display:flex;align-items:flex-end;gap:3px;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to top,transparent 0,transparent 14px,#ffffff10 15px,#ffffff10 16px)}
+.history i{flex:1;min-width:1px;background:linear-gradient(to top,#2debff45,#2debff);border-radius:2px 2px 0 0}
+.segmented{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;height:13px;margin-top:21px;margin-bottom:18px}
+.segmented i{background:#ffffff12;border-radius:2px}
+.segmented i.used{background:#7c6cff}
+.segmented i.cache{background:#2debff65}
+.thermal-scale{height:5px;background:linear-gradient(90deg,#2debff 0%,#7c6cff 55%,#ffcc33 80%,#ff4d78 100%);position:relative;border-radius:4px;margin:25px 0 22px}
+.thermal-scale span{position:absolute;left:40%;top:-4px;width:3px;height:13px;background:#f5f7ff;border-radius:2px}
+.status-line{display:flex;gap:20px;justify-content:center;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:11px;margin:15px auto 0}
+.status-line strong{font-weight:400;color:var(--ink)}
+.status-line .warn{color:var(--amber)}
+.dot{display:inline-block;background:currentColor;width:6px;height:6px;border-radius:50%;margin-right:6px}
+@media(max-width:900px){.telemetry{grid-template-columns:repeat(2,1fr);margin-top:24px}.metric:nth-child(2){border-right:0}.metric:nth-child(-n+2){border-bottom:1px solid var(--line)}.variant-c .title{font-size:56px}.variant-c .action{width:100px;height:90px;min-height:90px}.stage{min-height:780px}}
+@media(max-width:480px){.metric{padding:12px}.metric-value{font-size:18px}.stage{min-height:920px}.variant-c .action{width:91px}}
+</style>
+</head>
+<body><main>
+<h1>Session overlay concepts</h1>
+<p>Full-screen blur with a focused session interface. Select a layout, try an action, or preview it at full screen.</p>
+<nav aria-label="Concepts"><button data-variant="a" aria-pressed="false">A · Central command row</button><button data-variant="b" aria-pressed="false">B · System console</button><button data-variant="c" aria-pressed="true">C · Refined lock screen</button><button class="full" id="fullscreen">Full screen ↗</button></nav>
+<div class="stage" id="stage">
+<div class="desktop" aria-hidden="true"><div class="deskbar"><span>●  1  2  3  4     Applications</span><span>▰  ◈  18:42</span></div><div class="window one">Editor — shell.qml<div class="lines"></div></div><div class="window two">Terminal<div class="lines"></div></div></div>
+<div class="veil"></div><div class="overlay" id="overlay"><button class="close" id="close">Esc · Return to desktop</button><div class="center" id="content"></div><span class="hint" id="hint">Tab to navigate · Enter to select · Esc to return</span></div>
+</div>
+<p class="note" id="description"></p><p class="note">Illustrative desktop and sample diagnostics. All actions are simulated. <a href="experimental-layouts.html" style="color:var(--cyan)">Explore six additional compositions</a>.</p>
+</main>
+<script>
+const stage=document.getElementById('stage'),overlay=document.getElementById('overlay'),content=document.getElementById('content'),description=document.getElementById('description'),hint=document.getElementById('hint');
+const actions=[{name:'Lock',icon:'lock-key-fill-mask.svg'},{name:'Suspend',icon:'moon-fill-mask.svg'},{name:'Log out',icon:'sign-out-fill-mask.svg'},{name:'Restart',icon:'arrow-clockwise-fill-mask.svg'},{name:'Power off',icon:'power-fill-mask.svg'}];
+const paths='../../assets/icons/';
+const descriptions={a:'A — A clear central row, with a subtle break between temporary and session-ending actions. Diagnostics sit immediately beneath the controls.',b:'B — A centered glass console pairs deliberate, labeled actions with a larger system snapshot. Useful for checking resource pressure or restart readiness.',c:'C — The most lock-screen-like composition. Time anchors the view, rectangular controls occupy the center, with a graphical system snapshot beneath.'};
+let variant='c',pending=null;
+document.querySelectorAll('.lines').forEach((el,n)=>{for(let i=0;i<15;i++){const line=document.createElement('i');line.style.width=(24+(i*19+n*13)%72)+'%';el.append(line)}});
+function actionMarkup(a){return '<button class="action" data-action="'+a.name+'">'+(a.icon?'<span aria-hidden="true" class="icon" style="--icon:url('+paths+a.icon+')"></span>':'<span aria-hidden="true" class="symbol">'+a.symbol+'</span>')+'<span>'+a.name+'</span></button>'}
+function diagnostics(detailed){return '<div class="diag"><div>Uptime<b>2d 6h 14m</b></div><div>CPU<b>12% · 48°C</b>'+(detailed?'<div class="meter"><i style="width:12%"></i></div>':'')+'</div><div>Memory<b>9.2 / 32 GiB</b>'+(detailed?'<div class="meter"><i style="width:29%"></i></div>':'')+'</div><div>Updates<b class="warn">Restart recommended</b></div><div>Sessions<b>1 active</b></div></div>'}
+function history(values){
+  return '<div class="history" aria-hidden="true">'+values.map(value=>'<i style="height:'+value+'%"></i>').join('')+'</div>';
+}
+function segments(used, cache=0){
+  return '<div class="segmented" aria-hidden="true">'+Array.from({length:20},(_,i)=>'<i class="'+(i<used?'used':i<used+cache?'cache':'')+'"></i>').join('')+'</div>';
+}
+function visualDiagnostics(){
+  return '<div class="telemetry" aria-label="Sample system diagnostics">'+
+    '<div class="metric"><div class="metric-label">CPU utilization <span>60s</span></div><div class="metric-value">12<small>%</small></div>'+
+    history([9,12,18,15,10,22,34,21,15,18,51,63,45,28,19,12,18,15,10,28,24,16,11,12])+
+    '<div class="metric-foot"><span>60s ago</span><span>Now</span></div></div>'+
+    '<div class="metric"><div class="metric-label">Memory</div><div class="metric-value">9.2 <small>/ 32 GiB</small></div>'+
+    segments(6,4)+'<div class="metric-foot"><span>29% used</span><span>20% cache</span></div></div>'+
+    '<div class="metric"><div class="metric-label">CPU temperature</div><div class="metric-value">48<small>°C</small></div>'+
+    '<div class="thermal-scale" aria-hidden="true"><span></span></div><div class="metric-foot"><span>20°C</span><span>90°C</span></div></div>'+
+    '<div class="metric"><div class="metric-label">System storage</div><div class="metric-value">62<small>% used</small></div>'+
+    segments(12)+'<div class="metric-foot"><span>238 GiB free</span></div></div></div>'+
+    '<div class="status-line"><span>Uptime <strong>2d 6h 14m</strong></span><span>Sessions <strong>1 active</strong></span><span class="warn"><i class="dot"></i>Restart recommended</span></div>';
+}
+function render(){pending=null;overlay.className='overlay variant-'+variant;content.className='center';hint.hidden=false;description.textContent=descriptions[variant];const group='<div class="group">'+actions.slice(0,2).map(actionMarkup).join('')+'<span class="divider"></span>'+actions.slice(2).map(actionMarkup).join('')+'</div>';if(variant==='b'){content.classList.add('panel');content.innerHTML='<div class="time">18:42 · Sunday, 20 December</div><h2 class="title">Session controls</h2><div class="split"><div><div class="section">Session actions</div>'+group+'</div><div><div class="section">System snapshot</div>'+diagnostics(true)+'</div></div>'}else if(variant==='c'){content.innerHTML='<h2 class="title">18:42</h2><div class="time">Sunday, 20 December</div>'+group+visualDiagnostics()}else{content.innerHTML='<div class="time">18:42 · Sunday, 20 December</div><h2 class="title">Session controls</h2>'+group+diagnostics(false)}}
+function cancel(){const name=pending;render();if(name)content.querySelector('[data-action="'+name+'"]')?.focus()}
+function confirmAction(name){pending=name;content.className='center';content.innerHTML='<div class="panel confirm" role="dialog" aria-label="Confirm '+name+'"><h2>'+name+'?</h2><p>'+({ 'Log out':'Your session will end and open applications will close. Unsaved work may be lost.',Restart:'The computer will restart. Open applications will close and unsaved work may be lost.','Power off':'The computer will shut down. Open applications will close and unsaved work may be lost.'}[name])+'</p><footer><button class="small" id="cancel">Cancel</button><button class="small '+(name==='Power off'?'danger':'caution')+'" id="confirm">'+name+'</button></footer></div>';document.getElementById('cancel').focus()}
+function simulate(name){pending=null;content.className='center';content.innerHTML='<div class="panel confirm"><h2>'+name+' selected</h2><p>Simulated action. Your system is unaffected.</p><button class="small" id="return">Return to controls</button></div>';document.getElementById('return').focus()}
+function dismiss(){if(pending){cancel();return}if(document.fullscreenElement){document.exitFullscreen()}overlay.hidden=true;stage.querySelector('.veil').hidden=true;stage.querySelector('.desktop').style.filter='none';description.innerHTML='Desktop preview. <button class="small" id="reopen">Open session overlay</button>';document.getElementById('reopen').onclick=open}
+function open(){overlay.hidden=false;stage.querySelector('.veil').hidden=false;stage.querySelector('.desktop').style.filter='';render()}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-variant]');if(!b)return;variant=b.dataset.variant;document.querySelectorAll('[data-variant]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));open()});
+content.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.action){const name=b.dataset.action;if(['Lock','Suspend'].includes(name))simulate(name);else confirmAction(name)}else if(b.id==='cancel')cancel();else if(b.id==='confirm')simulate(pending);else if(b.id==='return')render()});
+document.getElementById('close').onclick=dismiss;document.getElementById('fullscreen').onclick=()=>{open();stage.requestFullscreen?.()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden){e.preventDefault();dismiss()}});render();
+</script></body></html>

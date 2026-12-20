@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import qs.components
 import qs.config
 import qs.widgets.system
+import qs.widgets.power
 
 import QtQuick
 import QtQuick.Controls as Controls
@@ -265,6 +266,26 @@ DisclosurePopup {
                             Keys.onEnterPressed: popup.selectSection(modelData.section, true)
                         }
                     }
+                }
+
+                DispatchButton {
+                    anchors.bottom: parent.bottom
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: railButtons.buttonSize
+                    height: railButtons.buttonSize
+                    framed: false
+                    accessibleLabel: "Power and session controls"
+                    Controls.ToolTip.visible: hovered
+                    Controls.ToolTip.text: accessibleLabel
+                    Controls.ToolTip.delay: 650
+                    contentItem: ShellIcon {
+                        name: "session.power"
+                        iconSize: 20
+                        color: Theme.textMuted
+                    }
+                    onClicked: PowerSession.open(visualFocus ? popup.origin : null)
+                    Keys.onReturnPressed: PowerSession.open(popup.origin)
+                    Keys.onEnterPressed: PowerSession.open(popup.origin)
                 }
 
                 Rectangle {

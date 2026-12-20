@@ -10,8 +10,7 @@ ShellRoot {
         if (condition)
             return;
 
-        console.error("LAYOUT_POLICY_FAIL: " + message);
-        Qt.exit(1);
+        throw new Error(message);
     }
 
     QtObject {
@@ -28,7 +27,7 @@ ShellRoot {
         property int y: -820
     }
 
-    Component.onCompleted: {
+    function checkPolicy(): void {
         require(LayoutPolicy.modeForWidth(799) === LayoutPolicy.Minimum, "sub-baseline width did not use the minimum fallback");
         require(LayoutPolicy.modeForWidth(800) === LayoutPolicy.Minimum, "800px baseline did not use the minimum layout");
         require(LayoutPolicy.modeForWidth(960) === LayoutPolicy.Compact, "compact breakpoint was not inclusive");
@@ -42,7 +41,21 @@ ShellRoot {
         require(LayoutPolicy.secondaryScreens(screens)[0] === rotatedScreen, "rotated output was not retained as a secondary");
         require(LayoutPolicy.primaryScreens([]).length === 0, "empty screen model produced a primary");
 
-        console.info("LAYOUT_POLICY_PASS");
-        Qt.exit(0);
+    }
+
+    Timer {
+        interval: 50
+        running: true
+
+        onTriggered: {
+            try {
+                test.checkPolicy();
+                console.info("LAYOUT_POLICY_PASS");
+                Qt.exit(0);
+            } catch (error) {
+                console.error("LAYOUT_POLICY_FAIL: " + error.message);
+                Qt.exit(1);
+            }
+        }
     }
 }
