@@ -1,0 +1,442 @@
+<div id="tray-concepts" aria-label="Application tray concepts">
+  <fieldset class="design-picker">
+    <legend>Choose a design</legend>
+    <label class="form-check"><input class="form-check-input" id="tray-option-grid" type="radio" name="tray-design" checked><span class="form-check-label">Application grid</span></label>
+    <label class="form-check"><input class="form-check-input" id="tray-option-flyout" type="radio" name="tray-design"><span class="form-check-label">Compact flyout</span></label>
+    <label class="form-check"><input class="form-check-input" id="tray-option-inspector" type="radio" name="tray-design"><span class="form-check-label">Menu inspector</span></label>
+    <label class="form-check"><input class="form-check-input" id="tray-option-shelf" type="radio" name="tray-design"><span class="form-check-label">Tray shelf</span></label>
+    <label class="form-check"><input class="form-check-input" id="tray-option-all" type="radio" name="tray-design"><span class="form-check-label">Show all</span></label>
+  </fieldset>
+  <section data-variant="Application grid" aria-label="Application grid">
+    <h3 class="concept-label">Application grid</h3>
+    <div class="tray-scene" data-design="grid">
+      <div class="shell-bar"></div>
+      <div class="shell-popup ledger grid-popup" data-surface aria-label="Applications grid">
+        <nav class="section-rail" aria-label="System Ledger sections"></nav>
+        <div class="ledger-page">
+          <div class="page-heading"><h3>Applications</h3><button class="shell-dismiss cursor-interaction" data-close>Esc</button></div>
+          <div class="apps-grid" data-apps></div>
+          <div class="floating-menu grid-menu" data-menu hidden></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section data-variant="Compact flyout" aria-label="Compact flyout">
+    <h3 class="concept-label">Compact flyout</h3>
+    <div class="tray-scene" data-design="flyout">
+      <div class="shell-bar"></div>
+      <div class="shell-popup flyout-popup" data-surface aria-label="Compact tray flyout">
+        <div class="page-heading"><h3>Applications</h3><button class="shell-dismiss cursor-interaction" data-close>Esc</button></div>
+        <div class="flyout-apps" data-apps></div>
+        <div class="floating-menu flyout-menu" data-menu hidden></div>
+      </div>
+    </div>
+  </section>
+  <section data-variant="Menu inspector" aria-label="Menu inspector">
+    <h3 class="concept-label">Menu inspector</h3>
+    <div class="tray-scene" data-design="inspector">
+      <div class="shell-bar"></div>
+      <div class="shell-popup ledger inspector-popup" data-surface aria-label="Application menu inspector">
+        <nav class="section-rail" aria-label="System Ledger sections"></nav>
+        <div class="ledger-page">
+          <div class="page-heading"><h3>Applications</h3><button class="shell-dismiss cursor-interaction" data-close>Esc</button></div>
+          <div class="inspector-layout">
+            <div class="inspector-apps" data-apps></div>
+            <div class="inspector-menu" data-menu></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section data-variant="Tray shelf" aria-label="Tray shelf">
+    <h3 class="concept-label">Tray shelf</h3>
+    <div class="tray-scene" data-design="shelf">
+      <div class="shell-bar"></div>
+      <div class="shell-popup shelf-popup" data-surface aria-label="Compact tray shelf">
+        <div class="shelf-apps" data-apps></div>
+        <div class="floating-menu shelf-menu" data-menu hidden></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<style>
+  #tray-concepts {
+    --shell-ink: #f5f7ff;
+    --shell-muted: #aab2c5;
+    --shell-line: #ffffff24;
+    --shell-rule: #ffffff16;
+    --shell-surface: #151923;
+    --shell-hover: #222a3a;
+    --shell-raised: #1c2230;
+    --shell-blue: #7c6cff;
+    --shell-cyan: #2debff;
+    --shell-amber: #ffcc33;
+    --shell-mono: "RobotoMono Nerd Font Propo", "Roboto Mono", ui-monospace, monospace;
+  }
+  #tray-concepts * { box-sizing: border-box; }
+  #tray-concepts [hidden] { display: none !important; }
+  #tray-concepts .design-picker {
+    display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 0; margin: 0 0 12px;
+    border: 0; min-width: 0; color: var(--foreground, inherit);
+  }
+  #tray-concepts .design-picker legend { font-weight: 600; margin-bottom: 6px; }
+  #tray-concepts > section { margin-bottom: 16px; }
+  #tray-concepts .concept-label { margin: 0 0 8px; font-size: 14px; }
+  #tray-concepts:has(#tray-option-grid:checked) > section:not([data-variant="Application grid"]),
+  #tray-concepts:has(#tray-option-flyout:checked) > section:not([data-variant="Compact flyout"]),
+  #tray-concepts:has(#tray-option-inspector:checked) > section:not([data-variant="Menu inspector"]),
+  #tray-concepts:has(#tray-option-shelf:checked) > section:not([data-variant="Tray shelf"]) { display: none; }
+  #tray-concepts:has(#tray-option-grid:checked) .concept-label,
+  #tray-concepts:has(#tray-option-flyout:checked) .concept-label,
+  #tray-concepts:has(#tray-option-inspector:checked) .concept-label,
+  #tray-concepts:has(#tray-option-shelf:checked) .concept-label { display: none; }
+  #tray-concepts .tray-scene {
+    position: relative; isolation: isolate; min-height: 484px; overflow: hidden;
+    color: var(--shell-ink); font: 12px/1.45 var(--shell-mono);
+    border: 1px solid #52617b80; border-radius: 14px;
+    background: radial-gradient(ellipse at 12% 100%, #254450, transparent 61%),
+      radial-gradient(ellipse at 85% 88%, #29244a, transparent 65%),
+      linear-gradient(130deg, #101922, #111523 64%, #121725);
+  }
+  #tray-concepts .tray-scene::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: repeating-linear-gradient(152deg, transparent 0 60px, #a7b9e009 61px, transparent 62px 111px);
+  }
+  #tray-concepts .tray-scene button {
+    font: inherit; color: inherit; border: 0; background: transparent; border-radius: 7px;
+    padding: 0; cursor: inherit;
+  }
+  #tray-concepts .tray-scene button:focus-visible {
+    outline: 2px solid var(--shell-cyan); outline-offset: 2px;
+  }
+  #tray-concepts .shell-bar {
+    display: flex; justify-content: space-between; gap: 6px; align-items: center;
+    position: relative; height: 52px; padding: 6px 8px;
+    background: linear-gradient(#181e2b80 0 6px, transparent 6px);
+  }
+  #tray-concepts .bar-region {
+    display: flex; align-items: center; gap: 5px; min-width: 0;
+    padding: 4px; background: #161d2a; border: 1px solid var(--shell-line); border-radius: 12px;
+  }
+  #tray-concepts .bar-system { margin-left: auto; flex-shrink: 0; }
+  #tray-concepts .bar-media { position: absolute; left: 50%; transform: translateX(-50%); }
+  #tray-concepts .island {
+    display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+    min-height: 30px; padding: 0 8px; color: var(--shell-muted);
+    border: 1px solid var(--shell-line); border-radius: 18px; background: #1b2130;
+  }
+  #tray-concepts button.island {
+    border: 1px solid var(--shell-line); border-radius: 18px; background: #1b2130;
+    padding: 0 8px;
+  }
+  #tray-concepts .island.open { color: var(--shell-ink); border-color: #7c6cff9e; background: #292744; }
+  #tray-concepts .island.open .native-icon { color: var(--shell-cyan); }
+  #tray-concepts .system-split { padding: 0 5px 0 8px; gap: 5px; }
+  #tray-concepts .system-split button { display: grid; place-items: center; width: 25px; height: 24px; color: var(--shell-cyan); background: #7c6cff24; }
+  #tray-concepts .system-split .split-rule { width: 1px; height: 18px; background: var(--shell-line); }
+  #tray-concepts .workspace-mark { width: 7px; height: 7px; border-radius: 3px; background: #aab2c56b; }
+  #tray-concepts .workspace-mark.selected { width: 19px; background: linear-gradient(90deg, var(--shell-blue), var(--shell-cyan)); }
+  #tray-concepts .native-icon { display: inline-block; width: 16px; height: 16px; flex: 0 0 auto; background: currentColor; mask: var(--glyph) center / contain no-repeat; }
+  #tray-concepts .traffic { display: grid; color: var(--shell-muted); gap: 0; }
+  #tray-concepts .traffic .native-icon { width: 9px; height: 9px; }
+  #tray-concepts .traffic .native-icon:first-child { color: var(--shell-blue); }
+  #tray-concepts .traffic .native-icon:last-child { color: var(--shell-cyan); }
+  #tray-concepts .attention-mark { width: 6px; height: 6px; border-radius: 50%; background: var(--shell-amber); flex: 0 0 auto; }
+  #tray-concepts .shell-popup {
+    position: absolute; top: 55px; right: 16px; color: var(--shell-ink);
+    background: var(--shell-surface); border: 1px solid #41465a; border-radius: 13px;
+    box-shadow: 0 8px 30px #02040956, 0 0 0 7px #151a2873;
+  }
+  #tray-concepts .shell-popup::before {
+    content: ""; position: absolute; top: -6px; right: var(--origin-offset, 72px);
+    width: 26px; height: 6px; border-radius: 4px 4px 0 0; background: #41465a;
+  }
+  #tray-concepts .ledger { display: grid; grid-template-columns: 59px minmax(0, 1fr); width: min(520px, calc(100% - 32px)); }
+  #tray-concepts .section-rail {
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    border-right: 1px solid var(--shell-rule); padding: 12px 0;
+  }
+  #tray-concepts .section-rail .rail-button {
+    width: 40px; height: 40px; display: grid; place-items: center; position: relative; color: var(--shell-muted);
+  }
+  #tray-concepts .rail-button .native-icon { width: 20px; height: 20px; }
+  #tray-concepts .rail-button.active { color: var(--shell-cyan); background: #7c6cff24; }
+  #tray-concepts .rail-button.active::before {
+    content: ""; position: absolute; top: 6px; bottom: 6px; left: -6px; width: 2px;
+    background: linear-gradient(var(--shell-blue), var(--shell-cyan)); border-radius: 1px;
+  }
+  #tray-concepts .ledger-page { position: relative; min-width: 0; padding: 12px; }
+  #tray-concepts .page-heading {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    height: 40px; border-bottom: 1px solid var(--shell-rule); margin-bottom: 10px;
+  }
+  #tray-concepts .page-heading h3 { margin: 0; font-size: 18px; font-weight: 600; }
+  #tray-concepts .shell-dismiss { color: var(--shell-muted) !important; font-size: 10px !important; padding: 5px 7px !important; }
+  #tray-concepts .shell-dismiss:hover { background: var(--shell-hover); color: var(--shell-ink) !important; }
+  #tray-concepts .app-icon { width: var(--app-size, 31px); height: var(--app-size, 31px); object-fit: contain; flex: 0 0 auto; }
+  #tray-concepts .app-tile { position: relative; display: flex; align-items: center; min-width: 0; }
+  #tray-concepts .app-tile:hover { background: var(--shell-hover); }
+  #tray-concepts .app-tile[aria-pressed="true"] { background: #7c6cff25; box-shadow: inset 0 0 0 1px #7c6cff77; }
+  #tray-concepts .app-tile .attention-mark { position: absolute; right: 7px; top: 7px; }
+  #tray-concepts .app-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #tray-concepts .apps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  #tray-concepts .grid-popup { min-height: 296px; }
+  #tray-concepts .apps-grid .app-tile {
+    flex-direction: column; justify-content: center; gap: 7px; padding: 13px 5px; height: 88px;
+    background: #ffffff04; border: 1px solid var(--shell-rule);
+  }
+  #tray-concepts .apps-grid .app-tile:hover { background: var(--shell-hover); }
+  #tray-concepts .apps-grid .app-tile[aria-pressed="true"] { background: #7c6cff25; }
+  #tray-concepts .apps-grid .app-name { width: 100%; font-size: 11px; text-align: center; }
+  #tray-concepts .apps-grid .menu-cue { position: absolute; bottom: 3px; right: 5px; color: var(--shell-muted); font-size: 12px; letter-spacing: -.1em; }
+  #tray-concepts .flyout-popup { width: 262px; max-width: calc(100% - 32px); padding: 11px; --origin-offset: 70px; }
+  #tray-concepts .flyout-popup .page-heading h3 { font-size: 14px; }
+  #tray-concepts .flyout-apps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  #tray-concepts .flyout-apps .app-tile { flex-direction: column; align-items: center; justify-content: center; height: 62px; padding: 7px 5px; }
+  #tray-concepts .flyout-apps .app-name, #tray-concepts .shelf-apps .app-name { font-size: 9px; max-width: 100%; }
+  #tray-concepts .flyout-apps .attention-mark { right: 12px; top: 5px; }
+  #tray-concepts .inspector-popup { min-height: 348px; }
+  #tray-concepts .inspector-layout { display: grid; grid-template-columns: minmax(0, 138px) minmax(0, 1fr); gap: 10px; }
+  #tray-concepts .inspector-apps { display: grid; align-content: start; gap: 3px; border-right: 1px solid var(--shell-rule); padding-right: 8px; }
+  #tray-concepts .inspector-apps .app-tile { gap: 7px; padding: 7px 5px; height: var(--row-height, 42px); text-align: left; }
+  #tray-concepts .inspector-apps .app-icon { width: 22px; height: 22px; }
+  #tray-concepts .inspector-apps .app-name { font-size: 11px; padding-right: 8px; }
+  #tray-concepts .inspector-apps .attention-mark { right: 4px; top: 8px; }
+  #tray-concepts .inspector-menu { min-width: 0; }
+  #tray-concepts .shelf-popup { width: 354px; max-width: calc(100% - 32px); padding: 8px; --origin-offset: 70px; }
+  #tray-concepts .shelf-apps { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 4px; }
+  #tray-concepts .shelf-apps .app-tile { justify-content: center; flex-direction: column; gap: 3px; padding: 7px 2px; min-height: 51px; }
+  #tray-concepts .shelf-apps .app-name { display: none; }
+  #tray-concepts .shelf-apps .attention-mark { top: 4px; right: 4px; }
+  #tray-concepts .floating-menu {
+    position: absolute; z-index: 5; width: 218px; max-width: calc(100% - 16px);
+    background: var(--shell-raised); border: 1px solid #454c61; border-radius: 9px;
+    padding: 9px; box-shadow: 0 7px 18px #060a1290;
+  }
+  #tray-concepts .grid-menu { top: 149px; right: 12px; }
+  #tray-concepts .flyout-menu { top: calc(100% + 6px); right: 0; }
+  #tray-concepts .shelf-menu { top: calc(100% + 6px); right: 0; }
+  #tray-concepts .menu-head { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 3px 0 8px; margin-bottom: 4px; border-bottom: 1px solid var(--shell-line); }
+  #tray-concepts .menu-head .app-icon { width: 24px; height: 24px; }
+  #tray-concepts .menu-title { min-width: 0; flex: 1; font-weight: 600; overflow-wrap: anywhere; }
+  #tray-concepts .menu-title small { display: block; font-size: 10px; color: var(--shell-amber); font-weight: normal; }
+  #tray-concepts .menu-close { width: 26px; height: 26px; color: var(--shell-muted) !important; }
+  #tray-concepts .menu-close:hover, #tray-concepts .menu-action:hover { background: var(--shell-hover); }
+  #tray-concepts .menu-action {
+    display: flex; align-items: center; justify-content: space-between; gap: 5px;
+    width: 100%; min-height: 31px; padding: 6px !important; text-align: left;
+    border-radius: 5px !important; color: var(--shell-ink);
+  }
+  #tray-concepts .menu-action .action-symbol { color: var(--shell-muted); flex: 0 0 auto; }
+  #tray-concepts .menu-action:last-child { margin-top: 4px; border-top: 1px solid var(--shell-rule); }
+  #tray-concepts .inspector-menu .menu-action { min-height: 35px; }
+  #tray-concepts .inspector-menu .menu-head { padding-bottom: 12px; }
+  #tray-concepts .inspector-menu .menu-title { font-size: 13px; }
+  #tray-concepts .inspector-menu .menu-head .app-icon { width: 32px; height: 32px; }
+  @media (max-width: 620px) {
+    #tray-concepts .bar-media { display: none; }
+  }
+  @media (max-width: 440px) {
+    #tray-concepts .tray-scene { min-height: 500px; }
+    #tray-concepts .bar-workspaces { display: none; }
+    #tray-concepts .shell-bar { padding-inline: 5px; }
+    #tray-concepts .bar-region { gap: 3px; }
+    #tray-concepts .shell-popup { right: 9px; }
+    #tray-concepts .ledger { width: calc(100% - 18px); grid-template-columns: 44px minmax(0, 1fr); }
+    #tray-concepts .section-rail .rail-button { width: 34px; height: 40px; }
+    #tray-concepts .rail-button.active::before { left: -4px; }
+    #tray-concepts .ledger-page { padding: 8px; }
+    #tray-concepts .apps-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    #tray-concepts .apps-grid .app-tile { height: 79px; padding: 6px 3px; }
+    #tray-concepts .inspector-layout { grid-template-columns: 44px minmax(0,1fr); gap: 7px; }
+    #tray-concepts .inspector-apps { padding-right: 4px; }
+    #tray-concepts .inspector-apps .app-tile { justify-content: center; padding: 5px; }
+    #tray-concepts .inspector-apps .app-name { display: none; }
+    #tray-concepts .shelf-popup { width: calc(100% - 18px); max-width: none; padding: 5px; }
+    #tray-concepts .shelf-apps { gap: 2px; }
+    #tray-concepts .shelf-apps .app-icon { max-width: 25px; max-height: 25px; }
+  }
+</style>
+
+<script>
+(() => {
+  const root = document.getElementById("tray-concepts");
+  const appIcons = {
+    discord: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDE2LjkzMyAxNi45MzMiPjxnIGZpbGw9IiM4NjdkZTAiIHN0cm9rZS13aWR0aD0iLjk2MiIgcGFpbnQtb3JkZXI9Im1hcmtlcnMgc3Ryb2tlIGZpbGwiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0uMzM5IC0yOTEuNjEpc2NhbGUoMS4wNCkiPjxyZWN0IHdpZHRoPSIxMy4yMjkiIGhlaWdodD0iMTMuMjI5IiB4PSIxLjg1MiIgeT0iMjgxLjkyIiBzdHJva2U9IiM1YjUxYmIiIHN0cm9rZS13aWR0aD0iLjUwOSIgcng9Ii43NjMiIHJ5PSIuNzYzIi8+PHJlY3Qgd2lkdGg9IjEzLjIyOSIgaGVpZ2h0PSIxMy4yMjkiIHg9IjEuODUyIiB5PSIyODEuOTIiIHJ4PSIuNzYzIiByeT0iLjc2MyIvPjwvZz48cGF0aCBmaWxsPSIjZmZmIiBkPSJNMTEuOTU2IDUuMjI3YTguMiA4LjIgMCAwIDAtMi4wNzQtLjY1MmMtLjA5LjE2Mi0uMTk0LjM3OS0uMjY2LjU1MmE3LjYgNy42IDAgMCAwLTIuMjk5IDAgNiA2IDAgMCAwLS4yNjktLjU1MiA4LjIgOC4yIDAgMCAwLTIuMDc1LjY1NEMzLjY2IDcuMjEyIDMuMzA0IDkuMTQ3IDMuNDgyIDExLjA1M2E4LjMgOC4zIDAgMCAwIDIuNTQ0IDEuMzA0cS4zMDgtLjQyNC41NDUtLjg5N2E1LjQgNS40IDAgMCAxLS44NTgtLjQxOHEuMTA4LS4wOC4yMS0uMTY2YzEuNjU0Ljc3MyAzLjQ1Mi43NzMgNS4wODYgMHEuMTA1LjA4Ni4yMS4xNjYtLjQwOS4yNDctLjg1OS40MTguMjM3LjQ3NC41NDUuODk4YTguMyA4LjMgMCAwIDAgMi41NDYtMS4zMDVjLjIwOC0yLjIxLS4zNTctNC4xMjctMS40OTUtNS44MjZNNi43OTYgOS44OGMtLjQ5NiAwLS45MDQtLjQ2NC0uOTA0LTEuMDI4cy4zOTktMS4wMy45MDQtMS4wM2MuNTA2IDAgLjkxMy40NjQuOTA0IDEuMDMgMCAuNTY0LS4zOTggMS4wMjgtLjkwNCAxLjAyOG0zLjM0IDBjLS40OTYgMC0uOTAzLS40NjQtLjkwMy0xLjAyOHMuMzk4LTEuMDMuOTAzLTEuMDNjLjUwNiAwIC45MTMuNDY0LjkwNCAxLjAzIDAgLjU2NC0uMzk4IDEuMDI4LS45MDQgMS4wMjgiLz48L3N2Zz4=",
+    steam: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDE2LjkzMyAxNi45MzMiPjxwYXRoIGZpbGw9IiMzMzMiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIuNTI5IiBkPSJNOC40NjcgMS4zMjNhNy4xNDQgNy4xNDQgMCAxIDEgMCAxNC4yODcgNy4xNDQgNy4xNDQgMCAwIDEgMC0xNC4yODd6IiBvcGFjaXR5PSIuOSIvPjxwYXRoIGZpbGw9IiMzMzMiIGQ9Ik04LjQ2NyAxLjMyM2E3LjE0NCA3LjE0NCAwIDEgMSAwIDE0LjI4NyA3LjE0NCA3LjE0NCAwIDAgMSAwLTE0LjI4NyIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik04LjQ2NyAyLjkxYTUuNTU2IDUuNTU2IDAgMSAxIDAgMTEuMTEzIDUuNTU2IDUuNTU2IDAgMCAxIDAtMTEuMTEzIiBvcGFjaXR5PSIuMTUiLz48ZyBmaWxsPSIjZmZmIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyLjExNyAyLjM4MSlzY2FsZSguMjY0NTgpIj48cGF0aCBkPSJNMjYgMTh2OS42MjVsMy42ODQuOTU3IDQuMjg3LTYuNzQyaC0zLjYyNXoiLz48cGF0aCBkPSJNMzEgMTFhNiA2IDAgMCAwLTYgNiA2IDYgMCAwIDAgNiA2IDYgNiAwIDAgMCA2LTYgNiA2IDAgMCAwLTYtNm0wIDJhNCA0IDAgMCAxIDQgNCA0IDQgMCAwIDEtNCA0IDQgNCAwIDAgMS00LTQgNCA0IDAgMCAxIDQtNG0wIDJhMiAyIDAgMCAwLTIgMiAyIDIgMCAwIDAgMiAyIDIgMiAwIDAgMCAyLTIgMiAyIDAgMCAwLTItMm0tMTYgNmE0IDQgMCAwIDAtNCA0IDQgNCAwIDAgMCA0IDQgNCA0IDAgMCAwIDQtNCA0IDQgMCAwIDAtNC00bTAgMWEzIDMgMCAwIDEgMyAzIDMgMyAwIDAgMS0zIDMgMyAzIDAgMCAxLTMtMyAzIDMgMCAwIDEgMy0zIi8+PHJlY3Qgd2lkdGg9IjE3LjQyMyIgaGVpZ2h0PSIzLjk2NCIgeD0iMjIuNzg0IiB5PSIxMy41NzkiIHJ4PSIxLjk4MiIgdHJhbnNmb3JtPSJtYXRyaXgoLjg5MzEgLjQ0OTg1IC0uNDU4MTUgLjg4ODg3IDAgMCkiLz48cGF0aCBkPSJNMjcgMjdhNCA0IDAgMCAwLTQgNCA0IDQgMCAwIDAgNCA0IDQgNCAwIDAgMCA0LTQgNCA0IDAgMCAwLTQtNG0wIDFhMyAzIDAgMCAxIDMgMyAzIDMgMCAwIDEtMyAzIDMgMyAwIDAgMS0zLTMgMyAzIDAgMCAxIDMtMyIvPjwvZz48L3N2Zz4=",
+    syncthing: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDE2LjkzMyAxNi45MzMiPjxjaXJjbGUgY3g9IjguNDY3IiBjeT0iOC40NjYiIHI9IjcuMTQ0IiBmaWxsPSIjMmViNmRjIiBzdHJva2U9IiMxYTg3YTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIuNTI5IiBwYWludC1vcmRlcj0ibWFya2VycyBzdHJva2UgZmlsbCIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEuMDEyIDEuMDEyKXNjYWxlKC4zMTA2KSI+PHBhdGggZmlsbD0iIzJlYjZkYyIgZD0iTTI0IDFjMTIuNzAzIDAgMjMgMTAuMjk3IDIzIDIzUzM2LjcwMyA0NyAyNCA0NyAxIDM2LjcwMyAxIDI0IDExLjI5NyAxIDI0IDEiLz48cGF0aCBmaWxsPSIjZjlmOWY5IiBkPSJNMjQgMTBhMTQgMTQgMCAwIDAtMTQgMTQgMTQgMTQgMCAwIDAgMTQgMTQgMTQgMTQgMCAwIDAgMTQtMTQgMTQgMTQgMCAwIDAtMTQtMTRtMCAyYTEyIDEyIDAgMCAxIDEyIDEyIDEyIDEyIDAgMCAxLTEyIDEyIDEyIDEyIDAgMCAxLTEyLTEyIDEyIDEyIDAgMCAxIDEyLTEyIi8+PGNpcmNsZSBjeD0iMjYuNSIgY3k9IjI1LjQ5OSIgcj0iMi41IiBmaWxsPSIjZjlmOWY5Ii8+PGNpcmNsZSBjeD0iMzUuNSIgY3k9IjE4LjQ5OSIgcj0iMi41IiBmaWxsPSIjZjlmOWY5Ii8+PGNpcmNsZSBjeD0iMzIuNSIgY3k9IjM0LjQ5OSIgcj0iMi41IiBmaWxsPSIjZjlmOWY5Ii8+PGNpcmNsZSBjeD0iMTEuNSIgY3k9IjI3LjQ5OSIgcj0iMi41IiBmaWxsPSIjZjlmOWY5Ii8+PHBhdGggZmlsbD0iI2Y5ZjlmOSIgZmlsbC1ydWxlPSJldmVub2RkIiBkPSJtMzQuODgxIDE3LjcxNS04Ljc4NSA2LjkzLTE0LjYyOSAxLjk2My4yNjYgMS45ODIgMTQuMzQtMS45MjQgNS41OTQgOC40ODQgMS42NjgtMS4xMDItNS40NTEtOC4yNjYgOC4yMzYtNi40OTgtMS4yMzgtMS41N3oiIGNvbG9yPSIjMDAwIi8+PC9nPjwvc3ZnPg==",
+    caffeine: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCI+PHBhdGggZmlsbD0iIzlmNzY0MiIgc3Ryb2tlPSIjN2I1ZjNjIiBzdHJva2Utd2lkdGg9IjIiIGQ9Ik0zMiA1YzE0LjkxMiAwIDI3IDEyLjA4OCAyNyAyN1M0Ni45MTIgNTkgMzIgNTkgNSA0Ni45MTIgNSAzMiAxNy4wODggNSAzMiA1eiIvPjxwYXRoIGZpbGw9IiM5Zjc2NDIiIGQ9Ik0zMiA1YzE0LjkxMiAwIDI3IDEyLjA4OCAyNyAyN1M0Ni45MTIgNTkgMzIgNTkgNSA0Ni45MTIgNSAzMiAxNy4wODggNSAzMiA1Ii8+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTTIwLjI2MSAyOC40Nzh2MTIuOTEzYTQuNjg1IDQuNjg1IDAgMCAwIDQuNjk2IDQuNjk2aDExLjczOWE0LjY4NSA0LjY4NSAwIDAgMCA0LjY5NS00LjY5NmgxLjE3NGE0LjY4NSA0LjY4NSAwIDAgMCA0LjY5Ni00LjY5NnYtMS4xNzRhNC42ODUgNC42ODUgMCAwIDAtNC42OTYtNC42OTVoLTEuMTc0di0yLjM0OHptMjEuMTMgNC42OTZoMS4xNzRjMS4zIDAgMi4zNDggMS4wNDcgMi4zNDggMi4zNDh2MS4xNzNhMi4zNDMgMi4zNDMgMCAwIDEtMi4zNDggMi4zNDhINDEuMzl6TTI0Ljk1NyAxNy45MTNjLTIuMzQ4IDAtNC4xMDkgMS44NzgtNC4xMDkgMy4wNTIgMCAyLjE2NSAyLjkzNSAyLjgxOCAyLjkzNSAzLjk5MSAwIDEuNDEtMS4xNzQgMS43Ny0yLjM0OCAyLjM0OCAyLjM0OCAwIDQuMTA5LTEuMDU2IDQuMTA5LTIuMzQ4IDAtMi4zNDctMi45MzUtMi43MzItMi45MzUtNC4xMDggMC0xLjc2MSAyLjY3OC0yLjkzNSAyLjM0OC0yLjkzNW03LjA0MyAwYy0yLjM0NyAwLTQuMTA4IDEuODc4LTQuMTA4IDMuMDUyIDAgMi4xNjUgMi45MzUgMi44MTggMi45MzUgMy45OTEgMCAxLjQxLTEuMTc0IDEuNzctMi4zNDggMi4zNDggMi4zNDggMCA0LjEwOS0xLjA1NiA0LjEwOS0yLjM0OCAwLTIuMzQ3LTIuOTM1LTIuNzMyLTIuOTM1LTQuMTA4IDAtMS43NjEgMi42NzctMi45MzUgMi4zNDgtMi45MzV6bTYuNDU3IDBjLTIuMzQ4IDAtNC4xMDkgMS44NzgtNC4xMDkgMy4wNTIgMCAyLjE2NSAyLjkzNSAyLjgxOCAyLjkzNSAzLjk5MSAwIDEuNDEtMS4xNzQgMS43Ny0yLjM0OCAyLjM0OCAyLjM0OCAwIDQuMTA5LTEuMDU2IDQuMTA5LTIuMzQ4IDAtMi4zNDctMi45MzUtMi43MzItMi45MzUtNC4xMDggMC0xLjc2MSAyLjY3OC0yLjkzNSAyLjM0OC0yLjkzNSIvPjwvc3ZnPg==",
+    keepassxc: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDE2LjkzMyAxNi45MzMiPjxjaXJjbGUgY3g9IjguNDY2IiBjeT0iOC40NyIgcj0iNy4xNDQiIGZpbGw9IiM0ZmMyNmMiIHN0cm9rZT0iIzNjOWM1MiIgc3Ryb2tlLXdpZHRoPSIuNTI5IiBzdHlsZT0icGFpbnQtb3JkZXI6c3Ryb2tlIG1hcmtlcnMgZmlsbCIvPjxjaXJjbGUgY3g9IjguNDY2IiBjeT0iOC40NyIgcj0iNy4xNDQiIGZpbGw9IiM0ZmMyNmMiIHN0eWxlPSJwYWludC1vcmRlcjpzdHJva2UgbWFya2VycyBmaWxsIi8+PGcgZmlsbD0iI2ZmZiI+PGNpcmNsZSBjeD0iOC40NjciIGN5PSI4LjQ2IiByPSI1LjgyMSIgb3BhY2l0eT0iLjE1IiBzdHlsZT0icGFpbnQtb3JkZXI6c3Ryb2tlIG1hcmtlcnMgZmlsbCIvPjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTguNDY3IDMuN2EyLjI4IDIuMjggMCAwIDAtMi4yODMgMi4yODQgMi4yOSAyLjI5IDAgMCAwIDEuMjM0IDIuMDM3djQuNTg4bDEuMDI2LjYxN2MuMDA5LTMuMzAyLjAxNi00LjkzOC4wMTUtNC45NTJoLjAwOGEyLjI4NyAyLjI4NyAwIDAgMCAwLTQuNTczem0tLjAwOC42NzdjLjM3NSAwIC42NzcuMzAyLjY3Ny42NzdhLjY3NS42NzUgMCAwIDEtLjY3Ny42NzcuNjc1LjY3NSAwIDAgMS0uNjc2LS42NzdjMC0uMzc1LjMwMS0uNjc3LjY3Ni0uNjc3Ii8+PHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBkPSJtOC40NDQgMTMuMjI0IDEuMDUzLS42MTV2LS41NWwtLjQ3LS41MDIuNDctLjQxNnYtLjE1N2wtLjQ3NC0uNDkuNDc0LS41MDctLjQ3OC0uNTE0LjQ3OC0uNDU5VjcuOTk3Yy0uMjQ3LjExLS42NTIuMjU3LTEuMDQ0LjI1MSAwIDAtLjAwNyAxLjY1Ni0uMDEgNC45NzZ6IiBvcGFjaXR5PSIuNiIvPjwvZz48L3N2Zz4=",
+    kdeconnect: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjUyIiB4PSIxNiIgeT0iNiIgZmlsbD0iIzM0Mzk0NCIgcng9IjQiIHJ5PSI0IiBzdHlsZT0icGFpbnQtb3JkZXI6bWFya2VycyBzdHJva2UgZmlsbCIvPjxyZWN0IHdpZHRoPSIyOCIgaGVpZ2h0PSI0NyIgeD0iMTgiIHk9IjgiIGZpbGw9IiM0YzUyNjMiIHN0cm9rZT0iIzE3MTgxZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2Utb3BhY2l0eT0iLjU4OCIgcng9IjIuMTU0IiByeT0iMi4wODkiIHN0eWxlPSJwYWludC1vcmRlcjpmaWxsIG1hcmtlcnMgc3Ryb2tlIi8+PHBhdGggZmlsbD0iIzJjMzAzYSIgZD0iTTI2IDguNDhoMTFMMzYgMTBoLTl6IiBzdHlsZT0icGFpbnQtb3JkZXI6ZmlsbCBtYXJrZXJzIHN0cm9rZSIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0yOSAyNGExIDEgMCAxIDAgMCAyIDEgMSAwIDAgMCAwLTJtNyAwLTIgMiA0IDQtNCA0IDIgMiA2LTYtMi0yem0tMTAgNmEyIDIgMCAxIDAgMCA0IDIgMiAwIDAgMCAwLTRtNSA2YTMgMyAwIDEgMCAwIDYgMyAzIDAgMCAwIDAtNiIvPjwvc3ZnPg=="
+  };
+  const nativeIcons = {
+    network: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIjZmZmIj48cGF0aCBkPSJNMTI4LDI0aDBBMTA0LDEwNCwwLDEsMCwyMzIsMTI4LDEwNC4xMiwxMDQuMTIsMCwwLDAsMTI4LDI0Wm04Ny42Miw5NkgxNzUuNzlDMTc0LDgzLjQ5LDE1OS45NCw1Ny42NywxNDguNDEsNDIuNEE4OC4xOSw4OC4xOSwwLDAsMSwyMTUuNjMsMTIwWk05Ni4yMywxMzZoNjMuNTRjLTIuMzEsNDEuNjEtMjIuMjMsNjcuMTEtMzEuNzcsNzdDMTE4LjQ1LDIwMy4xLDk4LjU0LDE3Ny42LDk2LjIzLDEzNlptMC0xNkM5OC41NCw3OC4zOSwxMTguNDYsNTIuODksMTI4LDQzYzkuNTUsOS45MywyOS40NiwzNS40MywzMS43Nyw3N1ptNTIuMTgsOTMuNmMxMS41My0xNS4yNywyNS41Ni00MS4wOSwyNy4zOC03Ny42aDM5Ljg0QTg4LjE5LDg4LjE5LDAsMCwxLDE0OC40MSwyMTMuNloiLz48L3N2Zz4=",
+    privacy: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIjZmZmIj48cGF0aCBkPSJNMjI0LDU2djU2YzAsNTIuNzItMjUuNTIsODQuNjctNDYuOTMsMTAyLjE5LTIzLjA2LDE4Ljg2LTQ2LDI1LjI3LTQ3LDI1LjUzYTgsOCwwLDAsMS00LjIsMGMtMS0uMjYtMjMuOTEtNi42Ny00Ny0yNS41M0M1Ny41MiwxOTYuNjcsMzIsMTY0LjcyLDMyLDExMlY1NkExNiwxNiwwLDAsMSw0OCw0MEgyMDhBMTYsMTYsMCwwLDEsMjI0LDU2WiIvPjwvc3ZnPg==",
+    devices: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIjZmZmIj48cGF0aCBkPSJNMjAwLDE3NmE4LDgsMCwwLDEtMy4yLDYuNGwtNjQsNDhBOCw4LDAsMCwxLDEyOCwyMzJhOCw4LDAsMCwxLTgtOFYxNDRMNjguOCwxODIuNGE4LDgsMCwwLDEtOS42LTEyLjhMMTE0LjY3LDEyOCw1OS4yLDg2LjRhOCw4LDAsMCwxLDkuNi0xMi44TDEyMCwxMTJWMzJhOCw4LDAsMCwxLDEyLjgtNi40bDY0LDQ4YTgsOCwwLDAsMSwwLDEyLjhMMTQxLjMzLDEyOGw1NS40Nyw0MS42QTgsOCwwLDAsMSwyMDAsMTc2WiIvPjwvc3ZnPg==",
+    applications: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIjZmZmIj48cGF0aCBkPSJNMTIwLDU2djQ4YTE2LDE2LDAsMCwxLTE2LDE2SDU2YTE2LDE2LDAsMCwxLTE2LTE2VjU2QTE2LDE2LDAsMCwxLDU2LDQwaDQ4QTE2LDE2LDAsMCwxLDEyMCw1NlptODAtMTZIMTUyYTE2LDE2LDAsMCwwLTE2LDE2djQ4YTE2LDE2LDAsMCwwLDE2LDE2aDQ4YTE2LDE2LDAsMCwwLDE2LTE2VjU2QTE2LDE2LDAsMCwwLDIwMCw0MFptLTk2LDk2SDU2YTE2LDE2LDAsMCwwLTE2LDE2djQ4YTE2LDE2LDAsMCwwLDE2LDE2aDQ4YTE2LDE2LDAsMCwwLDE2LTE2VjE1MkExNiwxNiwwLDAsMCwxMDQsMTM2Wm05NiwwSDE1MmExNiwxNiwwLDAsMC0xNiwxNnY0OGExNiwxNiwwLDAsMCwxNiwxNmg0OGExNiwxNiwwLDAsMCwxNi0xNlYxNTJBMTYsMTYsMCwwLDAsMjAwLDEzNloiLz48L3N2Zz4K",
+    bell: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIjZmZmIj48cGF0aCBkPSJNMjIxLjgsMTc1Ljk0QzIxNi4yNSwxNjYuMzgsMjA4LDEzOS4zMywyMDgsMTA0YTgwLDgwLDAsMSwwLTE2MCwwYzAsMzUuMzQtOC4yNiw2Mi4zOC0xMy44MSw3MS45NEExNiwxNiwwLDAsMCw0OCwyMDBIODguODFhNDAsNDAsMCwwLDAsNzguMzgsMEgyMDhhMTYsMTYsMCwwLDAsMTMuOC0yNC4wNlpNMTI4LDIxNmEyNCwyNCwwLDAsMS0yMi42Mi0xNmg0NS4yNEEyNCwyNCwwLDAsMSwxMjgsMjE2WiIvPjwvc3ZnPg==",
+    volume: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIjZmZmIj48cGF0aCBkPSJNMTYwLDMyLjI1VjIyMy42OWE4LjI5LDguMjksMCwwLDEtMy45MSw3LjE4LDgsOCwwLDAsMS05LS41NmwtNjUuNTctNTFBNCw0LDAsMCwxLDgwLDE3Ni4xNlY3OS44NGE0LDQsMCwwLDEsMS41NS0zLjE1bDY1LjU3LTUxYTgsOCwwLDAsMSwxMCwuMTZBOC4yNyw4LjI3LDAsMCwxLDE2MCwzMi4yNVpNNjAsODBIMzJBMTYsMTYsMCwwLDAsMTYsOTZ2NjRhMTYsMTYsMCwwLDAsMTYsMTZINjBhNCw0LDAsMCwwLDQtNFY4NEE0LDQsMCwwLDAsNjAsODBabTEyNi43NywyMC44NGE4LDgsMCwwLDAtLjcyLDExLjMsMjQsMjQsMCwwLDEsMCwzMS43Miw4LDgsMCwxLDAsMTIsMTAuNTgsNDAsNDAsMCwwLDAsMC01Mi44OEE4LDgsMCwwLDAsMTg2Ljc0LDEwMC44NFptNDAuODktMjYuMTdhOCw4LDAsMSwwLTExLjkyLDEwLjY2LDY0LDY0LDAsMCwxLDAsODUuMzQsOCw4LDAsMSwwLDExLjkyLDEwLjY2LDgwLDgwLDAsMCwwLDAtMTA2LjY2WiIvPjwvc3ZnPg==",
+    up: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIjZmZmIj48cGF0aCBkPSJNMjE1LjM5LDE2My4wNkE4LDgsMCwwLDEsMjA4LDE2OEg0OGE4LDgsMCwwLDEtNS42Ni0xMy42Nmw4MC04MGE4LDgsMCwwLDEsMTEuMzIsMGw4MCw4MEE4LDgsMCwwLDEsMjE1LjM5LDE2My4wNloiLz48L3N2Zz4=",
+    down: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2IiBmaWxsPSIjZmZmIj48cGF0aCBkPSJNMjEzLjY2LDEwMS42NmwtODAsODBhOCw4LDAsMCwxLTExLjMyLDBsLTgwLTgwQTgsOCwwLDAsMSw0OCw4OEgyMDhhOCw4LDAsMCwxLDUuNjYsMTMuNjZaIi8+PC9zdmc+",
+    spotify: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjQgNCA0MCA0MCI+CiAgPGNpcmNsZSBjeD0iMjQiIGN5PSIyNCIgcj0iMjAiIGZpbGw9IiMxZGI5NTQiLz4KICA8cGF0aCBkPSJNMTMgMTguNGM3LjUtMi4xIDE1LjUtMS4yIDIyLjQgMi40TTE1IDI0LjljNS45LTEuNiAxMi4yLS45IDE3LjYgMS45TTE3IDMxYzQuMy0xIDguOC0uNSAxMi44IDEuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4K"
+  };
+  const apps = [
+    { id: "discord", name: "Discord", actions: ["Open Discord", "Mute", "Deafen", "Quit Discord"] },
+    { id: "steam", name: "Steam", actions: ["Library", "Friends", "Store", "Exit Steam"] },
+    { id: "syncthing", name: "Syncthing", attention: true, actions: ["Open Syncthing", "Show errors", "Pause syncing", "Quit Syncthing"] },
+    { id: "caffeine", name: "Caffeine", actions: ["Enable caffeine", "Preferences", "Quit Caffeine"] },
+    { id: "keepassxc", name: "KeePassXC", actions: ["Open KeePassXC", "Lock databases", "Quit KeePassXC"] },
+    { id: "kdeconnect", name: "KDE Connect", actions: ["Open KDE Connect", "Find my phone", "Refresh devices", "Quit KDE Connect"] }
+  ];
+
+  const native = name => '<span class="native-icon" aria-hidden="true" style="--glyph:url(\'' + nativeIcons[name] + '\')"></span>';
+  const appIcon = app => '<img class="app-icon" src="' + appIcons[app.id] + '" alt="">';
+  const dot = '<span class="attention-mark" aria-hidden="true"></span>';
+  const trayButtons = [
+    ["Network", "network"], ["Privacy", "privacy"], ["Devices", "devices"], ["Applications", "applications"]
+  ];
+
+  root.querySelectorAll(".tray-scene").forEach(scene => {
+    const design = scene.dataset.design;
+    const surface = scene.querySelector("[data-surface]");
+    const menu = scene.querySelector("[data-menu]");
+    const appList = scene.querySelector("[data-apps]");
+    const bar = scene.querySelector(".shell-bar");
+    const rail = scene.querySelector(".section-rail");
+    let selected = design === "inspector" ? apps[2] : null;
+    let opened = true;
+    const systemContent = native("network") + '<span class="traffic">' + native("up") + native("down") + '</span>';
+
+    const split = design === "flyout";
+    const shelf = design === "shelf";
+    bar.innerHTML =
+      '<div class="bar-region bar-workspaces"><span class="workspace-mark selected"></span><span class="workspace-mark"></span><span class="workspace-mark"></span><span class="workspace-mark"></span></div>' +
+      '<div class="bar-region bar-media"><div class="island">' + native("spotify") + '<span>Midnight City</span></div></div>' +
+      '<div class="bar-region bar-system"><span class="island">' + native("bell") + '</span><span class="island">' + native("volume") + '</span>' +
+      (split
+        ? '<span class="island system-split">' + systemContent + '<span class="split-rule"></span><button class="cursor-interaction" data-origin aria-label="Background applications" data-tooltip="Background applications" aria-expanded="true">' + native("applications") + '</button>' + dot + '</span>'
+        : shelf
+          ? '<span class="island">' + systemContent + '</span><button class="island open cursor-interaction" data-origin aria-label="Tray shelf" data-tooltip="Tray shelf" aria-expanded="true">' + native("applications") + dot + '</button>'
+          : '<button class="island open cursor-interaction" data-origin aria-label="System controls" data-tooltip="System controls" aria-expanded="true">' + systemContent + dot + '</button>') +
+      '<span class="island">11:47</span></div>';
+
+    if (rail) {
+      rail.innerHTML = trayButtons.map(([label, icon]) =>
+        '<button class="rail-button cursor-interaction' + (icon === "applications" ? ' active' : '') + '" aria-label="' + label + '" data-tooltip="' + label + '"' +
+        (icon === "applications" ? ' aria-current="page"' : ' disabled') + '>' + native(icon) + '</button>'
+      ).join("");
+      rail.querySelector(".active").addEventListener("click", () => {
+        selected = design === "inspector" ? apps[2] : null;
+        renderMenu();
+      });
+    }
+
+    appList.innerHTML = apps.map(app => {
+      const label = app.name + (app.attention ? " — Attention required" : "");
+      return '<button class="app-tile cursor-interaction" data-app="' + app.id + '" aria-label="' + label +
+        '" aria-pressed="false" data-tooltip="' + label + '" type="button">' +
+        appIcon(app) + '<span class="app-name">' + app.name + '</span>' +
+        (app.attention ? dot : '') + (design === "grid" ? '<span class="menu-cue" aria-hidden="true">•••</span>' : '') +
+        '</button>';
+    }).join("");
+
+    function setOpened(value) {
+      opened = value;
+      surface.hidden = !opened;
+      const origin = bar.querySelector("[data-origin]");
+      origin.setAttribute("aria-expanded", String(opened));
+      origin.classList.toggle("open", opened && !split);
+      if (!opened && design !== "inspector") selected = null;
+      renderMenu();
+    }
+
+    function renderMenu() {
+      appList.querySelectorAll("[data-app]").forEach(button => {
+        button.setAttribute("aria-pressed", String(button.dataset.app === selected?.id));
+      });
+      menu.hidden = !selected;
+      if (!selected) {
+        menu.innerHTML = "";
+        return;
+      }
+      menu.innerHTML = '<div class="menu-head">' + appIcon(selected) + '<div class="menu-title">' + selected.name +
+        (selected.attention ? '<small>Attention required</small>' : '') + '</div>' +
+        (design === "inspector" ? '' : '<button class="menu-close cursor-interaction" aria-label="Close application menu">×</button>') + '</div>' +
+        selected.actions.map(action => '<button class="menu-action cursor-interaction" type="button">' + action +
+          (action === "Show errors" ? '<span class="attention-mark" aria-hidden="true"></span>' : '') + '</button>').join("");
+      if (design !== "inspector") positionMenu();
+      menu.querySelector(".menu-close")?.addEventListener("click", () => {
+        selected = null;
+        renderMenu();
+      });
+      menu.querySelectorAll(".menu-action").forEach(button => {
+        button.addEventListener("click", () => {
+          if (design !== "inspector") {
+            selected = null;
+            renderMenu();
+          } else {
+            button.style.background = "#7c6cff25";
+            setTimeout(() => button.style.removeProperty("background"), 220);
+          }
+        });
+      });
+    }
+
+    function positionMenu() {
+      if (menu.hidden || !selected || design === "inspector" || !scene.offsetWidth) return;
+      const anchor = appList.querySelector('[data-app="' + selected.id + '"]');
+      const container = menu.offsetParent;
+      if (!anchor || !container) return;
+      const anchorRect = anchor.getBoundingClientRect();
+      const containerRect = container.getBoundingClientRect();
+      const sceneRect = scene.getBoundingClientRect();
+      const left = Math.max(6, Math.min(anchorRect.left - containerRect.left, container.clientWidth - menu.offsetWidth - 6));
+      menu.style.left = left + "px";
+      menu.style.right = "auto";
+      if (design === "grid") {
+        const below = anchorRect.bottom - containerRect.top + 4;
+        const maxTop = sceneRect.bottom - containerRect.top - menu.offsetHeight - 8;
+        menu.style.top = Math.max(8, Math.min(below, maxTop)) + "px";
+      }
+    }
+    window.addEventListener("resize", positionMenu);
+    root.querySelector(".design-picker").addEventListener("change", positionMenu);
+
+    appList.querySelectorAll("[data-app]").forEach(button => {
+      const showMenu = event => {
+        event.preventDefault();
+        const app = apps.find(candidate => candidate.id === button.dataset.app);
+        selected = selected?.id === app.id && design !== "inspector" ? null : app;
+        renderMenu();
+      };
+      button.addEventListener("click", showMenu);
+      button.addEventListener("contextmenu", showMenu);
+    });
+    bar.querySelector("[data-origin]").addEventListener("click", () => setOpened(!opened));
+    surface.querySelector("[data-close]")?.addEventListener("click", () => setOpened(false));
+    scene.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        if (selected && design !== "inspector") {
+          selected = null;
+          renderMenu();
+        } else setOpened(false);
+      }
+    });
+    renderMenu();
+
+    if (globalThis.Tweak) {
+      const state = { iconSize: 31, rowHeight: 42 };
+      const tweak = new Tweak({ container: surface, onChange: () => {
+        surface.style.setProperty("--app-size", state.iconSize + "px");
+        surface.style.setProperty("--row-height", state.rowHeight + "px");
+      } });
+      if (design === "inspector") {
+        tweak.addSlider(state, "rowHeight", { label: "Row height", min: 36, max: 48, unit: "px" });
+      } else {
+        tweak.addSlider(state, "iconSize", { label: "Icon size", min: 20, max: 38, unit: "px" });
+      }
+    }
+  });
+})();
+</script>

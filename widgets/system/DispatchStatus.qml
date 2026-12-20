@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Bluetooth
 import Quickshell.Networking
+import Quickshell.Services.SystemTray
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 
@@ -10,6 +11,20 @@ Item {
     id: root
 
     property bool scanNetworks: false
+    readonly property var trayItems: SystemTray.items.values
+    readonly property var caffeineItem: trayItems.find(item => item?.id === "caffeine") ?? null
+    // Caffeine's StatusNotifier status describes tray visibility. Its full cup
+    // icon specifically represents active sleep inhibition.
+    readonly property bool caffeineActive: {
+        const icon = String(caffeineItem?.icon ?? "").split(/[?#]/)[0];
+        return /(?:^|\/)caffeine-cup-full(?:\.(?:svg|png))?$/.test(icon);
+    }
+    readonly property bool vpnConnected: vpnStatus.connected
+    readonly property bool mozillaVpnConnected: vpnStatus.mozillaConnected
+    readonly property string vpnName: vpnStatus.name
+    readonly property int trayAttentionCount: trayItems.filter(item => item?.status === Status.NeedsAttention).length
+    readonly property string trayAlert: trayAttentionCount === 1 ? "Application needs attention"
+        : trayAttentionCount > 1 ? trayAttentionCount + " applications need attention" : ""
     readonly property var networkDevices: Networking.devices.values
     readonly property var wifiDevices: networkDevices.filter(device => device.type === DeviceType.Wifi)
     readonly property int connectivity: Networking.connectivity
@@ -220,6 +235,10 @@ Item {
                 || name.startsWith("v4l2_input.") || name.startsWith("libcamera_input."))
             return "camera";
         return "";
+    }
+
+    VpnStatus {
+        id: vpnStatus
     }
 
     PwObjectTracker {

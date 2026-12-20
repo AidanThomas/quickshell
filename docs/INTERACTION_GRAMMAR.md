@@ -283,7 +283,8 @@ behavioral expectations, not final widget layouts.
 | Notifications | Open or close notification history. | DND remains visibly controllable in the surface; secondary activation may accelerate it when disclosed. | Notification history, grouping, actions, and DND. |
 | Audio | Open or close audio controls when activating unclaimed island space. | Explicit microphone and speaker mute targets; scrolling output adjusts volume with visible feedback. | Volume, devices, and application streams. |
 | Clock | Open or close calendar/time details when that surface exists. | No hidden secondary action by default. | Calendar and time surface. |
-| System status | Open or close system controls. | Exceptional compact states may expose a clearly targeted safe action, but do not change the origin's general meaning. | Connectivity, privacy, tray, settings routes, and session controls. |
+| System status | Open or close system controls. | Exceptional compact states may expose a clearly targeted safe action, but do not change the origin's general meaning. | Connectivity, privacy, devices, tray, settings routes, and session controls. |
+| Tray application | Select the application to inspect its actions. The Open button invokes primary activation where supported. | Middle click or Shift+Enter activates its secondary action. Right click, Menu or Shift+F10 selects the application and focuses its menu. Wheel over its icon or Up/Down while focused forwards scroll events. | Application actions and nested submenus appear in the adjacent menu inspector. |
 | Ambient visualization | Shares the centre audio origin and toggles the retained generic player when Spotify is unavailable. | No metadata or player-selection UI for generic sources. | None without Spotify. |
 
 ## Exceptions and review

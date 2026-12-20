@@ -18,6 +18,10 @@ DisclosurePopup {
 
     enum Section { Network, Privacy, Devices }
 
+    // The instance property is available even when hot reload retains the
+    // original registered QML enum.
+    readonly property int applicationsSection: 3
+
     property int selectedSection: -1
     property Network pendingConnection: null
     property string connectionMessage: ""
@@ -28,12 +32,15 @@ DisclosurePopup {
             return DispatchPopup.Privacy;
         if (!status.networkAlert && status.batteryAlert)
             return DispatchPopup.Devices;
+        if (!status.networkAlert && status.trayAttentionCount > 0)
+            return popup.applicationsSection;
         return DispatchPopup.Network;
     }
     readonly property var sections: [
         { label: "Network", icon: "system.network", section: DispatchPopup.Network },
         { label: "Privacy", icon: "system.privacy", section: DispatchPopup.Privacy },
-        { label: "Devices", icon: "system.bluetooth", section: DispatchPopup.Devices }
+        { label: "Devices", icon: "system.bluetooth", section: DispatchPopup.Devices },
+        { label: "Applications", icon: "system.applications", section: popup.applicationsSection }
     ]
     readonly property var secondaryAlerts: {
         const alerts = [];
@@ -46,12 +53,14 @@ DisclosurePopup {
         if (currentSection !== DispatchPopup.Devices && status.batteryAlert)
             alerts.push({ section: DispatchPopup.Devices, label: status.batteryAlert, icon: "session.power",
                 color: status.batteryCritical ? Theme.accentRed : Theme.accentAmber });
+        if (currentSection !== popup.applicationsSection && status.trayAlert)
+            alerts.push({ section: popup.applicationsSection, label: status.trayAlert, icon: "system.attention", color: Theme.accentAmber });
         return alerts;
     }
 
     implicitWidth: 520
     implicitHeight: 448
-    initialFocusTarget: dispatchContent
+    initialFocusTarget: sectionButtons.itemAt(currentSection) ?? dispatchContent
     originEdge: DisclosureGeometry.Bottom
     surfaceGap: (Theme.topBarHeight - Theme.islandHeight) / 2
         + Theme.screenEdgeGap
@@ -139,6 +148,28 @@ DisclosurePopup {
         }
     }
 
+    Component {
+        id: alertDelegate
+
+        LedgerRow {
+            id: attentionRow
+            required property var modelData
+            iconName: modelData.icon
+            title: modelData.label
+            tone: modelData.color
+            actionText: "View"
+            showRule: false
+            onActivated: keyboard => popup.selectSection(modelData.section, keyboard)
+
+            Rectangle {
+                anchors.fill: parent
+                z: -1
+                radius: 6
+                color: popup.tint(attentionRow.tone, 0.07)
+            }
+        }
+    }
+
     DisclosureSurface {
         id: surface
         anchors.fill: parent
@@ -159,15 +190,144 @@ DisclosurePopup {
             radius: Math.max(0, Theme.popupRadius - Theme.canopyBackingMargin)
         }
 
-        ColumnLayout {
+        GridLayout {
             id: dispatchContent
 
             anchors.fill: parent
-            spacing: 8
+            columns: 2
+            columnSpacing: 12
+            rowSpacing: 8
 
             Item {
+                Layout.row: 0
+                Layout.column: 0
+                Layout.rowSpan: 2
+                Layout.preferredWidth: 48 + surface.padding
+                Layout.leftMargin: -surface.padding
+                Layout.fillHeight: true
+
+                Rectangle {
+                    anchors {
+                        top: parent.top
+                        bottom: parent.bottom
+                        right: parent.right
+                    }
+                    width: 1
+                    color: Theme.borderSubtle
+                }
+
+                Column {
+                    id: railButtons
+
+                    readonly property int buttonSize: 40
+
+                    anchors {
+                        top: parent.top
+                        horizontalCenter: parent.horizontalCenter
+                    }
+                    spacing: 5
+
+                    Repeater {
+                        id: sectionButtons
+                        model: popup.sections
+
+                        DispatchButton {
+                            id: sectionButton
+
+                            required property var modelData
+                            width: railButtons.buttonSize
+                            height: railButtons.buttonSize
+                            framed: false
+                            emphasized: popup.currentSection === modelData.section
+                            accessibleLabel: modelData.label
+                            Accessible.role: Accessible.PageTab
+                            Accessible.selected: emphasized
+
+                            Controls.ToolTip.visible: hovered
+                            Controls.ToolTip.text: modelData.label
+                            Controls.ToolTip.delay: 650
+
+                            contentItem: ShellIcon {
+                                name: sectionButton.modelData.icon
+                                iconSize: 20
+                                color: sectionButton.emphasized ? Theme.accentCyan
+                                    : (sectionButton.hovered ? Theme.textPrimary : Theme.textMuted)
+                            }
+
+                            onClicked: popup.selectSection(modelData.section, visualFocus)
+                            Keys.onUpPressed: popup.selectSection(
+                                (modelData.section + popup.sections.length - 1) % popup.sections.length, true
+                            )
+                            Keys.onDownPressed: popup.selectSection(
+                                (modelData.section + 1) % popup.sections.length, true
+                            )
+                            Keys.onReturnPressed: popup.selectSection(modelData.section, true)
+                            Keys.onEnterPressed: popup.selectSection(modelData.section, true)
+                        }
+                    }
+                }
+
+                Rectangle {
+                    // The selected index is available before the Repeater creates
+                    // its delegates, including on the first popup open.
+                    visible: popup.currentSection >= 0 && popup.currentSection < popup.sections.length
+                    x: 4
+                    y: popup.currentSection * (railButtons.buttonSize + railButtons.spacing) + 6
+                    width: 2
+                    height: railButtons.buttonSize - 12
+                    radius: 1
+
+                    gradient: Gradient {
+                        orientation: Gradient.Vertical
+                        GradientStop { position: 0; color: Theme.accentBlue }
+                        GradientStop { position: 1; color: Theme.accentCyan }
+                    }
+
+                    Behavior on y {
+                        enabled: popup.effectiveOpen
+                        NumberAnimation {
+                            duration: MotionPreferences.duration(Theme.motionStateDuration)
+                            easing.type: Theme.motionStateEasing
+                        }
+                    }
+                }
+            }
+
+            Item {
+                Layout.row: 0
+                Layout.column: 1
                 Layout.fillWidth: true
-                implicitHeight: 38
+                implicitHeight: 40
+
+                RowLayout {
+                    anchors.fill: parent
+                    spacing: 8
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: popup.sections[popup.currentSection]?.label ?? ""
+                        textFormat: Text.PlainText
+                        elide: Text.ElideRight
+                        color: Theme.textPrimary
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 18
+                        font.weight: Font.DemiBold
+                        Accessible.role: Accessible.Heading
+                    }
+
+                    DispatchButton {
+                        implicitWidth: 36
+                        implicitHeight: 26
+                        framed: false
+                        text: "Esc"
+                        accessibleLabel: "Close system controls"
+                        onClicked: popup.requestClose(
+                            DisclosureLifecycle.Programmatic,
+                            visualFocus ? DisclosureLifecycle.Keyboard : DisclosureLifecycle.Pointer,
+                            visualFocus
+                        )
+                    }
+                }
 
                 Rectangle {
                     anchors {
@@ -178,79 +338,13 @@ DisclosurePopup {
                     height: 1
                     color: Theme.borderSubtle
                 }
-
-                Row {
-                    spacing: 3
-
-                    Repeater {
-                        id: sectionButtons
-                        model: popup.sections
-
-                        DispatchButton {
-                            required property var modelData
-                            width: implicitWidth + 10
-                            height: 38
-                            text: modelData.label
-                            iconName: modelData.icon
-                            framed: false
-                            emphasized: popup.currentSection === modelData.section
-                            Accessible.selected: emphasized
-                            onClicked: popup.selectSection(modelData.section, visualFocus)
-                        }
-                    }
-                }
-
-                DispatchButton {
-                    anchors {
-                        right: parent.right
-                        verticalCenter: parent.verticalCenter
-                    }
-                    implicitWidth: 36
-                    implicitHeight: 26
-                    framed: false
-                    text: "Esc"
-                    accessibleLabel: "Close system controls"
-                    onClicked: popup.requestClose(
-                        DisclosureLifecycle.Programmatic,
-                        visualFocus ? DisclosureLifecycle.Keyboard : DisclosureLifecycle.Pointer,
-                        visualFocus
-                    )
-                }
-
-                Rectangle {
-                    readonly property Item activeTab: sectionButtons.count > popup.currentSection
-                        ? sectionButtons.itemAt(popup.currentSection) : null
-
-                    x: activeTab?.x ?? 0
-                    anchors.bottom: parent.bottom
-                    width: activeTab?.width ?? 0
-                    height: 2
-                    radius: 1
-
-                    gradient: Gradient {
-                        orientation: Gradient.Horizontal
-                        GradientStop { position: 0; color: Theme.accentBlue }
-                        GradientStop { position: 1; color: Theme.accentCyan }
-                    }
-
-                    Behavior on x {
-                        NumberAnimation {
-                            duration: MotionPreferences.duration(Theme.motionStateDuration)
-                            easing.type: Theme.motionStateEasing
-                        }
-                    }
-
-                    Behavior on width {
-                        NumberAnimation {
-                            duration: MotionPreferences.duration(Theme.motionStateDuration)
-                            easing.type: Theme.motionStateEasing
-                        }
-                    }
-                }
             }
 
             Flickable {
                 id: ledger
+                visible: popup.currentSection !== popup.applicationsSection
+                Layout.row: 1
+                Layout.column: 1
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 contentWidth: width
@@ -286,25 +380,8 @@ DisclosurePopup {
                     spacing: 14
 
                     Repeater {
-                        model: popup.secondaryAlerts
-
-                        LedgerRow {
-                            id: attentionRow
-                            required property var modelData
-                            iconName: modelData.icon
-                            title: modelData.label
-                            tone: modelData.color
-                            actionText: "View"
-                            showRule: false
-                            onActivated: keyboard => popup.selectSection(modelData.section, keyboard)
-
-                            Rectangle {
-                                anchors.fill: parent
-                                z: -1
-                                radius: 6
-                                color: popup.tint(attentionRow.tone, 0.07)
-                            }
-                        }
+                        model: popup.currentSection === popup.applicationsSection ? [] : popup.secondaryAlerts
+                        delegate: alertDelegate
                     }
 
                     LedgerGroup {
@@ -336,6 +413,14 @@ DisclosurePopup {
                                 value: modelData === popup.status.connectedDevice ? "Preferred" : "Connected"
                                 tone: Theme.accentCyan
                             }
+                        }
+
+                        LedgerRow {
+                            visible: popup.status.vpnConnected
+                            iconName: "system.vpn"
+                            title: popup.status.vpnName
+                            value: "Connected"
+                            tone: Theme.accentCyan
                         }
 
                         LedgerRow {
@@ -506,6 +591,25 @@ DisclosurePopup {
                             tone: popup.status.batteryCritical ? Theme.accentRed : (popup.status.batteryAlert ? Theme.accentAmber : Theme.textMuted)
                         }
                     }
+                }
+            }
+
+            ColumnLayout {
+                Layout.row: 1
+                Layout.column: 1
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                visible: popup.currentSection === popup.applicationsSection
+                spacing: 8
+
+                Repeater {
+                    model: popup.currentSection === popup.applicationsSection ? popup.secondaryAlerts : []
+                    delegate: alertDelegate
+                }
+
+                TrayInspector {
+                    status: popup.status
+                    active: popup.effectiveOpen && popup.currentSection === popup.applicationsSection
                 }
             }
         }

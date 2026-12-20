@@ -14,6 +14,9 @@ Controls.Button {
     property bool emphasized: false
     property bool framed: true
     property string accessibleLabel: text
+    property url imageSource: ""
+    property int labelAlignment: Text.AlignHCenter
+    property real labelPixelSize: framed ? 11 : (iconName.length > 0 ? 12 : 9)
 
     implicitHeight: 29
     padding: 7
@@ -57,14 +60,23 @@ Controls.Button {
             color: button.emphasized ? Theme.textPrimary : Theme.textMuted
         }
 
+        Image {
+            visible: button.imageSource.toString().length > 0 && status === Image.Ready
+            Layout.preferredWidth: 16
+            Layout.preferredHeight: 16
+            source: button.imageSource
+            sourceSize: Qt.size(32, 32)
+            fillMode: Image.PreserveAspectFit
+        }
+
         Text {
             Layout.fillWidth: true
             text: button.text
             color: button.emphasized || button.framed || button.hovered ? Theme.textPrimary : Theme.textMuted
             font.family: Theme.fontFamily
-            font.pixelSize: button.framed ? 11 : (button.iconName.length > 0 ? 12 : 9)
+            font.pixelSize: button.labelPixelSize
             font.weight: Font.DemiBold
-            horizontalAlignment: Text.AlignHCenter
+            horizontalAlignment: button.labelAlignment
             textFormat: Text.PlainText
             elide: Text.ElideRight
         }

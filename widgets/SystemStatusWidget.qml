@@ -5,6 +5,7 @@ import qs.config
 import qs.widgets.system
 
 import QtQuick
+import Quickshell
 
 Item {
     id: root
@@ -14,6 +15,7 @@ Item {
 
     readonly property alias disclosure: popup.lifecycle
     readonly property bool hasAttention: dispatchStatus.privacyIndicators.length > 0 || dispatchStatus.networkAlert.length > 0
+    readonly property bool needsSpace: hasAttention || dispatchStatus.trayItems.length > 0 || dispatchStatus.vpnConnected
     readonly property string statusDescription: {
         const conditions = dispatchStatus.privacyIndicators.map(indicator => indicator.label);
         if (dispatchStatus.networkAlert)
@@ -22,10 +24,17 @@ Item {
             conditions.push(dispatchStatus.connectionType + " connected");
         else
             conditions.push(dispatchStatus.networkTitle);
+        if (dispatchStatus.vpnConnected)
+            conditions.push(dispatchStatus.vpnName + " connected");
+        if (dispatchStatus.caffeineActive)
+            conditions.push("Caffeine active");
+        if (dispatchStatus.trayAlert)
+            conditions.push(dispatchStatus.trayAlert);
         return conditions.join(", ");
     }
     readonly property string tooltipText: dispatchStatus.connectedDevice
-        ? statusDescription + " · Up: upload · Down: download"
+        ? statusDescription + " · Up: " + traffic.rateText(traffic.latest.upload)
+            + " · Down: " + traffic.rateText(traffic.latest.download)
         : statusDescription
 
     implicitWidth: statusContent.implicitWidth
@@ -71,6 +80,14 @@ Item {
             }
         }
 
+        ShellIcon {
+            visible: dispatchStatus.vpnConnected && !dispatchStatus.mozillaVpnConnected
+            anchors.verticalCenter: parent.verticalCenter
+            name: "system.vpn"
+            iconSize: 14
+            color: Theme.accentCyan
+        }
+
         Repeater {
             model: dispatchStatus.privacyIndicators
 
@@ -81,6 +98,75 @@ Item {
                 iconSize: 14
                 color: Theme.accentPrivacy
             }
+        }
+
+        Rectangle {
+            visible: dispatchStatus.mozillaVpnConnected || dispatchStatus.caffeineActive
+                || dispatchStatus.trayAttentionCount > 0
+            anchors.verticalCenter: parent.verticalCenter
+            width: 1
+            height: 18
+            color: Theme.borderDefault
+        }
+
+        Item {
+            visible: dispatchStatus.mozillaVpnConnected
+            anchors.verticalCenter: parent.verticalCenter
+            width: 16
+            height: 16
+
+            Image {
+                id: vpnAppIcon
+                anchors.fill: parent
+                // The NixOS system profile exposes Mozilla's original icon even
+                // when Qt cannot resolve its name through the active icon theme.
+                source: dispatchStatus.mozillaVpnConnected
+                    ? (Quickshell.iconPath("org.mozilla.vpn", true)
+                        || "file:///run/current-system/sw/share/icons/hicolor/scalable/apps/org.mozilla.vpn.svg")
+                    : ""
+                sourceSize: Qt.size(32, 32)
+                fillMode: Image.PreserveAspectFit
+            }
+
+            ShellIcon {
+                visible: vpnAppIcon.status !== Image.Ready
+                anchors.centerIn: parent
+                name: "system.vpn"
+                iconSize: 14
+                color: Theme.accentCyan
+            }
+        }
+
+        Item {
+            visible: dispatchStatus.caffeineActive
+            anchors.verticalCenter: parent.verticalCenter
+            width: 16
+            height: 16
+
+            Image {
+                id: caffeineAppIcon
+                anchors.fill: parent
+                source: dispatchStatus.caffeineActive ? dispatchStatus.caffeineItem?.icon ?? "" : ""
+                sourceSize: Qt.size(32, 32)
+                fillMode: Image.PreserveAspectFit
+            }
+
+            ShellIcon {
+                visible: caffeineAppIcon.status !== Image.Ready
+                anchors.centerIn: parent
+                name: "system.caffeine"
+                iconSize: 14
+                color: Theme.accentCyan
+            }
+        }
+
+        Rectangle {
+            visible: dispatchStatus.trayAttentionCount > 0
+            anchors.verticalCenter: parent.verticalCenter
+            width: 6
+            height: width
+            radius: width / 2
+            color: Theme.accentAmber
         }
     }
 

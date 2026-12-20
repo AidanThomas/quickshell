@@ -12,19 +12,11 @@ ColumnLayout {
     Layout.fillWidth: true
     spacing: 6
 
-    function rateText(rate: real): string {
-        if (!activity.previous)
-            return "—";
-        if (rate >= 1048576)
-            return (rate / 1048576).toFixed(1) + " MiB/s";
-        return (rate / 1024).toFixed(1) + " KiB/s";
-    }
-
     RowLayout {
         Layout.fillWidth: true
         ShellIcon { name: "system.upload"; color: Theme.accentBlue; iconSize: 13 }
         Text {
-            text: "Upload  " + root.rateText(root.activity.latest.upload)
+            text: "Upload  " + root.activity.rateText(root.activity.latest.upload)
             color: Theme.textPrimary
             font.family: Theme.fontFamily
             font.pixelSize: 11
@@ -32,7 +24,7 @@ ColumnLayout {
         Item { Layout.fillWidth: true }
         ShellIcon { name: "system.download"; color: Theme.accentCyan; iconSize: 13 }
         Text {
-            text: "Download  " + root.rateText(root.activity.latest.download)
+            text: "Download  " + root.activity.rateText(root.activity.latest.download)
             color: Theme.textPrimary
             font.family: Theme.fontFamily
             font.pixelSize: 11

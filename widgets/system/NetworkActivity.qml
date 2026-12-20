@@ -56,6 +56,14 @@ Item {
         reset();
     }
 
+    function rateText(rate: real): string {
+        if (!previous)
+            return "—";
+        if (rate >= 1048576)
+            return (rate / 1048576).toFixed(1) + " MiB/s";
+        return (rate / 1024).toFixed(1) + " KiB/s";
+    }
+
     function level(rate: real): real {
         // Compress the range so small bursts remain visible without allowing
         // a large file transfer to dominate the rest of the bar.

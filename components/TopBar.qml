@@ -207,7 +207,7 @@ Item {
                 id: notificationIsland
 
                 visible: topBar.notificationsNeedSpace
-                    || (topBar.layoutMode !== LayoutPolicy.Minimum && (!systemWidget.hasAttention
+                    || (topBar.layoutMode !== LayoutPolicy.Minimum && (!systemWidget.needsSpace
                         || topBar.rightSpace - topBar.rightBaseWidth >= topBar.notificationSpace + systemIsland.minimumSpace + Theme.islandGap))
 
                 disclosure: notificationWidget.disclosure
@@ -265,7 +265,7 @@ Item {
 
                 readonly property real minimumSpace: systemWidget.implicitWidth + 2 * horizontalPadding
 
-                visible: systemWidget.hasAttention || topBar.systemSpace >= minimumSpace
+                visible: systemWidget.needsSpace || topBar.systemSpace >= minimumSpace
                 horizontalPadding: 9
                 disclosure: systemWidget.disclosure
                 attention: systemWidget.hasAttention
