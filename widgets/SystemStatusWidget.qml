@@ -88,15 +88,30 @@ Item {
             color: Theme.accentCyan
         }
 
-        Repeater {
-            model: dispatchStatus.privacyIndicators
+        Rectangle {
+            visible: dispatchStatus.privacyIndicators.length > 0
+            anchors.verticalCenter: parent.verticalCenter
+            width: privacyIcons.implicitWidth + 10
+            height: 24
+            radius: 10
+            color: Qt.rgba(Theme.accentPrivacy.r, Theme.accentPrivacy.g, Theme.accentPrivacy.b, 0.09)
+            border.color: Qt.rgba(Theme.accentPrivacy.r, Theme.accentPrivacy.g, Theme.accentPrivacy.b, 0.20)
 
-            ShellIcon {
-                required property var modelData
-                y: (statusContent.height - height) / 2
-                name: modelData.icon
-                iconSize: 14
-                color: Theme.accentPrivacy
+            Row {
+                id: privacyIcons
+                anchors.centerIn: parent
+                spacing: 5
+
+                Repeater {
+                    model: dispatchStatus.privacyIndicators
+
+                    ShellIcon {
+                        required property var modelData
+                        name: modelData.icon
+                        iconSize: 14
+                        color: Theme.accentPrivacy
+                    }
+                }
             }
         }
 

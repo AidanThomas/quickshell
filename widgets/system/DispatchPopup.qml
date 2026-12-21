@@ -503,71 +503,86 @@ DisclosurePopup {
 
                     LedgerGroup {
                         visible: popup.currentSection === DispatchPopup.Privacy
-                        title: "Capture sources"
+                        title: "Active capture"
+
+                        LedgerRow {
+                            visible: !popup.status.privacyIndicators.length
+                            iconName: "system.privacy"
+                            title: popup.status.captureAvailable ? "No active capture detected" : "Capture detection unavailable"
+                            detail: popup.status.captureAvailable ? "No active PipeWire capture streams observed" : "PipeWire activity unavailable"
+                        }
+
+                        LedgerRow {
+                            visible: popup.status.microphoneActive
+                            iconName: "audio.microphone"
+                            title: "Microphone"
+                            detail: popup.status.captureClients.join(" · ")
+                            value: "Active"
+                            tone: Theme.accentPrivacy
+                            actionText: "Audio controls"
+                            onActivated: keyboard => popup.audioRequested(keyboard ? DisclosureLifecycle.Keyboard : DisclosureLifecycle.Pointer)
+                        }
+
+                        LedgerRow {
+                            visible: popup.status.cameraActive
+                            iconName: "system.camera"
+                            title: "Camera"
+                            detail: popup.status.cameraClients.join(" · ")
+                            value: "Active"
+                            tone: Theme.accentPrivacy
+                        }
+
+                        LedgerRow {
+                            visible: popup.status.screenActive
+                            iconName: "system.screenshare"
+                            title: "Screen sharing"
+                            detail: popup.status.screenClients.join(" · ")
+                            value: "Active"
+                            tone: Theme.accentPrivacy
+                        }
+                    }
+
+                    LedgerGroup {
+                        visible: popup.currentSection === DispatchPopup.Privacy
+                        title: "Detection coverage"
 
                         LedgerRow {
                             iconName: "audio.microphone"
                             title: "Microphone"
                             detail: !popup.status.captureAvailable ? "PipeWire activity unavailable"
-                                : (popup.status.microphoneActive ? "" : "No active microphone streams detected")
+                                : (popup.status.microphoneActive ? "Active PipeWire capture observed" : "No active microphone streams detected")
                             value: !popup.status.captureAvailable ? "Unavailable" : (popup.status.microphoneActive ? "Active" : "Idle")
                             tone: popup.status.microphoneActive ? Theme.accentPrivacy : Theme.textMuted
-                            actionText: popup.status.captureAvailable ? "Audio controls" : ""
+                            actionText: popup.status.captureAvailable && !popup.status.microphoneActive ? "Audio controls" : ""
                             onActivated: keyboard => popup.audioRequested(keyboard ? DisclosureLifecycle.Keyboard : DisclosureLifecycle.Pointer)
-                        }
-
-                        Repeater {
-                            model: popup.currentSection === DispatchPopup.Privacy ? popup.status.captureClients : []
-
-                            LedgerRow {
-                                required property string modelData
-                                iconName: "audio.microphone"
-                                title: modelData
-                                value: "Capturing"
-                                tone: Theme.accentPrivacy
-                            }
                         }
 
                         LedgerRow {
                             iconName: "system.camera"
                             title: "Camera"
                             detail: !popup.status.captureAvailable ? "PipeWire activity unavailable"
-                                : (popup.status.cameraActive ? "" : "No active PipeWire camera capture detected")
-                            value: popup.status.cameraActive ? "Active" : "Unknown"
+                                : (popup.status.cameraActive ? "Active PipeWire capture observed" : "No active PipeWire camera capture detected")
+                            value: !popup.status.captureAvailable ? "Unavailable" : (popup.status.cameraActive ? "Active" : "Unknown")
                             tone: popup.status.cameraActive ? Theme.accentPrivacy : Theme.textMuted
-                        }
-
-                        Repeater {
-                            model: popup.currentSection === DispatchPopup.Privacy ? popup.status.cameraClients : []
-
-                            LedgerRow {
-                                required property string modelData
-                                iconName: "system.camera"
-                                title: modelData
-                                value: "Capturing"
-                                tone: Theme.accentPrivacy
-                            }
                         }
 
                         LedgerRow {
                             iconName: "system.screenshare"
                             title: "Screen sharing"
                             detail: !popup.status.captureAvailable ? "PipeWire activity unavailable"
-                                : (popup.status.screenActive ? "" : "No active PipeWire screen capture detected")
-                            value: popup.status.screenActive ? "Active" : "Unknown"
+                                : (popup.status.screenActive ? "Active PipeWire capture observed" : "No active PipeWire screen capture detected")
+                            value: !popup.status.captureAvailable ? "Unavailable" : (popup.status.screenActive ? "Active" : "Unknown")
                             tone: popup.status.screenActive ? Theme.accentPrivacy : Theme.textMuted
                         }
 
-                        Repeater {
-                            model: popup.currentSection === DispatchPopup.Privacy ? popup.status.screenClients : []
-
-                            LedgerRow {
-                                required property string modelData
-                                iconName: "system.screenshare"
-                                title: modelData
-                                value: "Capturing"
-                                tone: Theme.accentPrivacy
-                            }
+                        Text {
+                            Layout.fillWidth: true
+                            Layout.topMargin: 8
+                            text: "Camera and screen activity outside observable PipeWire streams may be missed."
+                            color: Theme.textMuted
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 11
+                            wrapMode: Text.Wrap
                         }
                     }
 
