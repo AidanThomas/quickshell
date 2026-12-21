@@ -92,9 +92,10 @@ Item {
 
             onClicked: root.togglePopup(visualFocus ? DisclosureLifecycle.Keyboard : DisclosureLifecycle.Pointer)
 
-            TapHandler {
+            MouseArea {
+                anchors.fill: parent
                 acceptedButtons: Qt.RightButton
-                onTapped: root.toggleInputMute()
+                onClicked: root.toggleInputMute()
             }
         }
 
@@ -117,9 +118,10 @@ Item {
 
                 onClicked: root.togglePopup(visualFocus ? DisclosureLifecycle.Keyboard : DisclosureLifecycle.Pointer)
 
-                TapHandler {
+                MouseArea {
+                    anchors.fill: parent
                     acceptedButtons: Qt.RightButton
-                    onTapped: root.toggleOutputMute()
+                    onClicked: root.toggleOutputMute()
                 }
 
                 Behavior on iconColor {

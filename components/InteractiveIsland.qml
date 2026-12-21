@@ -66,7 +66,7 @@ FocusScope {
         onClicked: mouse => {
             if (mouse.button === Qt.RightButton)
                 root.secondaryTriggered();
-            else
+            else if (mouse.button === Qt.LeftButton)
                 root.primaryTriggered(DisclosureLifecycle.Pointer);
         }
     }
