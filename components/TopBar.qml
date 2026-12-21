@@ -9,7 +9,6 @@ Item {
     id: topBar
 
     required property int barHeight
-    required property color glassColor
 
     readonly property alias leftInputRegion: leftRegion
     readonly property alias centreInputRegion: centreRegion
@@ -17,7 +16,7 @@ Item {
 
     signal keyboardNavigationExitRequested
 
-    readonly property int layoutMode: LayoutPolicy.modeForWidth(width)
+    readonly property int layoutMode: LayoutPolicy.modeForWidth(width / Theme.islandScale)
     readonly property bool notificationsNeedSpace: notificationWidget.unreadCount > 0
         || notificationWidget.hasUrgent || notificationWidget.doNotDisturb
         || notificationWidget.notifications.length > 0 || notificationWidget.popupOpen
@@ -39,32 +38,6 @@ Item {
     }
 
     implicitHeight: barHeight
-
-    function canopyRect(): rect {
-        const presenter = CanopyDisclosure.presenter;
-        if (!presenter || !presenter.canopyPresentationActive)
-            return Qt.rect(0, 0, 0, 0);
-
-        const surface = presenter.canopySurfaceRect;
-        const topLeft = topBar.mapFromGlobal(Qt.point(surface.x, surface.y));
-        const backingMargin = Theme.canopyBackingMargin;
-        return Qt.rect(
-            topLeft.x - backingMargin,
-            topLeft.y - backingMargin,
-            surface.width + backingMargin * 2,
-            surface.height + backingMargin * 2
-        );
-    }
-
-    function canopyOriginRect(): rect {
-        const presenter = CanopyDisclosure.presenter;
-        if (!presenter || !presenter.canopyPresentationActive)
-            return Qt.rect(0, 0, 0, 0);
-
-        const origin = presenter.canopyOriginRect;
-        const topLeft = topBar.mapFromGlobal(Qt.point(origin.x, origin.y));
-        return Qt.rect(topLeft.x, topLeft.y, origin.width, origin.height);
-    }
 
     Item {
         id: leftRegion
@@ -88,6 +61,7 @@ Item {
 
             InteractiveIsland {
                 id: sessionIsland
+                surfaceVisible: false
 
                 horizontalPadding: 8
                 open: PowerSession.opened
@@ -266,10 +240,10 @@ Item {
 
             InteractiveIsland {
                 id: volumeIsland
+                bottomAccentEnabled: false
 
                 disclosure: volumeWidget.disclosure
                 attention: volumeWidget.inputMuted || volumeWidget.outputMuted
-                fullWidthAccent: volumeWidget.popupOpen
                 wheelActionEnabled: volumeWidget.outputAvailable ?? false
                 accessibleName: "Audio"
                 accessibleDescription: volumeWidget.statusDescription ?? ""
@@ -295,7 +269,7 @@ Item {
             InteractiveIsland {
                 id: systemIsland
 
-                readonly property real minimumSpace: systemWidget.implicitWidth + 2 * horizontalPadding
+                readonly property real minimumSpace: implicitWidth
 
                 visible: systemWidget.needsSpace || topBar.systemSpace >= minimumSpace
                 horizontalPadding: 9

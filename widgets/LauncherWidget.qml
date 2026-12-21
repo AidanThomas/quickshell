@@ -34,7 +34,7 @@ Item {
         anchors.centerIn: parent
         name: "navigation.search"
         iconSize: 17
-        color: root.popupOpen ? Theme.accentCyan : Theme.textPrimary
+        color: Theme.textPrimary
     }
 
     LauncherPopup {

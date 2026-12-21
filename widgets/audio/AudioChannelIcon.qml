@@ -19,10 +19,26 @@ Item {
         if (iconPath)
             return iconPath;
 
-        const applicationId = properties["application.id"] || properties["application.process.binary"]
-            || properties["application.name"] || node?.name;
-        const entry = applicationId ? DesktopEntries.heuristicLookup(applicationId) : null;
-        return entry?.icon ? Quickshell.iconPath(entry.icon, true) : "";
+        const applicationIds = [properties["application.id"], properties["application.name"],
+            properties["application.process.binary"], node?.name];
+        for (const applicationId of applicationIds) {
+            if (!applicationId)
+                continue;
+
+            // NixOS applications can report wrapper names such as .spotify-wrapped.
+            const desktopId = applicationId.replace(/^\./, "").replace(/-wrapped$/, "");
+            const entry = DesktopEntries.heuristicLookup(desktopId);
+            const entryIcon = entry?.icon ? Quickshell.iconPath(entry.icon, true) : "";
+            if (entryIcon)
+                return entryIcon;
+        }
+
+        if (applicationIds.some(id => String(id ?? "").toLowerCase()
+            .replace(/^\./, "").replace(/-wrapped$/, "") === "spotify")) {
+            return Quickshell.iconPath("spotify-client", true)
+                || Qt.resolvedUrl("../../assets/icons/spotify-playing.svg");
+        }
+        return "";
     }
 
     implicitWidth: iconSize

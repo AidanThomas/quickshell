@@ -76,7 +76,7 @@ Item {
             Rectangle {
                 anchors.fill: parent
                 visible: appIcon.status !== Image.Ready
-                radius: 6
+                radius: Theme.islandRadius
                 color: root.showingDesktop || root.metadataUnavailable
                     ? Theme.borderSubtle
                     : Theme.secondarySurface
@@ -87,9 +87,7 @@ Item {
                     anchors.centerIn: parent
                     name: root.showingDesktop ? "system.desktop" : "system.applications"
                     iconSize: 14
-                    color: root.showingDesktop || root.metadataUnavailable
-                        ? Theme.textMuted
-                        : Theme.textPrimary
+                    color: Theme.textPrimary
                 }
             }
 

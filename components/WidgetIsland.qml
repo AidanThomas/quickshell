@@ -12,6 +12,8 @@ Item {
     property int verticalPadding: Theme.islandPaddingVertical
 
     property bool hoverEnabled: true
+    property bool surfaceVisible: true
+    property bool bottomAccentEnabled: true
     property bool active: false
     property bool pressed: false
     property bool attention: false
@@ -20,46 +22,28 @@ Item {
     property bool muted: false
     property bool loading: false
     property bool unavailable: false
-    property bool fullWidthAccent: false
     property real leadingSectionWidth: 0
     property color leadingSectionColor: "transparent"
 
-    property bool accentVisible: active || attention || critical || keyboardFocused
+    property bool accentVisible: surfaceVisible && bottomAccentEnabled && !active && (attention || critical || keyboardFocused)
     property color accentColor: critical
         ? Theme.accentRed
         : (attention ? Theme.accentAmber : Theme.accentCyan)
-    property color surfaceColor: active || pressed || keyboardFocused
-        ? Theme.islandSurfaceActive
-        : (hovered ? Theme.islandSurfaceHover : Theme.islandSurface)
-    property color outlineColor: critical
-        ? Theme.accentRed
+    property color surfaceColor: active
+        ? Theme.islandSurfaceHover
+        : (pressed || keyboardFocused ? Theme.islandSurfaceActive
+            : (hovered ? Theme.islandSurfaceHover : Theme.islandSurface))
+    property color outlineColor: active || critical || (!bottomAccentEnabled && attention)
+        ? accentColor
         : ((keyboardFocused || hovered) ? Theme.borderHover : Theme.borderDefault)
 
     property bool hovered: hoverEnabled && hoverHandler.hovered
-    implicitWidth: contentContainer.implicitWidth + horizontalPadding * 2
-    implicitHeight: Theme.islandHeight
+    implicitWidth: (contentContainer.implicitWidth + horizontalPadding * 2) * Theme.islandScale
+    implicitHeight: Theme.islandHeight * Theme.islandScale
     opacity: (!enabled || unavailable) ? 0.45 : ((muted || loading) ? 0.68 : 1)
 
-    Rectangle {
-        anchors.fill: parent
-        anchors.leftMargin: -2
-        anchors.rightMargin: -2
-        anchors.topMargin: 2
-        anchors.bottomMargin: -3
-        radius: Theme.islandRadius + 2
-        color: Theme.shadowColor
-        opacity: root.hovered ? 0.8 : 0.52
-
-        Behavior on opacity {
-            NumberAnimation {
-                duration: MotionPreferences.duration(Theme.motionFeedbackDuration)
-                easing.type: Theme.motionFeedbackEasing
-            }
-        }
-    }
-
     Item {
-        visible: root.leadingSectionWidth > 0
+        visible: root.surfaceVisible && root.leadingSectionWidth > 0
         anchors {
             fill: parent
             margins: Theme.islandBorderWidth
@@ -67,7 +51,7 @@ Item {
 
         readonly property real interiorLeadingWidth: Math.max(
             0,
-            Math.min(width, root.leadingSectionWidth - Theme.islandBorderWidth)
+            Math.min(width, root.leadingSectionWidth * Theme.islandScale - Theme.islandBorderWidth)
         )
         readonly property real interiorRadius: Math.max(0, Theme.islandRadius - Theme.islandBorderWidth)
 
@@ -130,6 +114,7 @@ Item {
     }
 
     TechnicalSurface {
+        visible: root.surfaceVisible
         anchors.fill: parent
         cutSize: Theme.surfaceCutSize
         fillColor: root.leadingSectionWidth > 0 ? "transparent" : root.surfaceColor
@@ -142,6 +127,7 @@ Item {
         id: contentContainer
 
         anchors.centerIn: parent
+        scale: Theme.islandScale
         width: implicitWidth
         height: implicitHeight
         implicitWidth: childrenRect.width
@@ -157,7 +143,7 @@ Item {
             bottomMargin: 2
         }
 
-        width: root.fullWidthAccent ? Math.max(0, root.width - 18) : 20
+        width: 20
         height: 2
         color: root.accentColor
         radius: 1
@@ -165,13 +151,6 @@ Item {
 
         Behavior on color {
             ColorAnimation {
-                duration: MotionPreferences.duration(Theme.motionStateDuration)
-                easing.type: Theme.motionStateEasing
-            }
-        }
-
-        Behavior on width {
-            NumberAnimation {
                 duration: MotionPreferences.duration(Theme.motionStateDuration)
                 easing.type: Theme.motionStateEasing
             }

@@ -36,12 +36,8 @@ DisclosurePopup {
     implicitWidth: 680
     implicitHeight: 438
     originEdge: DisclosureGeometry.Bottom
-    // Match the calendar's floating placement: the frame-owned canopy draws a
-    // narrow neck through the gap while the launcher body remains visually
-    // separate from the persistent bar.
-    surfaceGap: (Theme.topBarHeight - Theme.islandHeight) / 2
-        + Theme.screenEdgeGap
-        + Theme.canopyBackingMargin
+    // Align with the calendar popup.
+    surfaceGap: Theme.screenEdgeGap
     initialFocusTarget: searchField
 
     function searchableText(...values): string {
@@ -242,7 +238,7 @@ DisclosurePopup {
         revealProgress: root.revealProgress
         originEdge: root.originEdge
         connected: false
-        materialVisible: !root.canopyPresentationActive
+        materialVisible: false
         padding: 12
 
         TechnicalSurface {
@@ -251,7 +247,7 @@ DisclosurePopup {
             fillColor: Theme.islandSurface
             outlineWidth: Theme.islandBorderWidth
             outlineColor: Theme.borderDefault
-            radius: Math.max(0, Theme.popupRadius - Theme.canopyBackingMargin)
+            radius: Theme.popupRadius
         }
 
         ColumnLayout {

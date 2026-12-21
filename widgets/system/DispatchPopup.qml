@@ -63,9 +63,7 @@ DisclosurePopup {
     implicitHeight: 448
     initialFocusTarget: sectionButtons.itemAt(currentSection) ?? dispatchContent
     originEdge: DisclosureGeometry.Bottom
-    surfaceGap: (Theme.topBarHeight - Theme.islandHeight) / 2
-        + Theme.screenEdgeGap
-        + Theme.canopyBackingMargin
+    surfaceGap: Theme.screenEdgeGap
 
     function tint(color: color, opacity: real): color {
         return Qt.rgba(color.r, color.g, color.b, opacity);
@@ -177,18 +175,17 @@ DisclosurePopup {
         geometry: popup.geometry
         revealProgress: popup.revealProgress
         originEdge: popup.originEdge
-        connected: !popup.canopyPresentationActive
-        materialVisible: !popup.canopyPresentationActive
+        connected: false
+        materialVisible: false
         padding: 12
 
         TechnicalSurface {
             anchors.fill: parent
             anchors.margins: -surface.padding
-            visible: popup.canopyPresentationActive
             fillColor: Theme.islandSurface
             outlineWidth: Theme.islandBorderWidth
             outlineColor: Theme.borderDefault
-            radius: Math.max(0, Theme.popupRadius - Theme.canopyBackingMargin)
+            radius: Theme.popupRadius
         }
 
         GridLayout {

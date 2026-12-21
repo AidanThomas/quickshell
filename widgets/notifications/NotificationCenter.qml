@@ -45,7 +45,7 @@ DisclosurePanel {
     readonly property bool fullToastStack: displayedToastIds.length >= maximumToasts
     readonly property real inboxWidth: Math.min(380, Math.max(1, (screen?.width ?? 0) - Theme.screenEdgeGap * 2))
     readonly property real verticalGap: historyMode ? Theme.screenEdgeGap * 2 : Theme.screenEdgeGap
-    readonly property real panelTop: Theme.topBarHeight + verticalGap
+    readonly property real panelTop: Theme.barReservedHeight + verticalGap
     readonly property real availableHeight: Math.max(1, (screen?.height ?? 0) - panelTop - verticalGap)
     readonly property real desiredHeight: historyMode
         ? availableHeight

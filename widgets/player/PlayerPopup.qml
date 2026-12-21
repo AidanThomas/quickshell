@@ -13,17 +13,14 @@ DisclosurePopup {
     originEdge: DisclosureGeometry.Bottom
     // Align the popup body with the normal tiled-window edge instead of
     // letting the large sleeve surface crowd the centre island.
-    surfaceGap: (Theme.topBarHeight - Theme.islandHeight) / 2
-        + Theme.screenEdgeGap
-        + Theme.canopyBackingMargin
+    surfaceGap: Theme.screenEdgeGap
 
     DisclosureSurface {
         anchors.fill: parent
         geometry: root.geometry
         revealProgress: root.revealProgress
         originEdge: root.originEdge
-        connected: !root.canopyPresentationActive
-        materialVisible: !root.canopyPresentationActive
+        connected: false
         padding: 0
 
         Row {

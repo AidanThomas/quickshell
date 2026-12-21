@@ -25,7 +25,7 @@ ShellRoot {
         check(Math.abs(surface.x + surface.width + sideGap - panel.screen.width) < 1,
             "surface aligned to right edge");
         const verticalGap = widget.disclosure.exclusiveInScope ? Theme.screenEdgeGap * 2 : Theme.screenEdgeGap;
-        check(surface.y === Theme.topBarHeight + verticalGap, "surface below bar");
+        check(surface.y === Theme.barReservedHeight + verticalGap, "surface below bar");
         if (widget.disclosure.exclusiveInScope) {
             check(Math.abs(surface.y + surface.height + verticalGap - panel.screen.height) < 1,
                 "history fills available monitor height");

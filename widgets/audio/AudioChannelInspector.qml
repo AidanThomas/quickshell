@@ -27,7 +27,12 @@ ColumnLayout {
     Layout.fillWidth: true
 
     function channelName(node): string {
-        return node?.description || node?.name || "Unknown application";
+        const name = node?.description || node?.name || "Unknown application";
+        const mediaName = String(node?.properties?.["media.name"] ?? "").trim();
+        // Some applications expose their proper display-name casing only in media.name.
+        if (name === name.toLowerCase() && mediaName.toLowerCase() === name)
+            return mediaName;
+        return name;
     }
 
     function channelSubtitle(node): string {

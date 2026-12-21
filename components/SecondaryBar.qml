@@ -11,7 +11,7 @@ PanelWindow {
 
     screen: output
     implicitWidth: clockContent.implicitWidth + 28
-    implicitHeight: Theme.topBarHeight
+    implicitHeight: Theme.barReservedHeight
     color: "transparent"
     focusable: false
     exclusiveZone: 0
@@ -32,8 +32,8 @@ PanelWindow {
 
     Rectangle {
         anchors.fill: parent
-        color: Theme.glassBarSurface
-        radius: Theme.barSegmentRadius
+        color: Theme.islandSurface
+        radius: Theme.islandRadius
 
         border {
             width: Theme.islandBorderWidth

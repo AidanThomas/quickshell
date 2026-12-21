@@ -12,13 +12,14 @@ FocusScope {
     property int verticalPadding: Theme.islandPaddingVertical
 
     property bool open: false
+    property bool surfaceVisible: true
+    property bool bottomAccentEnabled: true
     property var disclosure: null
     property bool attention: false
     property bool critical: false
     property bool muted: false
     property bool loading: false
     property bool unavailable: false
-    property bool fullWidthAccent: false
     property bool secondaryActionEnabled: false
     property bool wheelActionEnabled: false
 
@@ -78,6 +79,8 @@ FocusScope {
         horizontalPadding: root.horizontalPadding
         verticalPadding: root.verticalPadding
         hoverEnabled: false
+        surfaceVisible: root.surfaceVisible
+        bottomAccentEnabled: root.bottomAccentEnabled
         hovered: root.hovered
         active: root.effectiveOpen
         pressed: root.pressed
@@ -87,7 +90,6 @@ FocusScope {
         muted: root.muted
         loading: root.loading
         unavailable: root.unavailable
-        fullWidthAccent: root.fullWidthAccent
 
         Item {
             id: contentContainer

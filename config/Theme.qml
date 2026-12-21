@@ -7,8 +7,6 @@ Singleton {
     readonly property string fontFamily: "RobotoMono Nerd Font Propo"
 
     // Base surfaces
-    readonly property color glassBarSurface: "#48111620"
-    readonly property color glassFrameSurface: "#32111620"
     readonly property color islandSurface: "#B8151924"
     readonly property color islandSurfaceHover: "#D21E2433"
     readonly property color islandSurfaceActive: "#D920293A"
@@ -17,7 +15,6 @@ Singleton {
     readonly property color popupSurfaceRaised: "#E71C2230"
     readonly property color glassEdgeHighlight: "#30FFFFFF"
     readonly property color glassSheen: "#14FFFFFF"
-    readonly property color shadowColor: "#52000000"
 
     // Borders
     readonly property color borderDefault: "#24FFFFFF"
@@ -41,11 +38,14 @@ Singleton {
     readonly property color visualizerPeak: "#A76BFF"
 
     // Shared island geometry
-    readonly property int topBarHeight: 52
+    readonly property int topBarHeight: 60
     readonly property int islandHeight: 36
-    readonly property int islandRadius: 18
-    readonly property int barSegmentRadius: 14
-    readonly property int popupRadius: barSegmentRadius
+    readonly property real islandScale: 44 / islandHeight
+    // Reserve through the bottom of the centred widgets. Hyprland adds gaps_out.
+    readonly property int barReservedHeight: (topBarHeight + islandHeight * islandScale) / 2
+    // Match Hyprland's decoration.rounding.
+    readonly property int islandRadius: 5
+    readonly property int popupRadius: 14
     readonly property int surfaceCutSize: 0
     readonly property int islandBorderWidth: 1
     readonly property int islandPaddingHorizontal: 10
@@ -54,9 +54,6 @@ Singleton {
     // Match Hyprland's configured gaps_out so floating shell surfaces share
     // the same distance from output edges as tiled windows.
     readonly property int screenEdgeGap: 10
-    // Keep expanded-surface framing in the same rhythm as the gaps between
-    // compact pill widgets in the bar.
-    readonly property int canopyBackingMargin: islandGap
 
     // Semantic motion roles. Reduced-motion resolution belongs to
     // MotionPreferences so these values continue to describe normal motion.

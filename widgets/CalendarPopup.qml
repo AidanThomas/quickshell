@@ -20,15 +20,8 @@ DisclosurePopup {
     implicitWidth: 416
     implicitHeight: 467
     originEdge: DisclosureGeometry.Bottom
-    // Leave enough travel for the shared canopy to form a visible neck
-    // between the compact clock island and the larger calendar body.
-    // Align the visible canopy top with Hyprland's tiled-window top edge: the
-    // reserved bar plus its outer gap. Hyprland draws the window border
-    // outward from its reported geometry, so the outer border begins here.
-    // The logical popup also accounts for the centred island and backing.
-    surfaceGap: (Theme.topBarHeight - Theme.islandHeight) / 2
-        + Theme.screenEdgeGap
-        + Theme.canopyBackingMargin
+    // Align the popup top with the tiled-window edge.
+    surfaceGap: Theme.screenEdgeGap
     initialFocusTarget: previousMonthButton
 
     function sameDay(left, right): bool {
@@ -77,20 +70,16 @@ DisclosurePopup {
         revealProgress: root.revealProgress
         originEdge: root.originEdge
         connected: false
-        materialVisible: !root.canopyPresentationActive
+        materialVisible: false
         padding: 16
 
         TechnicalSurface {
             anchors.fill: parent
-            // Fill the logical popup bounds. The frame-owned canopy extends
-            // by Theme.islandGap, matching the spacing between bar pills.
             anchors.margins: -16
             fillColor: Theme.islandSurface
             outlineWidth: Theme.islandBorderWidth
             outlineColor: Theme.borderDefault
-            // Nested corners reduce by the frame inset rather than becoming
-            // rounder than their 14px outer container.
-            radius: Math.max(0, Theme.popupRadius - Theme.canopyBackingMargin)
+            radius: Theme.popupRadius
         }
 
         Column {

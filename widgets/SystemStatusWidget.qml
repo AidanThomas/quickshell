@@ -55,8 +55,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             name: dispatchStatus.networkIndicatorIcon || "system.network"
             iconSize: 18
-            color: dispatchStatus.networkAlert ? Theme.accentAmber
-                : (popup.effectiveOpen ? Theme.accentCyan : Theme.textMuted)
+            color: dispatchStatus.networkAlert ? Theme.accentAmber : Theme.textPrimary
         }
 
         Column {
@@ -66,7 +65,7 @@ Item {
             ShellIcon {
                 name: "system.upload"
                 iconSize: 12
-                color: traffic.latest.upload > 0 ? Theme.accentBlue : Theme.textMuted
+                color: Theme.textPrimary
                 opacity: 0.65 + 0.35 * traffic.level(traffic.latest.upload)
                 Behavior on opacity { NumberAnimation { duration: MotionPreferences.duration(Theme.motionStateDuration) } }
             }
@@ -74,7 +73,7 @@ Item {
             ShellIcon {
                 name: "system.download"
                 iconSize: 12
-                color: traffic.latest.download > 0 ? Theme.accentCyan : Theme.textMuted
+                color: Theme.textPrimary
                 opacity: 0.65 + 0.35 * traffic.level(traffic.latest.download)
                 Behavior on opacity { NumberAnimation { duration: MotionPreferences.duration(Theme.motionStateDuration) } }
             }
@@ -85,7 +84,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             name: "system.vpn"
             iconSize: 14
-            color: Theme.accentCyan
+            color: Theme.textPrimary
         }
 
         Rectangle {
@@ -93,7 +92,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             width: privacyIcons.implicitWidth + 10
             height: 24
-            radius: 10
+            radius: Theme.islandRadius
             color: Qt.rgba(Theme.accentPrivacy.r, Theme.accentPrivacy.g, Theme.accentPrivacy.b, 0.09)
             border.color: Qt.rgba(Theme.accentPrivacy.r, Theme.accentPrivacy.g, Theme.accentPrivacy.b, 0.20)
 
@@ -148,7 +147,7 @@ Item {
                 anchors.centerIn: parent
                 name: "system.vpn"
                 iconSize: 14
-                color: Theme.accentCyan
+                color: Theme.textPrimary
             }
         }
 
@@ -171,7 +170,7 @@ Item {
                 anchors.centerIn: parent
                 name: "system.caffeine"
                 iconSize: 14
-                color: Theme.accentCyan
+                color: Theme.textPrimary
             }
         }
 

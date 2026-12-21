@@ -88,7 +88,7 @@ Item {
             unavailable: !root.inputAvailable
             iconName: root.inputMuted ? "audio.microphoneMuted" : "audio.microphone"
             iconSize: 18
-            iconColor: root.inputMuted ? Theme.accentAmber : Theme.textMuted
+            iconColor: root.inputMuted ? Theme.accentAmber : Theme.textPrimary
 
             onClicked: root.togglePopup(visualFocus ? DisclosureLifecycle.Keyboard : DisclosureLifecycle.Pointer)
 
@@ -114,7 +114,7 @@ Item {
                 unavailable: !root.outputAvailable
                 iconName: root.outputMuted ? "audio.muted" : "audio.volumeHigh"
                 iconSize: 18
-                iconColor: root.outputMuted ? Theme.accentAmber : Theme.accentCyan
+                iconColor: root.outputMuted ? Theme.accentAmber : Theme.textPrimary
 
                 onClicked: root.togglePopup(visualFocus ? DisclosureLifecycle.Keyboard : DisclosureLifecycle.Pointer)
 

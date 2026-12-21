@@ -25,8 +25,6 @@ ShellRoot {
             required property ShellScreen modelData
 
             output: modelData
-            fillColor: Theme.glassFrameSurface
-            cornerRadius: 18
             topBarHeight: Theme.topBarHeight
         }
     }
@@ -45,10 +43,10 @@ ShellRoot {
                 right: true
             }
 
-            // Reserve room for the bar without adding a second visible glass
-            // surface or making the monitor-sized frame exclusive.
+            // Reserve room through the widget bottoms without making the
+            // monitor-sized frame exclusive.
             implicitHeight: 1
-            exclusiveZone: Theme.topBarHeight
+            exclusiveZone: Theme.barReservedHeight
             color: "transparent"
 
             mask: Region {

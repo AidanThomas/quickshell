@@ -17,30 +17,16 @@ PopupWindow {
     property bool focusOnOpen: true
     property bool clickAwayEnabled: true
     property bool reducedMotion: MotionPreferences.reducedMotion
-    property bool integratedCanopy: true
     property int originEdge: DisclosureGeometry.Bottom
     property real surfaceGap: 4
-    // Integrated glass extends beyond the logical popup surface, so reserve
-    // that backing as well as the visible output-edge gap during fitting.
     property real screenMargin: Theme.screenEdgeGap
-        + (canopyPresentationActive ? Theme.canopyBackingMargin : 0)
 
     readonly property alias lifecycle: disclosureLifecycle
     readonly property alias geometry: disclosureGeometry
     readonly property real revealProgress: disclosureLifecycle.transitionProgress
     readonly property bool effectiveOpen: disclosureLifecycle.effectiveOpen
     readonly property bool interactionEnabled: disclosureLifecycle.interactive
-    readonly property bool canopyPresentationActive: integratedCanopy
-        && CanopyDisclosure.hostAvailable
-        && originEdge === DisclosureGeometry.Bottom
-    readonly property rect canopySurfaceRect: disclosureGeometry.surfaceRect
-    readonly property rect canopyOriginRect: disclosureGeometry.originGlobalRect
-    readonly property real canopyProgress: revealProgress
-    readonly property int canopyOriginEdge: originEdge
-
     property Item initialFocusTarget: contentContainer
-
-    signal canopyFrameResized
 
     function requestOpen(inputSource = DisclosureLifecycle.ProgrammaticInput): bool {
         return disclosureLifecycle.requestOpen(inputSource);
@@ -121,18 +107,6 @@ PopupWindow {
         anchors.fill: parent
         enabled: disclosureLifecycle.interactive
         visible: disclosureLifecycle.effectiveOpen
-    }
-
-    Connections {
-        target: contentContainer.Window.window
-        enabled: root.canopyPresentationActive && state.mapped
-            && (state.lastCanopyFrameSize.width !== contentContainer.width
-                || state.lastCanopyFrameSize.height !== contentContainer.height)
-
-        function onFrameSwapped(): void {
-            state.lastCanopyFrameSize = Qt.size(contentContainer.width, contentContainer.height);
-            root.canopyFrameResized();
-        }
     }
 
     DisclosureLifecycle {
@@ -219,7 +193,6 @@ PopupWindow {
         id: state
 
         property bool mapped: false
-        property size lastCanopyFrameSize: Qt.size(0, 0)
     }
 
     onVisibleChanged: {
@@ -227,13 +200,4 @@ PopupWindow {
             disclosureLifecycle.requestClose(DisclosureLifecycle.FocusLoss, DisclosureLifecycle.ProgrammaticInput);
         }
     }
-
-    onEffectiveOpenChanged: {
-        if (effectiveOpen)
-            CanopyDisclosure.claim(root);
-        else
-            CanopyDisclosure.release(root);
-    }
-
-    Component.onDestruction: CanopyDisclosure.release(root)
 }
