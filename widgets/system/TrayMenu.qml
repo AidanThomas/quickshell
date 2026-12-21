@@ -52,19 +52,22 @@ ColumnLayout {
                 enabled: entry.modelData?.enabled ?? false
                 framed: false
                 imageSource: entry.modelData?.icon ?? ""
+                iconName: {
+                    const item = entry.modelData;
+                    if (!item || item.buttonType === QsMenuButtonType.None)
+                        return "";
+                    if (item.checkState === Qt.Checked)
+                        return "action.check";
+                    return item.checkState === Qt.PartiallyChecked ? "action.partial" : "action.unchecked";
+                }
+                trailingIconName: entry.modelData?.hasChildren
+                    ? (emphasized ? "device.select" : "navigation.next") : ""
                 labelAlignment: Text.AlignLeft
                 labelPixelSize: 12
                 Accessible.checkable: !!entry.modelData && entry.modelData.buttonType !== QsMenuButtonType.None
                 Accessible.checked: entry.modelData?.checkState === Qt.Checked
                 emphasized: root.expandedEntry === entry.modelData
-                text: {
-                    const item = entry.modelData;
-                    if (!item)
-                        return "";
-                    const mark = item.buttonType === QsMenuButtonType.None ? ""
-                        : item.checkState === Qt.Checked ? "✓ " : item.checkState === Qt.PartiallyChecked ? "− " : "○ ";
-                    return mark + item.text + (item.hasChildren ? "  ›" : "");
-                }
+                text: entry.modelData?.text ?? ""
                 Keys.onReturnPressed: clicked()
                 Keys.onEnterPressed: clicked()
                 onClicked: {

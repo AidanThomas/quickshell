@@ -11,6 +11,7 @@ Controls.Button {
     id: button
 
     property string iconName: ""
+    property string trailingIconName: ""
     property bool emphasized: false
     property bool framed: true
     property string accessibleLabel: text
@@ -79,6 +80,13 @@ Controls.Button {
             horizontalAlignment: button.labelAlignment
             textFormat: Text.PlainText
             elide: Text.ElideRight
+        }
+
+        ShellIcon {
+            visible: button.trailingIconName.length > 0
+            name: button.trailingIconName
+            iconSize: 13
+            color: button.emphasized ? Theme.textPrimary : Theme.textMuted
         }
 
     }

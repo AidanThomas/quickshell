@@ -88,7 +88,6 @@ DisclosurePopup {
                     subtitle: entry.genericName || entry.comment || "Application",
                     detail: "Launch",
                     icon: entry.icon ? Quickshell.iconPath(entry.icon, true) : "",
-                    fallback: entry.name?.charAt(0).toUpperCase() || "A",
                     target: entry,
                     score: score(text, needle)
                 };
@@ -111,7 +110,6 @@ DisclosurePopup {
                     subtitle: applicationName + (toplevel.activated ? " · Active window" : " · Open window"),
                     detail: "Switch",
                     icon: entry?.icon ? Quickshell.iconPath(entry.icon, true) : "",
-                    fallback: applicationName.charAt(0).toUpperCase() || "W",
                     target: toplevel,
                     score: score(text, needle) + (toplevel.activated ? 4 : 0)
                 };
@@ -130,7 +128,6 @@ DisclosurePopup {
                 subtitle: "Run with the user shell",
                 detail: "Run",
                 icon: "",
-                fallback: ">",
                 target: null,
                 score: 1
             }];
@@ -656,14 +653,13 @@ DisclosurePopup {
                                         sourceSize: Qt.size(48, 48)
                                     }
 
-                                    Text {
+                                    ShellIcon {
                                         anchors.centerIn: parent
                                         visible: parent.children[0].status !== Image.Ready
-                                        text: resultButton.modelData.fallback
+                                        name: resultButton.modelData.kind === "command"
+                                            ? "navigation.command" : "system.applications"
+                                        iconSize: 24
                                         color: resultButton.modelData.kind === "command" ? Theme.accentAmber : Theme.textPrimary
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: 14
-                                        font.weight: Font.Bold
                                     }
                                 }
 
@@ -768,14 +764,13 @@ DisclosurePopup {
                                 sourceSize: Qt.size(64, 64)
                             }
 
-                            Text {
+                            ShellIcon {
                                 anchors.centerIn: parent
                                 visible: parent.children[0].status !== Image.Ready
-                                text: root.selectedResult?.fallback ?? ""
+                                name: root.selectedResult?.kind === "command"
+                                    ? "navigation.command" : "system.applications"
+                                iconSize: 28
                                 color: root.selectedResult?.kind === "command" ? Theme.accentAmber : Theme.accentBlue
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 16
-                                font.weight: Font.Bold
                             }
                         }
 

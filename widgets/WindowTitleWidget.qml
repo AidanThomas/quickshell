@@ -1,4 +1,5 @@
 import qs.config
+import qs.components
 
 import QtQuick
 import QtQuick.Controls as Controls
@@ -38,9 +39,6 @@ Item {
         || activeWindow?.wayland?.title
         || ""
     ).trim()
-    readonly property string fallbackGlyph: showingDesktop
-        ? "D"
-        : (metadataUnavailable ? "A" : applicationName.charAt(0).toUpperCase())
     readonly property string statusDescription: {
         if (showingDesktop)
             return "Desktop focused";
@@ -85,17 +83,13 @@ Item {
                 border.width: Theme.islandBorderWidth
                 border.color: root.urgent ? Theme.accentRed : Theme.borderDefault
 
-                Text {
+                ShellIcon {
                     anchors.centerIn: parent
-                    text: root.fallbackGlyph
+                    name: root.showingDesktop ? "system.desktop" : "system.applications"
+                    iconSize: 14
                     color: root.showingDesktop || root.metadataUnavailable
                         ? Theme.textMuted
                         : Theme.textPrimary
-                    font {
-                        family: Theme.fontFamily
-                        pixelSize: 10
-                        weight: Font.Bold
-                    }
                 }
             }
 
