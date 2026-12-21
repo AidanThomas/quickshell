@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import qs.config
 
 import QtQuick
+import Quickshell
 import Quickshell.Io
 
 Item {
@@ -47,7 +48,7 @@ Item {
         property bool retryEnabled: true
 
         running: root.active && retryEnabled && !MotionPreferences.reducedMotion
-        command: ["cava", "-p", "/home/aidant/.config/quickshell/config/cava.conf"]
+        command: ["cava", "-p", Quickshell.shellPath("config/cava.conf")]
 
         // Quickshell can start before PipeWire is ready. Cava exits when that
         // happens, so retry instead of leaving the visualizer permanently idle.
