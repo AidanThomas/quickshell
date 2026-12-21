@@ -20,16 +20,18 @@ ComboBox {
     implicitHeight: 30
 
     model: deviceModel
+    enabled: count > 0
+    displayText: currentIndex >= 0 ? currentText : "No device selected"
 
     textRole: "text"
     valueRole: "value"
 
     function syncCurrentDevice() {
-        if (!Pipewire.ready || !root.selectedNode)
-            return;
-        root.currentIndex = indexOfValue(root.selectedNode);
+        root.currentIndex = Pipewire.ready && root.selectedNode ? indexOfValue(root.selectedNode) : -1;
     }
 
+    onSelectedNodeChanged: Qt.callLater(syncCurrentDevice)
+    onDeviceModelChanged: Qt.callLater(syncCurrentDevice)
     Component.onCompleted: syncCurrentDevice()
 
     contentItem: Text {

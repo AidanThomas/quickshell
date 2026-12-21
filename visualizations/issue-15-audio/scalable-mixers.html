@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audio · scalable mixer concepts</title>
+<style>
+:root{color-scheme:dark;--ink:#f5f7ff;--muted:#aab2c5;--cyan:#2debff;--violet:#7c6cff;--amber:#ffcc33;--privacy:#f3a3dd;--edge:#ffffff24;--mono:"RobotoMono Nerd Font Propo","Roboto Mono",monospace}
+*{box-sizing:border-box}body{margin:0;background:#0e121a;color:var(--ink);font:14px/1.5 system-ui,sans-serif}main{max-width:1440px;margin:auto;padding:32px}h1{font-size:32px;letter-spacing:-.04em;margin:0}h2{font-size:19px;margin:0}p{color:var(--muted);margin:8px 0 18px}button,select{font:inherit;color:inherit;background:#1c2230;border:1px solid var(--edge);border-radius:8px;cursor:pointer;padding:8px 12px}button:hover,select:hover{border-color:#ffffff55}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}a{color:var(--cyan)}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:20px 0}.toolbar button[aria-pressed=true],.tabs button[aria-selected=true]{color:var(--cyan);border-color:var(--cyan);background:#17313a}.toolbar label{margin-left:auto;color:var(--muted)}.stage{position:relative;min-height:690px;border:1px solid var(--edge);border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 25% 70%,#34445f,transparent 65%),radial-gradient(ellipse at 85% 15%,#355864,transparent 60%),#171c2a;font:13px/1.45 var(--mono)}.desktop{position:absolute;inset:68px 5% 8%;display:flex;gap:16px;pointer-events:none;opacity:.6;filter:blur(2px)}.window{flex:1;background:#101520a0;border:1px solid #ffffff20;border-radius:12px;box-shadow:0 15px 40px #0005;padding:24px}.window span{display:block;background:#aab2c51b;height:7px;margin:14px 0;border-radius:4px}.window span:nth-child(2n){width:63%}.shell{position:relative;display:flex;justify-content:space-between;align-items:start;padding:10px;gap:10px;border-top:2px solid #ffffff20}.region{display:flex;align-items:center;gap:10px;padding:4px 6px;border:1px solid #ffffff20;background:#11162065;border-radius:14px}.island{display:flex;align-items:center;gap:7px;border:1px solid var(--edge);background:#151924b5;border-radius:18px;min-height:36px;padding:4px 10px;white-space:nowrap}.island button{background:none;border:0;padding:3px 4px;display:flex;align-items:center;gap:6px}.island.open{border-color:#2debff80;background:#20293ad9}.icon{display:inline-block;width:18px;height:18px;background:currentColor;mask:var(--icon) center/contain no-repeat;flex:none}.cyan{color:var(--cyan)}.amber{color:var(--amber)}.privacy{color:var(--privacy)}.muted{color:var(--muted)}.right{position:relative}.anchor{position:relative}.popup{position:absolute;right:-4px;top:calc(100% + 9px);width:340px;background:#111621ed;border:1px solid #ffffff30;border-radius:14px;padding:14px;box-shadow:0 18px 45px #0007;z-index:3;max-height:600px;overflow:auto;animation:reveal .24s ease-out}.popup:before{content:"";position:absolute;right:34px;top:0;width:64px;height:2px;background:var(--cyan);border-radius:2px}.popup.wide{width:440px}.popup[hidden]{display:none}@keyframes reveal{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}.head,.row,.slider,.device,.stream{display:flex;align-items:center;gap:10px}.head{justify-content:space-between;margin-bottom:15px}.head strong{font-size:14px}.label{font-size:11px;color:var(--muted)}.section{padding:12px 0;border-top:1px solid #ffffff16}.section:first-of-type{border-top:0;padding-top:0}.device{justify-content:space-between;margin:5px 0 10px}.device strong{font-size:13px;font-weight:500}.device button{padding:5px 8px;color:var(--muted)}.slider{margin:10px 0}.slider button{min-width:36px;padding:7px;display:grid;place-items:center}.slider input{flex:1;min-width:30px;accent-color:var(--cyan);cursor:pointer}.slider output{min-width:37px;text-align:right}.hero output{font-size:22px;min-width:58px}.input input{accent-color:var(--violet)}.input .slider button{color:var(--violet)}.input .slider button.amber{color:var(--amber)}.disclosure{width:100%;display:flex;justify-content:space-between;align-items:center;background:#1c223080;text-align:left;padding:10px;margin-top:8px}.choice{display:flex;align-items:center;justify-content:space-between;width:100%;margin:5px 0;text-align:left;font-size:12px}.choice.selected{color:var(--cyan);border-color:#2debff55}.stream{justify-content:space-between;margin:10px 0}.stream .slider{flex:1;max-width:178px;margin:0}.stream .slider output{font-size:11px}.stream .slider button{padding:5px;min-width:30px}.tabs{display:flex;gap:6px;margin-bottom:14px}.tabs button{flex:1;padding:7px 5px}.notice{border:1px solid #ffcc3340;color:var(--amber);background:#ffcc3309;border-radius:8px;padding:10px;font-size:12px}.privacy-note{color:var(--privacy);font-size:11px;margin:8px 0}.columns{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:#1c223080;border:1px solid var(--edge);border-radius:10px;padding:10px}.card .slider{gap:5px}.card .slider output{min-width:30px}.caption{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:20px 0}.caption p{margin:5px 0}.comparison{width:100%;border-collapse:collapse;margin-top:12px}.comparison td,.comparison th{padding:12px;text-align:left;border-bottom:1px solid var(--edge);vertical-align:top}.comparison th{color:var(--muted)}.comparison td:first-child{color:var(--cyan)}@media(max-width:800px){main{padding:16px}.left{display:none}.shell{justify-content:flex-end}.region.center{display:none}.popup.wide{width:min(440px,calc(100vw - 48px))}.popup{width:min(340px,calc(100vw - 48px));right:-70px}.caption{grid-template-columns:1fr}.toolbar label{margin-left:0}.comparison{font-size:12px}}
+
+.popup.refined{width:320px;overflow:visible;padding:12px;box-shadow:0 0 0 8px #11162065,0 15px 45px #0007}
+.popup.refined:before{display:none}
+.popup.refined .section{padding:12px 0}
+.popup.refined .section:last-child{padding-bottom:0}
+.popup.refined .section:first-child{padding-top:0}
+.endpoint-title{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:bold}
+.endpoint-title small{color:var(--muted);font-weight:400}
+.endpoint-select{width:100%;border-radius:18px;background:#1c2230e7;padding:6px 10px;font-size:12px}
+.refined .slider{gap:10px;margin:8px 0}
+.refined .slider button{background:transparent;border:0;padding:4px;min-width:28px}
+.refined .slider input{height:4px}
+.refined .slider output{font-size:11px}
+.refined .tabs{margin-bottom:12px}
+.refined .tabs button{border-radius:7px;font-size:12px}
+.refined .tabs button[aria-selected=true]{background:#20293a;border-color:#2debff60}
+.refined .footer{border-top:1px solid #ffffff16;padding-top:10px;margin-top:12px}
+.refined .footer button{width:100%;display:flex;justify-content:space-between;align-items:center}
+.refined .master-strip{display:flex;gap:10px;align-items:center;border-bottom:1px solid #ffffff16;padding-bottom:10px;margin-bottom:12px}
+.master-strip .slider{flex:1;margin:0}
+.faders{display:flex;justify-content:space-between;gap:8px}
+.channel{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;background:#1c223080;border:1px solid #ffffff16;padding:10px 5px;border-radius:9px}
+.channel .app-icon{border-radius:9px;width:32px;height:32px;display:grid;place-items:center;background:#ffffff10;font-size:19px}
+.channel .channel-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+.channel input{writing-mode:vertical-lr;direction:rtl;width:24px;height:145px;margin:4px 0;accent-color:var(--cyan)}
+.channel output{font-size:12px;color:var(--ink)}
+.channel button{padding:5px;display:grid;place-items:center}
+.channel .meter{color:var(--muted);font-size:10px}
+.refined .sidecar{width:280px;position:absolute;right:calc(100% + 13px);top:0;background:#111621ed;border:1px solid #ffffff30;border-radius:14px;padding:12px;box-shadow:0 0 0 8px #11162065}
+.sidecar .head{margin-bottom:12px}
+.sidecar .stream{gap:5px}
+.sidecar .stream .slider{max-width:145px}
+.mixer-list{display:flex;flex-direction:column;gap:10px}
+.mixer-item{border:1px solid #ffffff16;border-radius:9px;background:#1c223070;padding:10px}
+.mixer-item .row{justify-content:space-between}
+.mixer-item .slider{margin-bottom:0}
+.refined .rail{display:flex;gap:12px}
+.rail nav{display:flex;flex-direction:column;gap:6px;border-right:1px solid #ffffff16;padding-right:8px}
+.rail nav button{display:flex;justify-content:center;align-items:center;padding:9px}
+.rail nav button[aria-selected=true]{color:var(--cyan);border-color:#2debff60}
+.rail .page{flex:1;min-width:0}
+.refined.rail-layout{width:370px}
+@media(max-width:850px){.popup.refined{right:-70px;width:min(320px,calc(100vw - 55px))}.popup.refined.rail-layout{width:min(370px,calc(100vw - 55px))}.popup.refined .sidecar{position:relative;right:auto;top:auto;width:auto;margin-top:12px;box-shadow:none}.stage{min-height:780px}}
+
+.popup.refined.scalable{width:390px;max-height:560px}
+.mix-tools{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.mix-tools input{min-width:0;flex:1;background:#1c2230;color:var(--ink);border:1px solid var(--edge);border-radius:8px;padding:7px;font:inherit}
+.mix-tools span{white-space:nowrap;font-size:11px;color:var(--muted)}
+.bank-nav{display:flex;align-items:center;justify-content:space-between;margin:10px 0}
+.bank-nav button{padding:5px 9px}.bank-nav button:disabled{opacity:.35;cursor:default}
+.mix-scroll{max-height:320px;overflow-y:auto;scrollbar-width:thin;padding-right:4px}
+.horizontal-channel{display:grid;grid-template-columns:26px minmax(0,1fr) 36px 31px;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #ffffff16}
+.horizontal-channel .app-symbol{font-size:20px;color:var(--muted);text-align:center}
+.horizontal-channel .app-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;margin-bottom:6px}
+.horizontal-channel input{width:100%;margin:0;height:5px;accent-color:var(--cyan)}
+.horizontal-channel output{font-size:11px;color:var(--muted);align-self:end}
+.horizontal-channel button{padding:5px;display:grid;place-items:center}
+.inspector{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:12px}
+.inspector-list{max-height:290px;overflow-y:auto;scrollbar-width:thin}
+.inspector-list button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin:0 0 5px;padding:8px;font-size:12px}
+.inspector-list button[aria-pressed=true]{color:var(--cyan);border-color:#2debff70}
+.inspector-list button .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inspector-list button small{font-size:10px;color:var(--muted)}
+.inspector .channel{height:290px}
+.inspector .channel input{height:165px}
+@media(max-width:850px){.popup.refined.scalable{width:min(390px,calc(100vw - 50px))}}
+</style>
+<main>
+<h1>Audio · scalable mixers</h1>
+<p>Mixing-desk controls under load. <a href="mixer-explorations.html">Previous explorations</a> · <a href="https://github.com/AidanThomas/quickshell/issues/15">Issue #15</a></p>
+<div class="toolbar" id="concepts">
+<button data-concept="0" aria-pressed="true">A · Fader banks</button>
+<button data-concept="1" aria-pressed="false">B · Horizontal console</button>
+<button data-concept="2" aria-pressed="false">C · Channel inspector</button>
+<label for="streamCount">Streams</label><select id="streamCount"><option>3</option><option>8</option><option selected>24</option><option>48</option></select>
+<label for="scenario">Simulate</label><select id="scenario"><option value="normal">Normal playback</option><option value="recording">Microphone in use</option><option value="muted">Microphone muted</option><option value="noSink">Output disconnected</option><option value="noSource">Input disconnected</option><option value="offline">PipeWire unavailable</option><option value="empty">No application streams</option></select>
+<button id="reset">Reset</button>
+</div>
+<div class="stage">
+<div class="desktop" aria-hidden="true"><div class="window"><span></span><span></span><span></span><span></span><span></span></div><div class="window"><span></span><span></span><span></span></div></div>
+<div class="shell">
+<div class="region left"><div class="island cyan">❄</div><div class="island">●　○　○　○</div><div class="island muted">Terminal</div></div>
+<div class="region center"><div class="island cyan">▂▅▃▇▆▃▅▂</div><div class="island">Spotify</div></div>
+<div class="region right"><div class="island muted" id="bell"></div><div class="anchor"><div class="island open" id="compact"></div><div class="popup" id="popup"></div></div><div class="island muted" id="system"></div><div class="island">18:42</div></div>
+</div>
+</div>
+<div class="caption"><div><h2 id="conceptTitle"></h2><p id="description"></p></div><div><h2>Try it</h2><p>Click the percentage or chevron to open or close the audio island. Click either icon to mute it, or scroll over the island to adjust output. Use the controls to switch devices, change levels or mute individual streams. Escape closes the panel.</p></div></div>
+<h2>Design trade-offs</h2>
+<table class="comparison"><thead><tr><th>Concept</th><th>Scaling behavior</th><th>Trade-off</th></tr></thead><tbody>
+<tr><td>A · Fader banks</td><td>Four channels per bank, search and page controls.</td><td>Preserves the physical mixing desk feel; channels on different banks require navigation.</td></tr>
+<tr><td>B · Horizontal console</td><td>Scrollable compact channel strips, search and fixed master control.</td><td>More visible channels and faster scanning, with less vertical-fader character.</td></tr>
+<tr><td>C · Channel inspector</td><td>Scrollable channel list with a persistent selected-channel fader.</td><td>Handles large lists gracefully; changing several channels takes more selections.</td></tr>
+</tbody></table>
+<p>The Audio tab retains existing input and output controls. Mixer state is simulated, and every stream remains independently adjustable and muteable. Stream counts are selectable to compare layouts under realistic load.</p>
+</main>
+<script>
+const icon = (name, cls='') => '<span aria-hidden="true" class="icon '+cls+'" style="--icon:url(../../assets/icons/'+name+'-fill-mask.svg)"></span>';
+const $=id=>document.getElementById(id);
+const names=['Spotify','Firefox','Discord','Steam','VLC','OBS Studio','Chromium','Thunderbird','Teams','Signal','Telegram','mpv','Audacity','Zoom','Element','Rhythmbox','GStreamer','WebKit','Kdenlive','Blender','Godot','YouTube Music','Minecraft','Brave'];
+function makeStreams(count){return Array.from({length:count},(_,i)=>({name:names[i%names.length]+(i>=names.length?' · '+(Math.floor(i/names.length)+1):''),level:[85,42,72,62,90,50,35,78][i%8],muted:false}))}
+const initial=()=>({concept:0,open:true,scenario:'normal',output:64,input:78,outputMuted:false,inputMuted:false,sink:'Studio headphones',source:'USB microphone',drawer:'',tab:'Mixer',streams:makeStreams(24),bank:0,query:'',selected:0});
+let state=initial();
+const available=type=>state.scenario!=='offline'&&state.scenario!==(type==='output'?'noSink':'noSource');
+const capture=()=>state.scenario==='recording'&&available('input');
+const devices={output:['Studio headphones','Built-in speakers','HDMI audio'],input:['USB microphone','Built-in microphone']};
+const concepts=[
+['Fader banks','Four channels fit in one bank. Page through the remaining channels or search by application name. Master volume stays in place.'],
+['Horizontal console','A compact horizontal channel strip retains a dedicated fader and mute control for every stream. The channel list scrolls independently beneath the master volume.'],
+['Channel inspector','Browse a dense list of streams and select one to expose its large vertical fader. The selected channel stays in view while browsing.']];
+function muteIcon(type,muted){return icon(type==='input'?(muted?'microphone-slash':'microphone'):(muted?'speaker-x':'speaker-high'))}
+function slider(type,hero=false,stream=-1){
+const item=stream<0?state:state.streams[stream], value=stream<0?item[type]:item.level, muted=stream<0?item[type+'Muted']:item.muted;
+return '<div class="slider '+(hero?'hero':'')+'"><button title="'+(muted?'Unmute':'Mute')+' '+(stream<0?type:item.name)+'" class="'+(muted?'amber':type==='output'?'cyan':'')+'" data-mute="'+type+'" data-stream="'+stream+'" '+(stream<0&&!available(type)?'disabled':'')+'>'+muteIcon(type,muted)+'</button><input type="range" min="0" max="100" value="'+value+'" aria-label="'+(stream<0?type+' volume':item.name+' volume')+'" data-level="'+type+'" data-stream="'+stream+'" '+(stream<0&&!available(type)?'disabled':'')+'><output>'+value+'%</output></div>';
+}
+function choices(type){return devices[type].map(name=>'<button class="choice '+(state[type==='output'?'sink':'source']===name?'selected':'')+'" data-device="'+type+'" data-name="'+name+'">'+name+(state[type==='output'?'sink':'source']===name?' '+icon('check'):'')+'</button>').join('')}
+function endpoint(type,hero=false,withDevice=true){let isInput=type==='input';return '<div class="'+(isInput?'input':'')+'"><div class="label">'+(isInput?'INPUT':'OUTPUT')+'</div>'+(available(type)?'<div class="device"><strong>'+state[isInput?'source':'sink']+'</strong>'+(withDevice?'<button data-drawer="'+type+'" aria-expanded="'+(state.drawer===type)+'" title="Switch '+type+' device">'+icon('caret-down')+'</button>':'')+'</div>'+slider(type,hero)+(isInput&&capture()?'<div class="privacy-note">● Discord is using your microphone</div>':'')+(state.drawer===type&&withDevice?choices(type):''):'<div class="notice">No '+type+' device available</div>')+'</div>'}
+function streams(){return state.scenario==='empty'||state.scenario==='offline'||state.scenario==='noSink'?'<p class="muted">No active playback streams</p>':state.streams.map((s,i)=>'<div class="stream"><span>'+s.name+'</span>'+slider('output',false,i)+'</div>').join('')}
+function drawer(name,label,detail,content){return '<button class="disclosure" data-drawer="'+name+'" aria-expanded="'+(state.drawer===name)+'"><span>'+label+' <span class="muted">'+detail+'</span></span>'+icon(state.drawer===name?'caret-up':'caret-down')+'</button>'+(state.drawer===name?'<div class="section">'+content+'</div>':'')}
+
+function familiarEndpoint(type){
+ const input=type==='input', key=input?'source':'sink', level=state[type], isMuted=state[type+'Muted'];
+ return '<div class="section '+(input?'input':'')+'"><div class="endpoint-title '+(input?'':'cyan')+'" style="'+(input?'color:var(--violet)':'')+'">'+type.toUpperCase()+'<small class="'+(isMuted?'amber':'')+'">'+(available(type)?level+'%':'—')+'</small></div>'+
+ (available(type)?slider(type).replace(/<output>.*?<\/output>/,'')+'<select class="endpoint-select" aria-label="'+type+' device" data-select="'+type+'">'+devices[type].map(name=>'<option '+(name===state[key]?'selected':'')+'>'+name+'</option>').join('')+'</select>':'<div class="notice">No '+type+' device available</div>')+
+ (input&&capture()?'<div class="privacy-note">● Discord is using microphone'+(isMuted?' · muted':'')+'</div>':'')+'</div>';
+}
+function basicAudio(){return familiarEndpoint('output')+familiarEndpoint('input')}
+function appIcon(i){return ['♫','◉','◈'][i]}
+function appList(){
+ if(state.scenario==='empty'||!available('output'))return '<p class="muted">No active playback streams</p>';
+ return '<div class="mixer-list">'+state.streams.map((s,i)=>'<div class="mixer-item"><div class="row"><span>'+appIcon(i)+'　'+s.name+'</span><span class="label">'+(s.muted?'Muted':'Playback')+'</span></div>'+slider('output',false,i)+'</div>').join('')+'</div>';
+}
+function consoleMixer(){
+ if(state.scenario==='empty'||!available('output'))return '<p class="muted">No active playback streams</p>';
+ return '<div class="faders">'+state.streams.map((s,i)=>'<div class="channel"><span class="app-icon" style="color:'+['#1ed760','#ff9b52','#a99aff'][i]+'">'+appIcon(i)+'</span><span class="channel-name">'+s.name+'</span><input type="range" min="0" max="100" value="'+s.level+'" aria-label="'+s.name+' volume" data-level="output" data-stream="'+i+'"><output>'+s.level+'%</output><button title="'+(s.muted?'Unmute':'Mute')+' '+s.name+'" class="'+(s.muted?'amber':'muted')+'" data-mute="output" data-stream="'+i+'">'+muteIcon('output',s.muted)+'</button></div>').join('')+'</div>';
+}
+function tabs(){return '<div class="tabs" role="tablist">'+['Audio','Mixer'].map(t=>'<button role="tab" aria-selected="'+(state.tab===t)+'" data-tab="'+t+'">'+t+(t==='Mixer'&&available('output')&&state.scenario!=='empty'?' <span class="label">3</span>':'')+'</button>').join('')+'</div>'}
+
+function filtered(){return state.streams.map((s,i)=>({...s,index:i})).filter(s=>s.name.toLowerCase().includes(state.query.toLowerCase()))}
+function channel(s){
+ const i=s.index;
+ return '<div class="channel"><span class="app-icon" style="color:'+['#1ed760','#ff9b52','#a99aff','#2debff'][i%4]+'">'+s.name.slice(0,1)+'</span><span class="channel-name" title="'+s.name+'">'+s.name+'</span><input type="range" min="0" max="100" value="'+s.level+'" aria-label="'+s.name+' volume" data-level="output" data-stream="'+i+'"><output>'+s.level+'%</output><button title="'+(s.muted?'Unmute':'Mute')+' '+s.name+'" class="'+(s.muted?'amber':'muted')+'" data-mute="output" data-stream="'+i+'">'+muteIcon('output',s.muted)+'</button></div>';
+}
+function scalableMixer(){
+ if(state.scenario==='empty'||!available('output'))return '<p>No active playback streams</p>';
+ const items=filtered(), count=items.length, pages=Math.max(1,Math.ceil(count/4));
+ state.bank=Math.min(state.bank,pages-1);
+ const controls='<div class="master-strip"><span class="label">MASTER</span>'+slider('output')+'</div><div class="mix-tools"><input id="streamSearch" type="search" placeholder="Find application" aria-label="Find application"><span>'+count+' streams</span></div>';
+ if(!count)return controls+'<p>No matching applications</p>';
+ if(state.concept===0){
+ return controls+'<div class="faders">'+items.slice(state.bank*4,state.bank*4+4).map(channel).join('')+'</div><div class="bank-nav"><button data-bank="-1" '+(state.bank===0?'disabled':'')+' aria-label="Previous bank">'+icon('caret-left')+'</button><span class="label">'+(state.bank*4+1)+'–'+Math.min(count,state.bank*4+4)+' of '+count+'</span><button data-bank="1" '+(state.bank===pages-1?'disabled':'')+' aria-label="Next bank">'+icon('caret-right')+'</button></div>';
+ }
+ if(state.concept===1){
+ return controls+'<div class="mix-scroll">'+items.map(s=>'<div class="horizontal-channel"><span class="app-symbol">'+s.name.slice(0,1)+'</span><div><span class="app-name">'+s.name+'</span><input type="range" min="0" max="100" value="'+s.level+'" aria-label="'+s.name+' volume" data-level="output" data-stream="'+s.index+'"></div><output>'+s.level+'%</output><button class="'+(s.muted?'amber':'muted')+'" data-mute="output" data-stream="'+s.index+'" title="'+(s.muted?'Unmute':'Mute')+' '+s.name+'">'+muteIcon('output',s.muted)+'</button></div>').join('')+'</div>';
+ }
+ const selected=items.find(s=>s.index===state.selected)||items[0];
+ state.selected=selected.index;
+ return controls+'<div class="inspector"><div class="inspector-list">'+items.map(s=>'<button data-channel="'+s.index+'" aria-pressed="'+(s.index===state.selected)+'"><span class="name">'+s.name+'</span><small class="'+(s.muted?'amber':'')+'">'+(s.muted?'Muted':s.level+'%')+'</small></button>').join('')+'</div>'+channel(selected)+'</div>';
+}
+function render(){
+ const focusKey=document.activeElement?.dataset?JSON.stringify(document.activeElement.dataset):'';
+ const out=available('output'),inp=available('input');
+ $('compact').classList.toggle('open',state.open);
+ $('compact').innerHTML='<button title="'+(!inp?'Microphone unavailable':state.inputMuted?'Unmute microphone':'Mute microphone')+'" data-mute="input" data-stream="-1" class="'+(!inp?'muted':capture()?'privacy':state.inputMuted?'amber':'muted')+'" '+(!inp?'disabled':'')+'>'+muteIcon('input',state.inputMuted)+'</button><button data-mute="output" data-stream="-1" title="'+(state.outputMuted?'Unmute output':'Mute output')+'" class="'+(!out?'muted':state.outputMuted?'amber':'cyan')+'" '+(!out?'disabled':'')+'>'+muteIcon('output',state.outputMuted)+'</button><button data-toggle="true" aria-expanded="'+state.open+'" title="Open audio controls"><span>'+(out?state.output+'%':'—')+'</span>'+icon('caret-down','muted')+'</button>';
+ $('popup').hidden=!state.open;
+ $('popup').className='popup refined'+(state.concept===3?' rail-layout':'');
+
+ $('popup').className='popup refined scalable';
+ let body='<div class="tabs" role="tablist">'+['Audio','Mixer'].map(t=>'<button role="tab" aria-selected="'+(state.tab===t)+'" data-tab="'+t+'">'+t+'</button>').join('')+'</div>'+(state.tab==='Audio'?basicAudio():scalableMixer());
+ const scroll=$('popup').querySelector('.mix-scroll,.inspector-list')?.scrollTop||0;
+ const searchFocused=document.activeElement?.id==='streamSearch';
+ const cursor=searchFocused?document.activeElement.selectionStart:null;
+ $('popup').innerHTML=body;
+ const search=$('streamSearch');if(search){search.value=state.query;if(searchFocused){search.focus();try{search.setSelectionRange(cursor,cursor)}catch{}}}
+ const scrollbox=$('popup').querySelector('.mix-scroll,.inspector-list');if(scrollbox)scrollbox.scrollTop=scroll;
+ $('conceptTitle').textContent=concepts[state.concept][0];$('description').textContent=concepts[state.concept][1];
+ document.querySelectorAll('[data-concept]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.concept===state.concept)));
+ if(focusKey&&focusKey!=='{}')document.querySelectorAll('#compact button,#popup button,#popup input,#popup select').forEach(e=>{if(JSON.stringify(e.dataset)===focusKey)e.focus({preventScroll:true})});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.concept!==undefined){state.concept=+d.concept;state.open=true;state.drawer='';state.tab='Mixer'}
+else if(d.bank!==undefined){state.bank+=+d.bank}
+else if(d.channel!==undefined){state.selected=+d.channel}
+else if(d.toggle){state.open=!state.open}
+else if(d.mute){const i=+d.stream;if(i>=0)state.streams[i].muted=!state.streams[i].muted;else if(available(d.mute))state[d.mute+'Muted']=!state[d.mute+'Muted']}
+else if(d.drawer){state.drawer=state.drawer===d.drawer?'':d.drawer}
+else if(d.tab){state.tab=d.tab;state.drawer=''}
+else if(d.device){state[d.device==='output'?'sink':'source']=d.name;state.drawer=''}
+else if(b.id==='reset'){const concept=state.concept;state=initial();state.concept=concept;$('scenario').value='normal';$('streamCount').value='24'}
+else return;render()});
+$('scenario').addEventListener('change',e=>{state.scenario=e.target.value;state.inputMuted=state.scenario==='muted';render()});
+document.addEventListener('change',e=>{if(e.target.dataset.select){state[e.target.dataset.select==='output'?'sink':'source']=e.target.value;render()}});
+$('streamCount').addEventListener('change',e=>{state.streams=makeStreams(+e.target.value);state.bank=0;state.selected=0;render()});
+document.addEventListener('input',e=>{if(e.target.id==='streamSearch'){state.query=e.target.value;state.bank=0;render();return}const d=e.target.dataset;if(!d.level)return;const i=+d.stream,v=+e.target.value;if(i<0)state[d.level]=v;else state.streams[i].level=v;if(e.target.nextElementSibling?.tagName==='OUTPUT')e.target.nextElementSibling.value=v+'%';const row=e.target.closest('.horizontal-channel');if(row)row.querySelector('output').value=v+'%';const selected=$('popup').querySelector('[data-channel="'+i+'"] small');if(selected&&!state.streams[i].muted)selected.textContent=v+'%';const title=e.target.closest('.section')?.querySelector('.endpoint-title small');if(title)title.textContent=v+'%';if(d.level==='output'&&i<0){const label=$('compact').querySelector('[data-toggle] span:not(.icon)');if(label)label.textContent=v+'%'}});
+$('compact').addEventListener('wheel',e=>{if(!available('output'))return;e.preventDefault();state.output=Math.max(0,Math.min(100,state.output+(e.deltaY<0?2:-2)));render()},{passive:false});
+$('compact').addEventListener('contextmenu',e=>{e.preventDefault();if(available('output')){state.outputMuted=!state.outputMuted;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state.open){state.open=false;render();$('compact').querySelector('[data-toggle]').focus()}});
+$('bell').innerHTML=icon('bell');$('system').innerHTML=icon('wifi-high')+icon('bluetooth');render();
+</script>
+</html>

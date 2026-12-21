@@ -275,7 +275,7 @@ Item {
                 accessibleDescription: volumeWidget.statusDescription ?? ""
                 tooltipEnabled: !(volumeWidget.childActionHovered ?? false)
                 tooltipText: (volumeWidget.outputAvailable ?? false)
-                    ? "Audio — scroll to adjust output volume"
+                    ? "Audio — click to open, scroll to adjust output volume"
                     : "Audio unavailable"
 
                 onPrimaryTriggered: inputSource => volumeWidget.togglePopup(inputSource)

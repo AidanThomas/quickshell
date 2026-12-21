@@ -19,8 +19,8 @@ Item {
     readonly property var source: Pipewire.defaultAudioSource
     readonly property alias disclosure: popup.lifecycle
     readonly property bool popupOpen: popup.effectiveOpen
-    readonly property bool inputMuted: root.source?.audio.muted ?? false
-    readonly property bool outputMuted: root.sink?.audio.muted ?? false
+    readonly property bool inputMuted: root.source?.audio?.muted ?? false
+    readonly property bool outputMuted: root.sink?.audio?.muted ?? false
     readonly property bool inputAvailable: root.source?.audio !== undefined && root.source?.audio !== null
     readonly property bool outputAvailable: root.sink?.audio !== undefined && root.sink?.audio !== null
     readonly property bool childActionHovered: microphoneAction.hovered || outputAction.hovered
@@ -80,62 +80,70 @@ Item {
         IslandAction {
             id: microphoneAction
 
-            text: root.inputMuted ? "Unmute microphone" : "Mute microphone"
-            tooltipText: root.inputAvailable ? text : "Microphone unavailable"
+            anchors.verticalCenter: parent.verticalCenter
+            text: "Open audio controls"
+            tooltipText: root.inputAvailable
+                ? (root.inputMuted ? "Right-click to unmute microphone" : "Right-click to mute microphone")
+                : "Microphone unavailable"
             unavailable: !root.inputAvailable
             iconName: root.inputMuted ? "audio.microphoneMuted" : "audio.microphone"
             iconSize: 18
             iconColor: root.inputMuted ? Theme.accentAmber : Theme.textMuted
 
-            onClicked: root.toggleInputMute()
+            onClicked: root.togglePopup(visualFocus ? DisclosureLifecycle.Keyboard : DisclosureLifecycle.Pointer)
+
+            TapHandler {
+                acceptedButtons: Qt.RightButton
+                onTapped: root.toggleInputMute()
+            }
         }
 
-        IslandAction {
-            id: outputAction
+        Row {
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 6
 
-            text: root.outputMuted ? "Unmute output" : "Mute output"
-            tooltipText: root.outputAvailable ? text : "Audio output unavailable"
-            unavailable: !root.outputAvailable
-            iconColor: root.outputMuted ? Theme.accentAmber : Theme.accentCyan
+            IslandAction {
+                id: outputAction
 
-            onClicked: root.toggleOutputMute()
+                anchors.verticalCenter: parent.verticalCenter
+                text: "Open audio controls"
+                tooltipText: root.outputAvailable
+                    ? (root.outputMuted ? "Right-click to unmute output" : "Right-click to mute output")
+                    : "Audio output unavailable"
+                unavailable: !root.outputAvailable
+                iconName: root.outputMuted ? "audio.muted" : "audio.volumeHigh"
+                iconSize: 18
+                iconColor: root.outputMuted ? Theme.accentAmber : Theme.accentCyan
 
-            contentItem: Row {
-                id: speakerContent
-                spacing: 6
+                onClicked: root.togglePopup(visualFocus ? DisclosureLifecycle.Keyboard : DisclosureLifecycle.Pointer)
 
-                ShellIcon {
-                    id: speakerIcon
-                    iconSize: 18
-                    name: {
-                        if (!root.sink)
-                            return "audio.volumeHigh";
-                        if (root.sink.audio?.muted)
-                            return "audio.muted";
-                        return "audio.volumeHigh";
-                    }
-                    color: root.outputMuted ? Theme.accentAmber : Theme.accentCyan
-
-                    Behavior on color {
-                        ColorAnimation {
-                            duration: MotionPreferences.duration(Theme.motionStateDuration)
-                            easing.type: Theme.motionStateEasing
-                        }
-                    }
+                TapHandler {
+                    acceptedButtons: Qt.RightButton
+                    onTapped: root.toggleOutputMute()
                 }
 
-                Text {
-                    font.family: Theme.fontFamily
-                    id: speakerVolume
-                    visible: !root.compact
-                    text: root.sink?.audio ? Math.round(root.sink.audio.volume * 100) + "%" : "--%"
-                    color: root.outputMuted ? Theme.accentAmber : Theme.textPrimary
+                Behavior on iconColor {
+                    ColorAnimation {
+                        duration: MotionPreferences.duration(Theme.motionStateDuration)
+                        easing.type: Theme.motionStateEasing
+                    }
+                }
+            }
 
-                    Behavior on color {
-                        ColorAnimation {
-                            duration: MotionPreferences.duration(Theme.motionStateDuration)
-                            easing.type: Theme.motionStateEasing
-                        }
+            Text {
+                id: speakerVolume
+
+                anchors.verticalCenter: parent.verticalCenter
+                font.family: Theme.fontFamily
+                visible: !root.compact
+                opacity: root.outputAvailable ? 1 : Theme.iconUnavailableOpacity
+                text: root.sink?.audio ? Math.round(root.sink.audio.volume * 100) + "%" : "--%"
+                color: root.outputMuted ? Theme.accentAmber : Theme.textPrimary
+
+                Behavior on color {
+                    ColorAnimation {
+                        duration: MotionPreferences.duration(Theme.motionStateDuration)
+                        easing.type: Theme.motionStateEasing
                     }
                 }
             }
