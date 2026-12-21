@@ -13,6 +13,7 @@ import "NotificationUtils.js" as NotificationUtils
 
 DisclosurePanel {
     id: root
+    scopeId: DisclosureCoordinator.rightScope
 
     required property var notifications
     required property int unreadCount

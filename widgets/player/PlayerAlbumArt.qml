@@ -9,7 +9,7 @@ Item {
 
     required property var player
     required property int artworkSize
-    property real artworkRadius: 20
+    property real artworkRadius: Theme.popupRadius
     property bool roundRightCorners: true
 
     readonly property bool artworkAvailable: albumArt.status === Image.Ready
@@ -20,7 +20,9 @@ Item {
     Rectangle {
         anchors.fill: parent
         visible: !root.artworkAvailable
-        radius: root.roundRightCorners ? root.artworkRadius : 0
+        radius: root.artworkRadius
+        topRightRadius: root.roundRightCorners ? radius : 0
+        bottomRightRadius: topRightRadius
         color: Theme.popupSurfaceRaised
         border.width: 1
         border.color: Theme.borderSubtle

@@ -10,6 +10,7 @@ Item {
     id: root
 
     property bool compact: false
+    property int maximumWidth: 130
 
     readonly property var activeWindow: Hyprland.activeToplevel
     readonly property var windowMetadata: activeWindow?.lastIpcObject ?? ({})
@@ -55,14 +56,24 @@ Item {
         return words.charAt(0).toUpperCase() + words.slice(1);
     }
 
-    implicitWidth: compact ? 20 : 130
+    implicitWidth: compact ? identityMark.width : Math.min(maximumWidth,
+        identityMark.width + titleRow.spacing + Math.ceil(applicationLabel.implicitWidth))
     implicitHeight: 24
+
+    Behavior on implicitWidth {
+        NumberAnimation {
+            duration: MotionPreferences.duration(Theme.motionFeedbackDuration)
+            easing.type: Theme.motionSpatialEasing
+        }
+    }
 
     Accessible.role: Accessible.StaticText
     Accessible.name: applicationName
     Accessible.description: statusDescription
 
     Row {
+        id: titleRow
+
         anchors.fill: parent
         spacing: root.compact ? 0 : 8
 
@@ -120,6 +131,8 @@ Item {
         }
 
         Text {
+            id: applicationLabel
+
             visible: !root.compact
             anchors.verticalCenter: parent.verticalCenter
             width: Math.max(0, parent.width - identityMark.width - parent.spacing)

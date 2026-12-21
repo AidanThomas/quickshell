@@ -49,7 +49,7 @@ Item {
         if (opened)
             return;
         returnOrigin = origin;
-        DisclosureCoordinator.activeDisclosure()?.requestClose(DisclosureLifecycle.Replacement);
+        DisclosureCoordinator.closeAll(DisclosureLifecycle.Replacement);
         pendingAction = "";
         error = "";
         capabilities = ({});

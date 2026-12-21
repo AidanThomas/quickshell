@@ -120,8 +120,15 @@ ShellRoot {
                     if (reason !== DisclosureLifecycle.Programmatic || primary.revealProgress !== 0 || primary.visible || primary.effectiveOpen || primary.mask.item !== null || secondary.visible || secondary.mask.item !== null)
                         test.fail("mid-transition reduced-motion close did not reach a clean endpoint");
 
-                    console.log("DISCLOSURE_RESILIENCE_PASS");
-                    Qt.quit();
+                    state.stage = 9;
+                    Qt.callLater(() => {
+                        primary.scopeId = DisclosureCoordinator.leftScope;
+                        secondary.scopeId = DisclosureCoordinator.rightScope;
+                        primary.requestOpen();
+                        secondary.requestOpen();
+                        centre.requestOpen();
+                        scopedTimer.start();
+                    });
                 }
             }
         }
@@ -153,6 +160,54 @@ ShellRoot {
 
                 state.stage = 3;
                 test.openPrimary();
+            }
+        }
+
+        DisclosurePopup {
+            id: centre
+            origin: primaryOrigin
+            scopeId: DisclosureCoordinator.centreScope
+            implicitWidth: 120
+            implicitHeight: 80
+            Rectangle { anchors.fill: parent; color: "#555555" }
+        }
+
+        DisclosurePopup {
+            id: rightReplacement
+            origin: secondaryOrigin
+            scopeId: DisclosureCoordinator.rightScope
+            implicitWidth: 120
+            implicitHeight: 80
+            Rectangle { anchors.fill: parent; color: "#666666" }
+        }
+
+        Timer {
+            id: scopedTimer
+            interval: 150
+            repeat: true
+            onTriggered: {
+                if (state.stage === 9) {
+                    if (!primary.interactionEnabled || !centre.interactionEnabled || !secondary.interactionEnabled)
+                        test.fail("disclosures in independent bar sections did not stay open");
+                    const windows = DisclosureCoordinator.focusGrab.windows;
+                    if (!windows.includes(host) || !windows.includes(primary) || !windows.includes(centre) || !windows.includes(secondary))
+                        test.fail("shared focus grab did not include the bar and all open disclosures");
+                    state.stage = 10;
+                    rightReplacement.requestOpen();
+                } else if (state.stage === 10) {
+                    if (!primary.interactionEnabled || !centre.interactionEnabled || !rightReplacement.interactionEnabled || secondary.effectiveOpen)
+                        test.fail("right disclosure replacement affected a different bar section");
+                    if (secondary.lifecycle.lastDismissalReason !== DisclosureLifecycle.Replacement)
+                        test.fail("right disclosure used the wrong dismissal reason");
+                    DisclosureCoordinator.closeAll();
+                    state.stage = 11;
+                } else if (state.stage === 11) {
+                    if (primary.effectiveOpen || centre.effectiveOpen || rightReplacement.effectiveOpen)
+                        test.fail("closing all scopes left a disclosure open");
+                    scopedTimer.stop();
+                    console.log("DISCLOSURE_RESILIENCE_PASS");
+                    Qt.quit();
+                }
             }
         }
 

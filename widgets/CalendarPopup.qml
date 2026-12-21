@@ -6,6 +6,7 @@ import QtQuick.Controls as Controls
 
 DisclosurePopup {
     id: root
+    scopeId: DisclosureCoordinator.rightScope
 
     required property date currentDate
 
@@ -16,9 +17,10 @@ DisclosurePopup {
     property int displayMonth: selectedDate.getMonth()
     readonly property int firstDayOfWeek: locale.firstDayOfWeek % 7
     readonly property var calendarDays: buildCalendarDays(displayYear, displayMonth, firstDayOfWeek)
+    readonly property real contentScale: 1.1
 
-    implicitWidth: 416
-    implicitHeight: 467
+    implicitWidth: Math.round(416 * contentScale)
+    implicitHeight: Math.round(467 * contentScale)
     originEdge: DisclosureGeometry.Bottom
     // Align the popup top with the tiled-window edge.
     surfaceGap: Theme.screenEdgeGap
@@ -65,17 +67,19 @@ DisclosurePopup {
     }
 
     DisclosureSurface {
+        id: surface
+
         anchors.fill: parent
         geometry: root.geometry
         revealProgress: root.revealProgress
         originEdge: root.originEdge
         connected: false
         materialVisible: false
-        padding: 16
+        padding: Math.round(16 * root.contentScale)
 
         TechnicalSurface {
             anchors.fill: parent
-            anchors.margins: -16
+            anchors.margins: -surface.padding
             fillColor: Theme.islandSurface
             outlineWidth: Theme.islandBorderWidth
             outlineColor: Theme.borderDefault
@@ -83,7 +87,10 @@ DisclosurePopup {
         }
 
         Column {
-            anchors.fill: parent
+            width: parent.width / root.contentScale
+            height: parent.height / root.contentScale
+            transformOrigin: Item.TopLeft
+            scale: root.contentScale
             spacing: 8
 
             Item {

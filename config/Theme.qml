@@ -45,7 +45,7 @@ Singleton {
     readonly property int barReservedHeight: (topBarHeight + islandHeight * islandScale) / 2
     // Match Hyprland's decoration.rounding.
     readonly property int islandRadius: 5
-    readonly property int popupRadius: 14
+    readonly property int popupRadius: islandRadius
     readonly property int surfaceCutSize: 0
     readonly property int islandBorderWidth: 1
     readonly property int islandPaddingHorizontal: 10

@@ -2,7 +2,6 @@ import qs.config
 
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Wayland
 
 PanelWindow {
@@ -125,18 +124,8 @@ PanelWindow {
         screenMargin: root.screenMargin
     }
 
-    HyprlandFocusGrab {
-        id: focusGrab
-
-        windows: [root]
-        active: root.clickAwayEnabled && disclosureLifecycle.interactive
-
-        onCleared: {
-            if (root.clickAwayEnabled && disclosureLifecycle.requestedOpen) {
-                disclosureLifecycle.requestClose(DisclosureLifecycle.FocusLoss, DisclosureLifecycle.Pointer);
-            }
-        }
-    }
+    Component.onCompleted: DisclosureCoordinator.registerSurface(root)
+    Component.onDestruction: DisclosureCoordinator.unregisterSurface(root)
 
     Shortcut {
         sequence: "Escape"

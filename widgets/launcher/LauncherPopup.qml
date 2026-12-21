@@ -11,6 +11,7 @@ import Quickshell.Wayland
 
 DisclosurePopup {
     id: root
+    scopeId: DisclosureCoordinator.leftScope
 
     enum SearchMode {
         Applications,

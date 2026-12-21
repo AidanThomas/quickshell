@@ -2,7 +2,6 @@ import qs.config
 
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 
 PopupWindow {
     id: root
@@ -166,18 +165,8 @@ PopupWindow {
         }
     }
 
-    HyprlandFocusGrab {
-        id: focusGrab
-
-        windows: [root]
-        active: root.clickAwayEnabled && disclosureLifecycle.interactive
-
-        onCleared: {
-            if (disclosureLifecycle.requestedOpen) {
-                disclosureLifecycle.requestClose(DisclosureLifecycle.FocusLoss, DisclosureLifecycle.Pointer);
-            }
-        }
-    }
+    Component.onCompleted: DisclosureCoordinator.registerSurface(root)
+    Component.onDestruction: DisclosureCoordinator.unregisterSurface(root)
 
     Shortcut {
         sequence: "Escape"

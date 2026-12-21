@@ -51,7 +51,7 @@ FocusScope {
     readonly property int selectedIndicatorWidth: 22
     readonly property int indicatorSlotWidth: 28
     readonly property int indicatorSpacing: 2
-    readonly property int attachmentWidth: 38
+    readonly property int attachmentWidth: 24
     readonly property int transitionDuration: 300
     readonly property real railContentWidth: workspaceEntries.length * indicatorSlotWidth
         + Math.max(0, workspaceEntries.length - 1) * indicatorSpacing
@@ -237,12 +237,12 @@ FocusScope {
 
         Item {
             id: railContainer
-            implicitWidth: root.railContentWidth + 16
+            implicitWidth: root.railContentWidth + 8
             implicitHeight: 32
 
             Item {
                 id: workspaceLayer
-                x: 8
+                x: 4
                 width: root.railContentWidth
                 height: parent.height
 

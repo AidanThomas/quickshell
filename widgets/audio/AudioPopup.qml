@@ -10,6 +10,7 @@ import Quickshell.Services.Pipewire
 
 DisclosurePopup {
     id: popup
+    scopeId: DisclosureCoordinator.rightScope
 
     required property var sink
     required property var source

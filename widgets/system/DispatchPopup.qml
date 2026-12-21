@@ -12,6 +12,7 @@ import Quickshell.Networking
 
 DisclosurePopup {
     id: popup
+    scopeId: DisclosureCoordinator.rightScope
 
     required property DispatchStatus status
     required property NetworkActivity activity

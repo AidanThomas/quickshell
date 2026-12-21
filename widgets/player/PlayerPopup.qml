@@ -6,6 +6,7 @@ import QtQuick
 
 DisclosurePopup {
     id: root
+    scopeId: DisclosureCoordinator.centreScope
 
     required property var player
     required property int artworkSize

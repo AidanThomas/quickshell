@@ -93,6 +93,7 @@ Item {
 
             WidgetIsland {
                 id: workspaceIsland
+                horizontalPadding: 4
 
                 keyboardFocused: workspacesWidget.activeFocus
                 leadingSectionWidth: horizontalPadding + workspacesWidget.attachmentWidth
@@ -212,14 +213,13 @@ Item {
 
             InteractiveIsland {
                 id: notificationIsland
+                bottomAccentEnabled: false
 
                 visible: topBar.notificationsNeedSpace
                     || (topBar.layoutMode !== LayoutPolicy.Minimum && (!systemWidget.needsSpace
                         || topBar.rightSpace - topBar.rightBaseWidth >= topBar.notificationSpace + systemIsland.minimumSpace + Theme.islandGap))
 
                 disclosure: notificationWidget.disclosure
-                attention: notificationWidget.unreadCount > 0
-                critical: notificationWidget.hasUrgent
                 secondaryActionEnabled: true
                 accessibleName: "Notifications"
                 accessibleDescription: notificationWidget.statusDescription ?? ""
