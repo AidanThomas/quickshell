@@ -463,10 +463,10 @@ composition should pass a stable output-specific `scopeId` to every ordinary
 disclosure on that output.
 
 Set `exclusiveInScope: false` only for a surface that is intentionally allowed to
-coexist and whose focus behavior supports that choice. Notification toasts are
-separate transient windows rather than non-exclusive notification-centre
-disclosures; they do not register with the coordinator or steal disclosure
-focus.
+coexist and whose focus behavior supports that choice. Notifications use a
+non-exclusive, unfocused toast state and an exclusive, focused history state.
+Both presentations slide in and out from the screen's right edge, beneath the
+bar. Opening history retracts any visible toast before the history panel enters.
 
 ## Reduced motion and custom presentations
 

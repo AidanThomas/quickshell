@@ -1,0 +1,321 @@
+<div id="notification-history-study" aria-label="Notification history design concepts">
+<style>
+#notification-history-study{font-family:system-ui,sans-serif;color:var(--foreground)}
+#notification-history-study *{box-sizing:border-box}
+#notification-history-study .selectors,#notification-history-study .preview-controls{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:0 0 10px}
+#notification-history-study .selectors button,#notification-history-study .preview-controls button{background:var(--background);color:var(--foreground);border:1px solid var(--border,#8886);border-radius:8px;padding:8px 11px;font:500 12px/1.2 system-ui,sans-serif}
+#notification-history-study .selectors button[aria-pressed=true]{background:var(--muted);border-color:var(--foreground);box-shadow:inset 0 -2px currentColor}
+#notification-history-study .preview-controls{margin:10px 0 0}
+#notification-history-study .preview-controls output{margin-left:auto;color:var(--muted-foreground);font-size:12px}
+#notification-history-study .desktop{--ink:#f5f7ff;--muted:#aab2c5;--cyan:#2debff;--violet:#7c6cff;--amber:#ffcc33;--red:#ff4d78;--edge:#ffffff24;--subtle:#ffffff14;--surface:#151b27;--raised:#202839;--gap:9px;--width:380px;--radius:14px;position:relative;height:730px;overflow:hidden;border-radius:12px;background:radial-gradient(ellipse at 12% 75%,#2d414e,transparent 68%),radial-gradient(ellipse at 83% 28%,#28253d,transparent 67%),#111822;color:var(--ink);font:12px/1.4 "Roboto Mono","Cascadia Mono",monospace}
+#notification-history-study .bar{position:absolute;top:0;left:0;right:0;height:52px;background:#111621cf;border-bottom:1px solid var(--subtle);padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#notification-history-study .island{height:36px;border:1px solid var(--edge);border-radius:18px;background:#151924;padding:0 11px;display:flex;align-items:center;gap:8px;color:var(--muted);white-space:nowrap}
+#notification-history-study .island strong{color:var(--cyan)}
+#notification-history-study .bar-right{display:flex;gap:8px}
+#notification-history-study .bell{color:var(--amber)}
+#notification-history-study .bell.critical{color:var(--red)}
+#notification-history-study .bell.quiet{color:var(--violet)}
+#notification-history-study .editor{position:absolute;top:62px;left:10px;right:10px;bottom:10px;border-radius:14px;border:1px solid #ffffff14;background:#101620ad;overflow:hidden}
+#notification-history-study .editor-header{padding:9px 13px;border-bottom:1px solid #ffffff16;color:#9da9be;font-size:10px}
+#notification-history-study .editor pre{padding:0 14px;color:#71839a;font:11px/1.9 "Roboto Mono","Cascadia Mono",monospace;white-space:pre-wrap}
+#notification-history-study .editor pre b{color:#9b9ce9;font-weight:400}
+#notification-history-study .panel{position:absolute;right:0;top:72px;bottom:20px;width:min(var(--width),calc(100% - 12px));border:1px solid #ffffff35;border-right:0;border-radius:var(--radius) 0 0 var(--radius);display:flex;flex-direction:column;background:linear-gradient(155deg,#171e2b,#111621 75%);box-shadow:-10px 15px 38px #0005;overflow:hidden}
+#notification-history-study .panel-header{padding:13px 12px 9px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#notification-history-study .panel-header h2{font-size:13px;letter-spacing:.08em;font-weight:600;margin:0}
+#notification-history-study .panel-header .meta{margin-top:4px}
+#notification-history-study .meta{color:var(--muted);font-size:10px}
+#notification-history-study .panel button{font:inherit;color:inherit;border:0;background:transparent;padding:0}
+#notification-history-study .panel button:focus-visible,#notification-history-study .panel button:hover{outline:1px solid #ffffff45;outline-offset:1px}
+#notification-history-study .panel .dnd-toggle{font:24px/1 system-ui,sans-serif;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:var(--muted)}
+#notification-history-study .panel .dnd-toggle[aria-pressed=true]{color:var(--violet);background:#7c6cff16}
+#notification-history-study .toolbar{display:flex;gap:5px;align-items:center;padding:0 12px 10px;border-bottom:1px solid var(--subtle)}
+#notification-history-study .toolbar button{padding:6px 8px;min-height:28px;border:1px solid var(--edge);background:#1c2230;border-radius:7px;font-size:10px;white-space:nowrap}
+#notification-history-study .toolbar button[aria-pressed=true]{color:var(--cyan);border-color:#2debff55}
+#notification-history-study .toolbar .clear{margin-left:auto}
+#notification-history-study button:disabled{opacity:.42}
+#notification-history-study .history{flex:1;min-height:0;overflow:auto;padding:12px;scrollbar-width:thin;scrollbar-color:#5c6276 transparent}
+#notification-history-study .history h3,#notification-history-study .section-title{font-size:10px;color:var(--muted);font-weight:550;letter-spacing:.06em;margin:0 0 8px;text-transform:uppercase}
+#notification-history-study .section-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#notification-history-study .section-title b{font-size:10px;font-weight:normal;color:var(--amber)}
+#notification-history-study .section{margin-bottom:14px}
+#notification-history-study .app-mark{width:30px;height:30px;border-radius:8px;background:var(--app-color,#343c50);font:650 12px/1 system-ui,sans-serif;color:#f5f7ff;display:grid;place-items:center;flex:0 0 auto}
+#notification-history-study .app-mark.small{width:23px;height:23px;border-radius:6px;font-size:10px}
+#notification-history-study .row{position:relative;padding:10px 9px;display:grid;grid-template-columns:minmax(0,1fr) 24px;gap:6px;align-items:start;min-width:0}
+#notification-history-study .row-content{display:flex;gap:8px;min-width:0}
+#notification-history-study .row-copy{flex:1;min-width:0}
+#notification-history-study .panel .open-row{display:block;text-align:left;width:100%;padding:0;border-radius:3px}
+#notification-history-study .app-line{display:flex;align-items:center;gap:5px;color:var(--cyan);font-size:10px;min-width:0;margin-bottom:4px}
+#notification-history-study .app-line .app-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#notification-history-study .time{margin-left:auto;white-space:nowrap;color:var(--muted);font-size:10px}
+#notification-history-study .summary{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+#notification-history-study .body{font-size:11px;color:var(--muted);line-height:1.45;margin-top:4px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#notification-history-study .row.read .summary{font-weight:450;color:#c8cedc}
+#notification-history-study .row.read .app-line{color:var(--muted)}
+#notification-history-study .dot{flex:0 0 6px;width:6px;height:6px;border-radius:50%;background:var(--amber)}
+#notification-history-study .row.read .dot{background:transparent;border:1px solid #777e92}
+#notification-history-study .row.critical .app-line{color:var(--red)}
+#notification-history-study .row.critical .dot{background:var(--red)}
+#notification-history-study .row-tools{display:flex;flex-direction:column;gap:4px;align-items:center}
+#notification-history-study .panel .row-tools button{width:24px;height:24px;display:grid;place-items:center;color:var(--muted);border-radius:5px;font:16px/1 system-ui,sans-serif}
+#notification-history-study .panel .row-tools [data-do=dismiss]:hover{color:var(--red)}
+#notification-history-study .actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+#notification-history-study .panel .actions button{padding:4px 7px;background:#ffffff09;border:1px solid var(--edge);border-radius:6px;color:var(--cyan);font-size:10px}
+#notification-history-study .critical-card{border:1px solid #ff4d7866;border-radius:10px;background:linear-gradient(90deg,#331e2c,#1a1f2c);margin-bottom:var(--gap);overflow:hidden}
+#notification-history-study .critical-card .row{border-left:2px solid var(--red);padding-left:10px}
+#notification-history-study .group{border:1px solid var(--edge);border-radius:12px;background:#1a202e;overflow:hidden;margin-bottom:var(--gap)}
+#notification-history-study .group-top{display:flex;align-items:center;gap:8px;padding:10px;width:100%;text-align:left}
+#notification-history-study .panel .group-top{padding:10px}
+#notification-history-study .group-title{flex:1;min-width:0}
+#notification-history-study .group-title strong{display:block;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#notification-history-study .group-title .meta{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+#notification-history-study .count{font-size:10px;color:var(--muted);white-space:nowrap}
+#notification-history-study .count b{color:var(--amber);font-weight:600}
+#notification-history-study .chevron{color:var(--muted);font:17px/1 system-ui,sans-serif;width:13px;text-align:center}
+#notification-history-study .group .row{margin:0 8px;padding:9px 4px;border-top:1px solid var(--edge)}
+#notification-history-study .group .row .app-line{font-size:10px}
+#notification-history-study .group .row .body{-webkit-line-clamp:1}
+#notification-history-study .group .row-tools{flex-direction:row;grid-column:2;flex-direction:column}
+#notification-history-study .group .row-tools button{height:20px}
+#notification-history-study .timeline-day{display:flex;align-items:center;gap:8px;padding:3px 0 8px;margin-top:4px;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+#notification-history-study .timeline-day:after{content:"";flex:1;height:1px;background:var(--edge)}
+#notification-history-study .timeline-event{display:grid;grid-template-columns:46px minmax(0,1fr);gap:12px;position:relative;margin:0}
+#notification-history-study .timeline-event:before{content:"";width:1px;position:absolute;top:0;bottom:0;left:49px;background:#ffffff19}
+#notification-history-study .timeline-time{font-size:10px;color:var(--muted);padding-top:12px;white-space:nowrap;position:relative}
+#notification-history-study .timeline-event:after{content:"";position:absolute;left:46px;top:16px;width:7px;height:7px;background:var(--amber);border-radius:50%}
+#notification-history-study .timeline-event.read:after{background:#757e92}
+#notification-history-study .timeline-event.critical:after{background:var(--red);box-shadow:0 0 0 3px #ff4d7824}
+#notification-history-study .timeline-event .row{padding:9px 0 10px;border-bottom:1px solid var(--subtle)}
+#notification-history-study .timeline-event .row .time{display:none}
+#notification-history-study .timeline-event .row .dot{display:none}
+#notification-history-study .timeline-event .app-mark{width:23px;height:23px;font-size:10px}
+#notification-history-study .timeline-event .body{-webkit-line-clamp:1}
+#notification-history-study .timeline-event .row-tools button{height:20px}
+#notification-history-study .inbox-list{border-radius:12px;border:1px solid var(--edge);overflow:hidden;background:#181f2b}
+#notification-history-study .inbox-list .row{border-bottom:1px solid var(--subtle);padding:10px}
+#notification-history-study .inbox-list .row:last-child{border-bottom:0}
+#notification-history-study .inbox-list .row .body{-webkit-line-clamp:1}
+#notification-history-study .inbox-list .row.unread{background:linear-gradient(90deg,#ffcc3308,transparent 45%)}
+#notification-history-study .panel .earlier-toggle{display:flex;justify-content:space-between;align-items:center;width:100%;color:var(--muted);background:#1a202e;border:1px solid var(--edge);border-radius:9px;padding:11px 12px;text-align:left;font-size:11px}
+#notification-history-study .index-layout{display:grid;grid-template-columns:46px minmax(0,1fr);gap:10px;height:100%}
+#notification-history-study .app-index{display:flex;flex-direction:column;gap:8px;padding:2px 0;border-right:1px solid var(--edge)}
+#notification-history-study .panel .index-app{width:36px;height:37px;position:relative;display:grid;place-items:center;border-radius:9px;color:var(--muted)}
+#notification-history-study .panel .index-app[aria-pressed=true]{background:#2debff17;outline:1px solid #2debff66;color:var(--cyan)}
+#notification-history-study .index-app .badge{position:absolute;right:-2px;top:-3px;font:600 9px/1.3 system-ui,sans-serif;padding:1px 4px;border:1px solid #151924;border-radius:8px;background:var(--amber);color:#25200d}
+#notification-history-study .index-feed{min-width:0;overflow:auto;scrollbar-width:thin}
+#notification-history-study .index-feed h3{margin:3px 0 7px;font-size:11px;color:var(--ink);text-transform:none}
+#notification-history-study .index-feed .row{background:#191f2c;border:1px solid var(--edge);border-radius:10px;padding:9px;margin-bottom:var(--gap)}
+#notification-history-study .index-feed .row.critical{border-color:#ff4d7866}
+#notification-history-study .index-feed .row .body{-webkit-line-clamp:2}
+#notification-history-study .index-feed .row .app-mark{display:none}
+#notification-history-study .empty{height:100%;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--muted);gap:8px}
+#notification-history-study .empty strong{font-size:14px;color:var(--ink);font-weight:500}
+#notification-history-study .empty .check{font:24px/1 system-ui,sans-serif;color:var(--cyan)}
+@media(max-width:520px){#notification-history-study .clock{display:none}#notification-history-study .system{display:none}#notification-history-study .panel{width:min(var(--width),calc(100% - 5px))}#notification-history-study .desktop{height:700px}#notification-history-study .editor{opacity:.5}#notification-history-study .preview-controls output{width:100%;margin-left:0}#notification-history-study .row .app-mark{width:24px;height:24px;font-size:10px}}
+@media(pointer:coarse){#notification-history-study .selectors button,#notification-history-study .preview-controls button{min-height:44px}#notification-history-study .panel .dnd-toggle{width:44px;height:44px}#notification-history-study .panel .row-tools button{min-height:32px}}
+</style>
+
+<nav class="selectors" aria-label="Choose history layout">
+  <button type="button" class="cursor-interaction" data-mode="threads" aria-pressed="true">Joined threads</button>
+  <button type="button" class="cursor-interaction" data-mode="timeline" aria-pressed="false">Activity timeline</button>
+  <button type="button" class="cursor-interaction" data-mode="inbox" aria-pressed="false">Unread focus</button>
+  <button type="button" class="cursor-interaction" data-mode="index" aria-pressed="false">App index</button>
+</nav>
+<div class="desktop" aria-label="Quickshell desktop with history open">
+  <div class="bar">
+    <div class="island">❄ <strong>1</strong> 2 3 4</div>
+    <div class="island clock">Mon 21 Dec · 14:32</div>
+    <div class="bar-right">
+      <div class="island bell">🔔︎ <span class="unread-bar">7</span></div>
+      <div class="island system">◉ ▰ 78%</div>
+    </div>
+  </div>
+  <div class="editor" aria-hidden="true">
+    <div class="editor-header">quickshell / widgets / notifications / NotificationCenter.qml</div>
+    <pre><b>import</b> qs.config
+<b>import</b> QtQuick
+
+DisclosurePanel {
+    id: root
+
+    property bool historyMode
+    property var notifications
+
+    // History content
+    ListView {
+        model: root.notifications
+        clip: true
+    }
+}</pre>
+  </div>
+  <section class="panel" aria-label="Notification centre">
+    <header class="panel-header">
+      <div><h2>NOTIFICATIONS</h2><div class="meta history-count" aria-live="polite"></div></div>
+      <button type="button" class="dnd-toggle cursor-interaction" data-do="dnd" aria-pressed="false" aria-label="Toggle do not disturb" data-tooltip="Do not disturb">☾</button>
+    </header>
+    <div class="toolbar">
+      <button type="button" class="cursor-interaction filter" data-do="filter" aria-pressed="false">All</button>
+      <button type="button" class="cursor-interaction" data-do="allread">Mark all read</button>
+      <button type="button" class="cursor-interaction clear" data-do="clear">Clear all</button>
+    </div>
+    <div class="history" aria-label="Notification history"></div>
+  </section>
+</div>
+<div class="preview-controls" aria-label="Preview controls">
+  <button class="cursor-interaction" type="button" data-do="burst">Add messages ×5</button>
+  <button class="cursor-interaction" type="button" data-do="reset">Reset preview</button>
+  <output aria-live="polite"></output>
+</div>
+<script>
+(()=>{
+const root=document.getElementById("notification-history-study");
+const history=root.querySelector(".history");
+const stage=root.querySelector(".desktop");
+const output=root.querySelector("output");
+const settings={panelWidth:380,spacing:9};
+const apps={
+  System:{mark:"❄",color:"#425a80"},
+  Discord:{mark:"D",color:"#5865f2"},
+  GitHub:{mark:"GH",color:"#3d4657"},
+  Firefox:{mark:"↓",color:"#a44e2b"},
+  Thunderbird:{mark:"✉",color:"#2b5da2"},
+  Spotify:{mark:"♪",color:"#167b43"}
+};
+const sample=[
+  {id:13,app:"System",title:"Battery critically low",body:"Connect power · 5% remaining",time:"14:32",day:"Today",unread:true,critical:true,action:"Power settings"},
+  {id:12,app:"Discord",title:"Alex · #design",body:"That layout looks great. Can you send the mockup?",time:"14:28",day:"Today",unread:true,action:"Open chat"},
+  {id:11,app:"Discord",title:"Sam · #design",body:"I pushed the latest assets.",time:"14:26",day:"Today",unread:true},
+  {id:10,app:"Discord",title:"Alex · #design",body:"The new notification animation feels much better.",time:"14:24",day:"Today",unread:true},
+  {id:9,app:"GitHub",title:"Build passed",body:"quickshell / main · All 4 checks passed",time:"14:18",day:"Today",unread:true,action:"View run"},
+  {id:8,app:"GitHub",title:"Review requested",body:"Notification layout refinements · PR #42",time:"14:10",day:"Today",unread:true},
+  {id:7,app:"Firefox",title:"Download complete",body:"wallpaper.png · 4.2 MB",time:"13:42",day:"Today",unread:true,action:"Open file"},
+  {id:6,app:"Thunderbird",title:"Design review",body:"Sam — notes from the morning meeting",time:"13:30",day:"Today",unread:false},
+  {id:5,app:"GitHub",title:"Build completed",body:"quickshell / player redesign",time:"13:02",day:"Today",unread:false},
+  {id:4,app:"Discord",title:"Alex · #general",body:"Morning! Ready for the review?",time:"12:06",day:"Today",unread:false},
+  {id:3,app:"Spotify",title:"New release",body:"Your weekly playlist is ready",time:"20:12",day:"Yesterday",unread:false},
+  {id:2,app:"Firefox",title:"Download complete",body:"icons.zip",time:"18:54",day:"Yesterday",unread:false},
+  {id:1,app:"Thunderbird",title:"Project update",body:"The latest design brief is attached.",time:"16:20",day:"Yesterday",unread:false}
+];
+let records=sample.map(n=>({...n})),mode="threads",unreadOnly=false,dnd=false,expanded=new Set(["Discord"]),earlierOpen=false,selectedApp="all",sequence=13;
+const escape=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+function mark(app,small=false){
+  const a=apps[app];
+  return '<span class="app-mark '+(small?'small':'')+'" aria-hidden="true" style="--app-color:'+a.color+'">'+a.mark+'</span>';
+}
+function row(n,options={}){
+  const showApp=options.showApp!==false;
+  return '<article class="row '+(n.unread?'unread':'read')+(n.critical?' critical':'')+'" aria-label="'+escape(n.title)+'">'+
+    '<div class="row-content">'+(options.icon?mark(n.app):'')+'<div class="row-copy"><button class="open-row cursor-interaction" data-do="open" data-id="'+n.id+'"><span class="app-line"><span class="dot"></span>'+(showApp?'<span class="app-name">'+escape(n.critical?'CRITICAL · '+n.app:n.app)+'</span>':'')+'<span class="time">'+n.time+'</span></span><div class="summary">'+escape(n.title)+'</div><div class="body">'+escape(n.body)+'</div></button>'+
+    (n.action&&!options.noAction?'<div class="actions"><button class="cursor-interaction" data-do="action" data-id="'+n.id+'">'+escape(n.action)+' ↗</button></div>':'')+
+    '</div></div><div class="row-tools">'+(n.unread?'<button class="cursor-interaction" data-do="read" data-id="'+n.id+'" data-tooltip="Mark read" aria-label="Mark '+escape(n.title)+' read">✓</button>':'')+'<button class="cursor-interaction" data-do="dismiss" data-id="'+n.id+'" data-tooltip="Dismiss" aria-label="Dismiss '+escape(n.title)+'">×</button></div></article>';
+}
+function criticalCards(items){
+  return items.filter(n=>n.critical).map(n=>'<div class="critical-card">'+row(n,{icon:true})+'</div>').join("");
+}
+function grouped(items){
+  const groups=new Map();
+  for(const n of items.filter(n=>!n.critical)){
+    if(!groups.has(n.app))groups.set(n.app,[]);
+    groups.get(n.app).push(n);
+  }
+  return [...groups.entries()];
+}
+function threads(items){
+  let html=criticalCards(items);
+  for(const [app,list] of grouped(items)){
+    const open=expanded.has(app),unread=list.filter(n=>n.unread).length;
+    html+='<section class="group"><button class="group-top cursor-interaction" data-do="group" data-app="'+app+'" aria-expanded="'+open+'">'+mark(app)+'<span class="group-title"><strong>'+app+'</strong><span class="meta">'+escape(open?list.length+' notifications':list[0].title+' · '+list[0].time)+'</span></span><span class="count">'+(unread?'<b>'+unread+' new</b>':'')+(unread?' / ':'')+list.length+'</span><span class="chevron">'+(open?'⌄':'›')+'</span></button>'+
+      (open?list.map(n=>row(n,{showApp:false,noAction:false})).join(""):'')+'</section>';
+  }
+  return html;
+}
+function timeline(items){
+  let html="",day="";
+  for(const n of items){
+    if(day!==n.day){day=n.day;html+='<div class="timeline-day">'+day+'</div>'}
+    html+='<div class="timeline-event '+(n.unread?'unread':'read')+(n.critical?' critical':'')+'"><span class="timeline-time">'+n.time+'</span>'+row(n,{icon:true,noAction:!n.critical})+'</div>';
+  }
+  return html;
+}
+function inbox(items){
+  const urgent=items.filter(n=>n.critical);
+  const unread=items.filter(n=>n.unread&&!n.critical);
+  const earlier=items.filter(n=>!n.unread&&!n.critical);
+  let html=criticalCards(urgent);
+  if(unread.length)html+='<section class="section"><div class="section-title">Unread <b>'+unread.length+'</b></div><div class="inbox-list">'+unread.map(n=>row(n,{icon:true,noAction:true})).join("")+'</div></section>';
+  if(earlier.length)html+='<button class="earlier-toggle cursor-interaction" data-do="earlier" aria-expanded="'+earlierOpen+'"><span>Earlier · '+earlier.length+' read</span><span>'+(earlierOpen?'⌄':'›')+'</span></button>'+(earlierOpen?'<div class="inbox-list" style="margin-top:7px">'+earlier.map(n=>row(n,{icon:true,noAction:true})).join("")+'</div>':'');
+  return html;
+}
+function appIndex(items){
+  const appList=[...new Set(items.map(n=>n.app))];
+  if(selectedApp!=="all"&&!appList.includes(selectedApp))selectedApp="all";
+  let nav='<button class="index-app cursor-interaction" data-do="app" data-app="all" aria-label="All applications" data-tooltip="All apps" aria-pressed="'+(selectedApp==="all")+'">▦</button>';
+  for(const app of appList){
+    const unread=items.filter(n=>n.app===app&&n.unread).length;
+    nav+='<button class="index-app cursor-interaction" data-do="app" data-app="'+app+'" aria-label="'+app+'" data-tooltip="'+app+'" aria-pressed="'+(selectedApp===app)+'">'+mark(app,true)+(unread?'<span class="badge">'+unread+'</span>':'')+'</button>';
+  }
+  const filtered=selectedApp==="all"?items:items.filter(n=>n.app===selectedApp);
+  return '<div class="index-layout"><nav class="app-index" aria-label="Filter by application">'+nav+'</nav><div class="index-feed"><h3>'+escape(selectedApp==="all"?"All applications":selectedApp)+' · '+filtered.length+'</h3>'+filtered.map(n=>row(n,{noAction:!n.critical})).join("")+'</div></div>';
+}
+function render(resetScroll=false){
+  const oldScroll=history.scrollTop;
+  const oldFeedScroll=history.querySelector(".index-feed")?.scrollTop??0;
+  const unread=records.filter(n=>n.unread).length;
+  const items=records.filter(n=>!unreadOnly||n.unread);
+  stage.style.setProperty("--width",settings.panelWidth+"px");
+  stage.style.setProperty("--gap",settings.spacing+"px");
+  root.querySelector(".history-count").textContent=unread+" unread · "+records.length+" retained";
+  root.querySelector(".unread-bar").textContent=unread||"";
+  root.querySelector(".bell").className="island bell"+(records.some(n=>n.critical)?" critical":dnd?" quiet":"");
+  const dndButton=root.querySelector(".dnd-toggle");
+  dndButton.setAttribute("aria-pressed",String(dnd));
+  dndButton.setAttribute("aria-label",dnd?"Turn do not disturb off":"Turn do not disturb on");
+  const filter=root.querySelector(".filter");
+  filter.textContent=unreadOnly?"Unread":"All";
+  filter.setAttribute("aria-pressed",String(unreadOnly));
+  root.querySelector('[data-do="allread"]').disabled=unread===0;
+  root.querySelector('[data-do="clear"]').disabled=records.length===0;
+  const views={threads,timeline,inbox,index:appIndex};
+  history.innerHTML=items.length?views[mode](items):'<div class="empty"><span class="check">✓</span><strong>All caught up</strong><span>'+((unreadOnly&&records.length)?"No unread notifications.":"Nothing waiting for you.")+'</span></div>';
+  history.scrollTop=resetScroll?0:oldScroll;
+  const feed=history.querySelector(".index-feed");
+  if(feed)feed.scrollTop=resetScroll?0:oldFeedScroll;
+}
+root.querySelectorAll(".selectors button").forEach(button=>button.addEventListener("click",()=>{
+  mode=button.dataset.mode;
+  root.querySelectorAll(".selectors button").forEach(tab=>tab.setAttribute("aria-pressed",String(tab===button)));
+  output.textContent="";
+  render(true);
+}));
+root.addEventListener("click",event=>{
+  const button=event.target.closest("button[data-do]");
+  if(!button)return;
+  const item=records.find(n=>n.id===Number(button.dataset.id));
+  switch(button.dataset.do){
+    case "dnd":dnd=!dnd;break;
+    case "filter":unreadOnly=!unreadOnly;render(true);return;
+    case "allread":records.forEach(n=>n.unread=false);break;
+    case "clear":records=[];break;
+    case "group":if(expanded.has(button.dataset.app))expanded.delete(button.dataset.app);else expanded.add(button.dataset.app);break;
+    case "earlier":earlierOpen=!earlierOpen;break;
+    case "app":selectedApp=button.dataset.app;render(true);return;
+    case "read":if(item)item.unread=false;break;
+    case "dismiss":if(item)records=records.filter(n=>n!==item);break;
+    case "open":if(item){item.unread=false;output.textContent="Opened "+item.app+" · preview";}break;
+    case "action":if(item){item.unread=false;output.textContent=item.action+" · preview";}break;
+    case "burst":
+      for(let i=0;i<5;i++)records.unshift({id:++sequence,app:"Discord",title:i%2?"Sam · #design":"Alex · #design",body:"New message in #design · "+(i+1),time:"Now",day:"Today",unread:true});
+      output.textContent="5 messages retained";render(true);return;
+    case "reset":
+      records=sample.map(n=>({...n}));sequence=13;expanded=new Set(["Discord"]);unreadOnly=false;dnd=false;earlierOpen=false;selectedApp="all";output.textContent="";render(true);return;
+  }
+  render();
+});
+render(true);
+if(globalThis.Tweak){
+  const tweak=new Tweak({container:stage,onChange:()=>render(false)});
+  tweak.addSlider(settings,"panelWidth",{label:"Panel width",min:320,max:460,step:10,unit:"px"});
+  tweak.addSlider(settings,"spacing",{label:"Group spacing",min:4,max:16,step:1,unit:"px"});
+}
+})();
+</script>
+</div>

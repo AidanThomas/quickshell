@@ -20,6 +20,7 @@ Item {
     readonly property int layoutMode: LayoutPolicy.modeForWidth(width)
     readonly property bool notificationsNeedSpace: notificationWidget.unreadCount > 0
         || notificationWidget.hasUrgent || notificationWidget.doNotDisturb
+        || notificationWidget.notifications.length > 0 || notificationWidget.popupOpen
     readonly property real rightSpace: centreRegion.occupied
         ? (width - playerIsland.implicitWidth - 16) / 2 - 6
         : width - leftRegion.width - 6
@@ -245,7 +246,6 @@ Item {
                 disclosure: notificationWidget.disclosure
                 attention: notificationWidget.unreadCount > 0
                 critical: notificationWidget.hasUrgent
-                muted: notificationWidget.doNotDisturb
                 secondaryActionEnabled: true
                 accessibleName: "Notifications"
                 accessibleDescription: notificationWidget.statusDescription ?? ""

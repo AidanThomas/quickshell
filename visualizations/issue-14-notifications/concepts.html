@@ -1,0 +1,149 @@
+<div id="notification-study" aria-label="Notification design concepts">
+<style>
+#notification-study {font:12px/1.45 "Roboto Mono",monospace}
+#notification-study *{box-sizing:border-box}
+#notification-study .stage {--surface:#111621;--raised:#1c2230;--edge:#ffffff24;--muted:#aab2c5;--cyan:#2debff;--amber:#ffcc33;--red:#ff4d78;--violet:#7c6cff;--radius:14px;position:relative;min-height:610px;color:#f5f7ff;background:radial-gradient(ellipse at 28% 72%,#263c51,transparent 65%),linear-gradient(135deg,#101720,#29213d);overflow:hidden;border-radius:12px}
+#notification-study button,#notification-study select{font:inherit;color:inherit;background:#1c2230;border:1px solid var(--edge);border-radius:8px;padding:6px 9px;cursor:pointer}
+#notification-study button:hover{border-color:var(--cyan)}
+#notification-study nav button{background:var(--card);color:var(--foreground);border:1px solid var(--border)}
+#notification-study nav button[aria-pressed="true"]{border-color:#2debff;box-shadow:inset 0 -2px #2debff}
+#notification-study section[hidden]{display:none!important}
+#notification-study .bar{height:52px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#111620a8;border-bottom:1px solid var(--edge)}
+#notification-study .pill{height:36px;border:1px solid var(--edge);border-radius:18px;padding:7px 12px;background:#151924;white-space:nowrap}
+#notification-study .workspace{color:var(--muted)}
+#notification-study .workspace b{color:var(--cyan)}
+#notification-study .right{display:flex;gap:10px;align-items:center}
+#notification-study .bell{color:var(--amber);min-width:64px}
+#notification-study .bell.critical{color:var(--red)}
+#notification-study .bell.quiet{color:var(--violet)}
+#notification-study .bell.open{border-color:var(--cyan)}
+#notification-study .bell svg{width:17px;height:17px;vertical-align:middle;margin-right:5px;fill:currentColor}
+#notification-study .window{position:absolute;top:73px;left:12px;bottom:64px;width:48%;border:1px solid #ffffff15;border-radius:12px;background:#111621ad;padding:16px;color:#9da9be;overflow:hidden}
+#notification-study .window pre{font:11px/2 monospace;white-space:pre-wrap;color:#75879c}
+#notification-study .surface{position:absolute;top:51px;right:89px;width:min(365px,calc(100% - 24px));background:var(--surface);border:1px solid var(--edge);border-radius:var(--radius);box-shadow:0 15px 40px #0006;transform-origin:calc(100% - 28px) top;transition:opacity .24s,transform .24s,clip-path .24s;max-height:493px;overflow:auto;z-index:1}
+#notification-study .surface.closed{opacity:0;transform:scale(.16,.06);pointer-events:none;visibility:hidden;transition:opacity .24s,transform .24s,visibility 0s .24s}
+#notification-study .surface:before{content:"";display:block;height:2px;background:linear-gradient(90deg,transparent,var(--cyan));margin:0 15px}
+#notification-study .head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--edge)}
+#notification-study .head strong{font-size:13px;letter-spacing:.05em}
+#notification-study .meta{font-size:10px;color:var(--muted)}
+#notification-study .toolbar{display:flex;gap:5px;flex-wrap:wrap;padding:10px 12px}
+#notification-study .on{border-color:var(--violet);color:var(--violet)}
+#notification-study .content{padding:0 12px 12px}
+#notification-study .cardrow{border:1px solid var(--edge);border-radius:10px;background:var(--raised);padding:10px;margin:6px 0;position:relative}
+#notification-study .cardrow.unread{border-left:3px solid var(--amber)}
+#notification-study .cardrow.urgent{border-left:3px solid var(--red)}
+#notification-study .cardrow h3{font-size:12px;margin:4px 0;font-weight:600}
+#notification-study .cardrow p{font-size:11px;color:var(--muted);margin:0 0 6px}
+#notification-study .row{display:flex;align-items:center;gap:6px;justify-content:space-between}
+#notification-study .app{color:var(--cyan);font-size:10px}
+#notification-study .urgent .app{color:var(--red)}
+#notification-study .actions{display:flex;gap:5px;flex-wrap:wrap}
+#notification-study .actions button{font-size:10px;padding:4px 7px}
+#notification-study .group{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;margin:6px 0;padding:10px 12px;background:#1c2230}
+#notification-study .group b{color:var(--amber)}
+#notification-study .sectionlabel{font-size:10px;color:var(--muted);margin:12px 0 4px;letter-spacing:.08em}
+#notification-study .rail{width:min(390px,calc(100% - 24px))}
+#notification-study .rail .content{border-left:1px solid #2debff55;margin-left:17px;padding-left:14px}
+#notification-study .rail .cardrow{border-radius:4px 10px 10px 4px;background:transparent;border-top:0;border-right:0;border-bottom-color:var(--edge)}
+#notification-study .rail .cardrow:before{content:"";position:absolute;left:-20px;top:16px;width:7px;height:7px;border-radius:50%;background:var(--cyan)}
+#notification-study .deck{width:min(440px,calc(100% - 24px))}
+#notification-study .deck .content{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#notification-study .deck .cardrow{margin:0}
+#notification-study .deck .urgent,#notification-study .deck .empty{grid-column:1/-1}
+#notification-study .toast{overflow:hidden}
+#notification-study .toast .content{padding-top:6px}
+#notification-study .empty{text-align:center;padding:38px 10px;color:var(--muted)}
+#notification-study .empty strong{display:block;color:var(--cyan);font-size:15px;padding-bottom:5px}
+#notification-study .demo{position:absolute;bottom:0;left:0;right:0;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px;background:#111621e8;border-top:1px solid var(--edge)}
+#notification-study .demo span{font-size:10px;color:var(--muted)}
+#notification-study .status{color:var(--cyan)!important}
+@media(max-width:580px){#notification-study .window{width:93%;opacity:.45}#notification-study .bar .clock{display:none}#notification-study .surface{right:12px}#notification-study .deck .content{grid-template-columns:1fr}#notification-study .stage{min-height:670px}#notification-study .surface{max-height:520px}}
+@media(prefers-reduced-motion:reduce){#notification-study .surface{transition:none}}
+</style>
+<nav aria-label="Design concepts" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;color:var(--foreground)"><button type="button" data-select="Expanding inbox" aria-pressed="true">Expanding inbox</button><button type="button" data-select="Activity rail" aria-pressed="false">Activity rail</button><button type="button" data-select="App deck" aria-pressed="false">App deck</button></nav>
+<section data-variant="Expanding inbox" aria-label="Expanding inbox"><div class="stage" data-mode="inbox"></div></section>
+<section data-variant="Activity rail" aria-label="Activity rail" hidden><div class="stage" data-mode="rail"></div></section>
+<section data-variant="App deck" aria-label="App deck" hidden><div class="stage" data-mode="deck"></div></section>
+<script>
+(()=>{
+const root=document.getElementById('notification-study');
+root.querySelectorAll("[data-select]").forEach(button=>button.addEventListener("click",()=>{root.querySelectorAll("[data-variant]").forEach(section=>section.hidden=section.dataset.variant!==button.dataset.select);root.querySelectorAll("[data-select]").forEach(tab=>tab.setAttribute("aria-pressed",String(tab===button)));}));
+const sample=[
+ {id:1,app:'System',title:'Battery critically low',body:'Connect power · 5% remaining',urgent:true,unread:true,time:'14:32',action:'Power settings'},
+ {id:2,app:'Discord · Design',title:'Alex',body:'That layout looks great. Can you send the mockup?',unread:true,time:'14:30',action:'Open chat'},
+ {id:3,app:'Discord · Design',title:'Sam',body:'I pushed the latest assets.',unread:true,time:'14:28',action:'Open chat'},
+ {id:4,app:'GitHub',title:'Build passed',body:'quickshell · main',unread:false,time:'14:12',action:'View run'},
+ {id:5,app:'Firefox',title:'Download complete',body:'wallpaper.png',unread:false,time:'13:54',action:'Open file'}
+];
+const bell='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a2 2 0 0 1 2 2v.3a7 7 0 0 1 5 6.7v5l2 2v1H3v-1l2-2v-5a7 7 0 0 1 5-6.7V4a2 2 0 0 1 2-2zm-3 19h6a3 3 0 0 1-6 0z"/></svg>';
+for(const stage of root.querySelectorAll('.stage')){
+ const mode=stage.dataset.mode;
+ let records=sample.map(x=>({...x})),view='history',quiet=false,filter='all',expanded=new Set(),toastId=2,nextId=6,timer,confirm=false;
+ const settings={radius:14,width:mode==='deck'?440:mode==='rail'?390:365};
+ stage.innerHTML='<div class="bar"><div class="pill workspace">❄ &nbsp; <b>1</b> &nbsp; 2 &nbsp; 3</div><div class="pill clock">Mon 21 Dec · 14:32</div><div class="right"><button class="pill bell" aria-label="Toggle notifications"></button><div class="pill">◉ &nbsp; ▰</div></div></div><div class="window"><div>quickshell / widgets</div><pre>import QtQuick\nimport Quickshell\n\nItem {\n    required property Item origin\n    property bool active: true\n\n    // Notification service\n    // Desktop shell\n}</pre></div><div class="surface '+mode+'" aria-label="Notification surface"></div><div class="demo"><span>PREVIEW</span><button data-do="arrive">New message</button><button data-do="burst">Burst ×5</button><button data-do="critical">Critical</button><button data-do="reset">Reset</button><span class="status" aria-live="polite"></span></div>';
+ const surface=stage.querySelector('.surface'),origin=stage.querySelector('.bell'),status=stage.querySelector('.status');
+ const setStatus=t=>status.textContent=t;
+ function card(n){return '<article class="cardrow '+(n.urgent?'urgent ':'')+(n.unread?'unread':'')+'"><div class="row"><span class="app">'+(n.urgent?'! CRITICAL · ':'')+n.app+'</span><span class="meta">'+n.time+'</span></div><div class="row"><h3>'+n.title+'</h3><button data-do="dismiss" data-id="'+n.id+'" aria-label="Dismiss '+n.title+'">×</button></div><p>'+n.body+'</p><div class="actions"><button data-do="action" data-id="'+n.id+'">'+n.action+' ↗</button>'+(n.unread?'<button data-do="read" data-id="'+n.id+'">Mark read</button>':'')+'</div></article>'}
+ function render(){
+ const unread=records.filter(n=>n.unread).length,urgent=records.some(n=>n.urgent);
+ origin.innerHTML=bell+(unread>0?unread:'')+(quiet?' ☾':'');
+ origin.className='pill bell '+(urgent?'critical ':quiet?'quiet ':'')+(view!=='closed'?'open':'');
+ origin.setAttribute('aria-expanded',String(view!=='closed'));
+ surface.className='surface '+mode+' '+(view==='closed'?'closed':view==='toast'?'toast':'');
+ surface.inert=view==='closed';
+ surface.style.setProperty('--radius',settings.radius+'px');
+ surface.style.width='min('+settings.width+'px, calc(100% - 24px))';
+ if(view==='closed')return;
+ if(view==='toast'){
+ const n=records.find(x=>x.id===toastId);
+ if(!n){view='closed';render();return}
+ surface.innerHTML='<div class="content">'+card(n)+'</div><div class="head"><span class="meta">'+unread+' unread</span><button data-do="history">View history ↓</button></div>';return;
+ }
+ const items=records.filter(n=>filter==='all'||n.unread);
+ let body='';
+ if(!items.length)body='<div class="empty"><strong>✓ All caught up</strong>'+(records.length?'No unread notifications.':'Nothing waiting for you.')+'</div>';
+ else if(mode==='rail'){
+ body='<div class="sectionlabel">TODAY · '+items.length+' events</div>'+items.map(card).join('');
+ }else{
+ const urgentItems=items.filter(n=>n.urgent);
+ const groups=new Map();
+ for(const n of items.filter(n=>!n.urgent)){if(!groups.has(n.app))groups.set(n.app,[]);groups.get(n.app).push(n)}
+ body=urgentItems.map(card).join('');
+ for(const [app,list] of groups){
+ if(mode==='inbox'&&list.length===1){body+=card(list[0]);continue}
+ const isOpen=expanded.has(app);
+ body+='<div><button class="group" data-do="group" data-id="'+list[0].id+'" aria-expanded="'+isOpen+'"><span>'+app+'<br><span class="meta">'+list[0].title+'</span></span><b>'+list.filter(n=>n.unread).length+' / '+list.length+' '+(isOpen?'⌃':'⌄')+'</b></button>'+(isOpen?list.map(card).join(''):'')+'</div>';
+ }
+ }
+ surface.innerHTML='<div class="head"><div><strong>'+(mode==='rail'?'Activity':mode==='deck'?'Applications':'Notifications')+'</strong><div class="meta">'+unread+' unread · '+records.length+' retained</div></div><button data-do="close" aria-label="Close history">×</button></div><div class="toolbar"><button data-do="filter">'+(filter==='all'?'All ▾':'Unread ▾')+'</button><button data-do="quiet" class="'+(quiet?'on':'')+'">☾ '+(quiet?'DND on':'DND off')+'</button><button data-do="allread">Mark all read</button><button data-do="clear">'+(confirm?'Confirm clear':'Clear…')+'</button></div><div class="content">'+body+'</div>';
+ }
+ function arrive(count,critical=false){
+ for(let i=0;i<count;i++){const n={id:nextId++,app:critical?'System':'Discord · Design',title:critical?'Disk space critical':'Alex',body:critical?'Less than 500 MB available.':'New message in #design'+(count>1?' · '+(i+1):''),time:'Now',urgent:critical,unread:true,action:critical?'Storage settings':'Open chat'};records.unshift(n);toastId=n.id}
+ if(view!=='history'&&(!quiet||critical)){view='toast';clearTimeout(timer);if(!critical)timer=setTimeout(()=>{if(view==='toast'){view='closed';render()}},6500)}
+ setStatus(count+' received');render();
+ }
+ stage.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b===origin){view=view==='history'?'closed':'history';confirm=false;render();return}
+ const n=records.find(x=>x.id===Number(b.dataset.id));
+ switch(b.dataset.do){
+ case 'arrive':arrive(1);return;case 'burst':arrive(5);return;case 'critical':arrive(1,true);return;
+ case 'history':view='history';break;case 'close':view='closed';break;
+ case 'quiet':quiet=!quiet;break;case 'filter':filter=filter==='all'?'unread':'all';break;
+ case 'group':if(n){if(expanded.has(n.app))expanded.delete(n.app);else expanded.add(n.app)}break;
+ case 'read':if(n)n.unread=false;break;case 'allread':records.forEach(x=>x.unread=false);break;
+ case 'dismiss':if(n)records=records.filter(x=>x!==n);break;
+ case 'action':if(n){n.unread=false;setStatus(n.action+' · simulated');view='closed'}break;
+ case 'clear':if(confirm){records=[];confirm=false}else confirm=true;break;
+ case 'reset':clearTimeout(timer);records=sample.map(x=>({...x}));nextId=6;view='history';quiet=false;filter='all';expanded.clear();confirm=false;setStatus('');break;
+ }
+ render();
+ });
+ stage.querySelector('.window').addEventListener('click',()=>{view='closed';confirm=false;render()});
+ stage.addEventListener('keydown',e=>{if(e.key==='Escape'){view='closed';confirm=false;render();origin.focus()}});
+ render();
+ if(globalThis.Tweak){const tweak=new Tweak({container:stage,onChange:render});tweak.addSlider(settings,'radius',{label:'Corner radius',min:0,max:24,unit:'px'});tweak.addSlider(settings,'width',{label:'Panel width',min:300,max:480,unit:'px'})}
+}
+})();
+</script>
+</div>

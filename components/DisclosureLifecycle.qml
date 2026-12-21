@@ -101,6 +101,7 @@ QtObject {
             return true;
 
         root.focusReleaseRequested(reason);
+        internal.focusEntrySent = false;
         internal.lifecycleState = DisclosureLifecycle.Closing;
         root.startTransition(0);
         return true;

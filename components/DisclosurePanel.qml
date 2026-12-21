@@ -63,7 +63,7 @@ PanelWindow {
     // Remove the native input region before the closing presentation runs so
     // a transparent or off-screen layer can never consume application clicks.
     mask: Region {
-        item: disclosureLifecycle.interactive ? root.inputTarget : null
+        item: disclosureLifecycle.interactive && root.revealProgress > 0 ? root.inputTarget : null
     }
 
     Item {
@@ -132,7 +132,7 @@ PanelWindow {
         active: root.clickAwayEnabled && disclosureLifecycle.interactive
 
         onCleared: {
-            if (disclosureLifecycle.requestedOpen) {
+            if (root.clickAwayEnabled && disclosureLifecycle.requestedOpen) {
                 disclosureLifecycle.requestClose(DisclosureLifecycle.FocusLoss, DisclosureLifecycle.Pointer);
             }
         }
