@@ -10,61 +10,42 @@ PanelWindow {
     required property ShellScreen output
 
     screen: output
-    implicitWidth: clockContent.implicitWidth + 28
-    implicitHeight: Theme.barReservedHeight
+    implicitHeight: Theme.topBarHeight
     color: "transparent"
     focusable: false
-    exclusiveZone: 0
+    exclusiveZone: Theme.barReservedHeight
 
     anchors {
         top: true
+        left: true
         right: true
     }
 
     WlrLayershell.namespace: "quickshell:secondary-glance"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
-    // Secondary surfaces are deliberately glance-only and never intercept input.
     mask: Region {
-        width: 0
-        height: 0
+        Region { item: titleIsland }
+        Region { item: clockIsland }
     }
 
-    Rectangle {
-        anchors.fill: parent
-        color: Theme.islandSurface
-        radius: Theme.islandRadius
+    WindowTitleIsland {
+        id: titleIsland
 
-        border {
-            width: Theme.islandBorderWidth
-            color: Theme.borderDefault
+        anchors {
+            left: parent.left
+            leftMargin: 8
+            verticalCenter: parent.verticalCenter
         }
     }
 
-    Row {
-        id: clockContent
+    ClockIsland {
+        id: clockIsland
 
-        anchors.centerIn: parent
-        spacing: 8
-
-        Text {
-            text: systemClock.date.toLocaleTimeString(Qt.locale(), "HH:mm")
-            color: Theme.textPrimary
-            font.family: Theme.fontFamily
-            font.pixelSize: 15
-            font.weight: Font.DemiBold
+        anchors {
+            right: parent.right
+            rightMargin: 8
+            verticalCenter: parent.verticalCenter
         }
-
-        Text {
-            text: systemClock.date.toLocaleDateString(Qt.locale(), "ddd d MMM")
-            color: Theme.textMuted
-            font.family: Theme.fontFamily
-            font.pixelSize: 11
-        }
-    }
-
-    SystemClock {
-        id: systemClock
-        precision: SystemClock.Minutes
     }
 }

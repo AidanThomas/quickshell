@@ -18,39 +18,22 @@ PanelWindow {
     color: "transparent"
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
-    // Use the existing Hyprland blur rule for the shell's glass material.
-    WlrLayershell.namespace: "quickshell"
+    WlrLayershell.namespace: "quickshell:power-menu"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: primary && PowerSession.opened ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
-    property bool captureReady: false
-    property bool captureRequested: false
+    readonly property string wallpaperPath: PowerSession.wallpapersByOutput[output.name] ?? ""
+    property bool wallpaperTimedOut: false
+    readonly property bool backgroundReady: wallpaperTimedOut || (PowerSession.wallpaperQueryReady
+        && (wallpaperPath.length === 0 || wallpaper.status === Image.Ready || wallpaper.status === Image.Error))
 
-    visible: (PowerSession.opened && captureReady) || backdrop.opacity > 0
+    visible: (PowerSession.opened && backgroundReady) || backdrop.opacity > 0
 
     Connections {
         target: PowerSession
         function onOpenedChanged() {
-            if (PowerSession.opened) {
-                if (root.visible && root.captureReady)
-                    return;
-                root.captureReady = false;
-                root.captureRequested = true;
-                captureTimeout.restart();
-            } else {
-                captureTimeout.stop();
-                if (!root.visible) {
-                    root.captureRequested = false;
-                    root.captureReady = false;
-                }
-            }
-        }
-    }
-
-    Component.onCompleted: {
-        if (PowerSession.opened) {
-            captureRequested = true;
-            captureTimeout.restart();
+            if (PowerSession.opened)
+                root.wallpaperTimedOut = false;
         }
     }
 
@@ -60,16 +43,13 @@ PanelWindow {
     }
 
     Timer {
-        id: captureTimeout
         interval: 250
-        onTriggered: root.captureReady = true
+        running: PowerSession.opened && !root.backgroundReady
+        onTriggered: root.wallpaperTimedOut = true
     }
 
     onVisibleChanged: {
-        if (!visible) {
-            captureRequested = false;
-            captureReady = false;
-        } else if (primary) {
+        if (visible && primary) {
             Qt.callLater(view.focusEntry);
         }
     }
@@ -78,7 +58,7 @@ PanelWindow {
     Item {
         id: backdrop
         anchors.fill: parent
-        opacity: PowerSession.opened && root.captureReady ? 1 : 0
+        opacity: PowerSession.opened && root.backgroundReady ? 1 : 0
 
         Behavior on opacity {
             NumberAnimation {
@@ -87,36 +67,29 @@ PanelWindow {
             }
         }
 
-        ScreencopyView {
-            id: snapshot
-            anchors.fill: parent
-            captureSource: root.captureRequested ? root.output : null
-            live: false
-            paintCursor: false
-            constraintSize: Qt.size(Math.max(1, width / 4), Math.max(1, height / 4))
-            visible: false
-            onHasContentChanged: {
-                if (hasContent && PowerSession.opened && root.captureRequested) {
-                    captureTimeout.stop();
-                    root.captureReady = true;
-                }
-            }
-        }
-
-        MultiEffect {
-            anchors.fill: parent
-            source: snapshot
-            visible: snapshot.hasContent
-            blurEnabled: true
-            blur: 1
-            blurMax: 64
-            blurMultiplier: 1
-            autoPaddingEnabled: false
-        }
-
         Rectangle {
             anchors.fill: parent
-            color: snapshot.hasContent ? "#73080C15" : "#BF080C15"
+            color: "#080C15"
+        }
+
+        Image {
+            id: wallpaper
+            anchors.fill: parent
+            source: (PowerSession.opened || root.visible) && root.wallpaperPath.length > 0
+                ? Qt.resolvedUrl(root.wallpaperPath) : ""
+            fillMode: Image.PreserveAspectCrop
+            sourceSize: Qt.size(Math.max(1, root.output.width / 2), Math.max(1, root.output.height / 2))
+            asynchronous: true
+            visible: status === Image.Ready
+            clip: true
+            layer.enabled: visible
+            layer.effect: MultiEffect {
+                blurEnabled: true
+                blur: 1
+                blurMax: 64
+                blurMultiplier: 1
+                autoPaddingEnabled: false
+            }
         }
 
         NixLogo {

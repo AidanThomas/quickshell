@@ -124,17 +124,11 @@ Item {
                 }
             }
 
-            WidgetIsland {
+            WindowTitleIsland {
                 id: activeContextIsland
 
                 visible: topBar.layoutMode !== LayoutPolicy.Minimum
-                hoverEnabled: false
-                horizontalPadding: 10
-
-                WindowTitleWidget {
-                    id: windowTitleWidget
-                    compact: topBar.layoutMode === LayoutPolicy.Compact
-                }
+                compact: topBar.layoutMode === LayoutPolicy.Compact
             }
 
         }
@@ -292,24 +286,8 @@ Item {
                 }
             }
 
-            InteractiveIsland {
+            ClockIsland {
                 id: clockIsland
-
-                horizontalPadding: 14
-                disclosure: clockWidget.disclosure
-                accessibleName: "Clock and calendar"
-                tooltipText: "Open calendar"
-
-                onPrimaryTriggered: inputSource => clockWidget.toggleCalendar(inputSource)
-                onEscapeRequested: clockWidget.closeCalendar(
-                    DisclosureLifecycle.Escape,
-                    DisclosureLifecycle.Keyboard
-                )
-
-                ClockWidget {
-                    id: clockWidget
-                    popupOrigin: clockIsland
-                }
             }
         }
     }

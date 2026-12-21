@@ -29,6 +29,8 @@ Item {
     property real uptime: -1
     property int sessions: -1
     property bool restartRecommended: false
+    property var wallpapersByOutput: ({})
+    property bool wallpaperQueryReady: false
     property string osRelease: ""
     property string systemGeneration: ""
     property string kernelVersion: ""
@@ -53,6 +55,9 @@ Item {
         pendingAction = "";
         error = "";
         capabilities = ({});
+        wallpaperQueryReady = false;
+        wallpapersByOutput = ({});
+        wallpaperProbe.running = true;
         opened = true;
         refreshCapabilities();
         refreshProvenance();
@@ -165,6 +170,23 @@ Item {
             telemetryProbe.running = true;
     }
 
+    function updateWallpapers(text: string): void {
+        const wallpapers = {};
+        try {
+            const outputsByNamespace = JSON.parse(text);
+            for (const outputs of Object.values(outputsByNamespace)) {
+                for (const output of outputs) {
+                    if (output.name && typeof output.displaying?.image === "string")
+                        wallpapers[output.name] = output.displaying.image;
+                }
+            }
+        } catch (error) {
+            // An unavailable wallpaper daemon leaves the menu's opaque backdrop.
+        }
+        root.wallpapersByOutput = wallpapers;
+        root.wallpaperQueryReady = true;
+    }
+
     function updateCpu(text: string): void {
         const counters = text.split("\n")[0].trim().split(/\s+/).slice(1, 9).map(Number);
         if (counters.length !== 8 || counters.some(value => !Number.isFinite(value))) {
@@ -211,6 +233,13 @@ Item {
         command: ["bash", Quickshell.shellPath("widgets/power/session-status.sh"), "capabilities"]
         stdout: StdioCollector { id: capabilityOutput }
         onExited: code => root.capabilities = code === 0 ? root.parse(capabilityOutput.text) : ({})
+    }
+
+    Process {
+        id: wallpaperProbe
+        command: ["timeout", "1s", "awww", "query", "--json"]
+        stdout: StdioCollector { id: wallpaperOutput }
+        onExited: code => root.updateWallpapers(code === 0 ? wallpaperOutput.text : "{}")
     }
 
     Process {

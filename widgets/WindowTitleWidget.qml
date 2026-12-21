@@ -12,7 +12,24 @@ Item {
     property bool compact: false
     property int maximumWidth: 130
 
-    readonly property var activeWindow: Hyprland.activeToplevel
+    readonly property var outputMonitor: Hyprland.monitors.values.find(monitor =>
+        monitor.name === root.QsWindow.window?.screen?.name) ?? null
+    readonly property var focusedWindow: Hyprland.activeToplevel
+    property var lastFocusedWindow: null
+    readonly property var activeWindow: {
+        const monitor = root.outputMonitor;
+        if (!monitor || monitor.focused || root.focusedWindow?.monitor === monitor)
+            return root.focusedWindow ?? null;
+
+        const workspace = monitor.activeWorkspace;
+        const windows = Array.from(workspace?.toplevels.values ?? []);
+        if (windows.includes(root.lastFocusedWindow))
+            return root.lastFocusedWindow;
+
+        const lastAddress = String(workspace?.lastIpcObject?.lastwindow ?? "").replace(/^0x/, "");
+        return windows.find(window => window.address.replace(/^0x/, "") === lastAddress)
+            ?? windows[0] ?? null;
+    }
     readonly property var windowMetadata: activeWindow?.lastIpcObject ?? ({})
     readonly property string applicationId: String(activeWindow?.wayland?.appId ?? "").trim()
         || String(windowMetadata.class ?? "").trim()
@@ -47,6 +64,15 @@ Item {
             return `${applicationName}: ${fullTitle}`;
         return `${applicationName} focused`;
     }
+
+    function rememberFocusedWindow(): void {
+        if (root.outputMonitor && root.focusedWindow?.monitor === root.outputMonitor)
+            root.lastFocusedWindow = root.focusedWindow;
+    }
+
+    onFocusedWindowChanged: rememberFocusedWindow()
+    onOutputMonitorChanged: rememberFocusedWindow()
+    Component.onCompleted: rememberFocusedWindow()
 
     function readableApplicationId(identifier: string): string {
         const leaf = identifier.split(".").filter(part => part.length > 0).pop() ?? identifier;
