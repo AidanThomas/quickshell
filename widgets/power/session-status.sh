@@ -3,7 +3,9 @@
 export LC_ALL=C
 
 if [[ $1 == capabilities ]]; then
-    command -v hyprlock >/dev/null && printf 'lock=yes\n'
+    if command -v quickshell >/dev/null && [[ -r "${2:-}" ]]; then
+        printf 'lock=yes\n'
+    fi
     if command -v hyprctl >/dev/null && hyprctl monitors >/dev/null 2>&1; then
         printf 'logout=yes\n'
     fi

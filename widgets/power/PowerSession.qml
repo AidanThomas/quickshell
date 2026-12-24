@@ -13,6 +13,7 @@ Item {
     property Item returnOrigin: null
     property string pendingAction: ""
     property string runningAction: ""
+    property string pendingLockRequest: ""
     property string error: ""
     property var capabilities: ({})
     property var history: []
@@ -29,8 +30,6 @@ Item {
     property real uptime: -1
     property int sessions: -1
     property bool restartRecommended: false
-    property var wallpapersByOutput: ({})
-    property bool wallpaperQueryReady: false
     property string osRelease: ""
     property string systemGeneration: ""
     property string kernelVersion: ""
@@ -46,6 +45,7 @@ Item {
     ]
     readonly property var pending: actions.find(action => action.key === pendingAction) ?? null
     readonly property bool busy: runningAction !== ""
+    readonly property string lockscreenPath: Quickshell.shellPath("lockscreen.qml")
 
     function open(origin = null): void {
         if (opened)
@@ -55,9 +55,7 @@ Item {
         pendingAction = "";
         error = "";
         capabilities = ({});
-        wallpaperQueryReady = false;
-        wallpapersByOutput = ({});
-        wallpaperProbe.running = true;
+        WallpaperSource.refresh();
         opened = true;
         refreshCapabilities();
         refreshProvenance();
@@ -120,13 +118,13 @@ Item {
     }
 
     function execute(key: string): void {
-        if (busy || !opened || !available(key))
+        if (busy || executor.running || !opened || !available(key))
             return;
 
         // Fixed argument vectors. Login1 enforces policy and inhibitors; no
         // force flags or privilege escalation are used.
         const commands = {
-            lock: ["hyprlock", "--immediate-render"],
+            lock: ["quickshell", "--no-duplicate", "--daemonize", "--path", root.lockscreenPath],
             logout: ["hyprctl", "dispatch", "hl.dsp.exit()"],
             Suspend: ["busctl", "--system", "--allow-interactive-authorization=yes", "--timeout=120s", "call", "org.freedesktop.login1", "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "Suspend", "b", "true"],
             Reboot: ["busctl", "--system", "--allow-interactive-authorization=yes", "--timeout=120s", "call", "org.freedesktop.login1", "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "Reboot", "b", "true"],
@@ -134,11 +132,30 @@ Item {
         };
         // Execute via bash's exec so a missing executable produces an exit code.
         runningAction = key;
+        if (key === "lock") {
+            pendingLockRequest = String(Date.now());
+            executor.environment = {
+                QUICKSHELL_LOCK_REQUEST: pendingLockRequest,
+                QUICKSHELL_LOCK_WALLPAPERS: JSON.stringify(WallpaperSource.pathsByOutput)
+            };
+            lockReadyTimeout.restart();
+        } else {
+            executor.environment = ({});
+        }
         executor.command = ["bash", "-c", 'exec "$@"', "session-action"].concat(commands[key]);
         executor.running = true;
         // Release exclusive input so a Polkit agent can display its prompt.
         if (capabilities[key] === "challenge")
             close(false);
+    }
+
+    function lockReady(request: string): void {
+        if (runningAction !== "lock" || pendingLockRequest !== request)
+            return;
+        lockReadyTimeout.stop();
+        pendingLockRequest = "";
+        runningAction = "";
+        close(false);
     }
 
     function parse(text: string): var {
@@ -170,22 +187,6 @@ Item {
             telemetryProbe.running = true;
     }
 
-    function updateWallpapers(text: string): void {
-        const wallpapers = {};
-        try {
-            const outputsByNamespace = JSON.parse(text);
-            for (const outputs of Object.values(outputsByNamespace)) {
-                for (const output of outputs) {
-                    if (output.name && typeof output.displaying?.image === "string")
-                        wallpapers[output.name] = output.displaying.image;
-                }
-            }
-        } catch (error) {
-            // An unavailable wallpaper daemon leaves the menu's opaque backdrop.
-        }
-        root.wallpapersByOutput = wallpapers;
-        root.wallpaperQueryReady = true;
-    }
 
     function updateCpu(text: string): void {
         const counters = text.split("\n")[0].trim().split(/\s+/).slice(1, 9).map(Number);
@@ -230,17 +231,11 @@ Item {
 
     Process {
         id: capabilityProbe
-        command: ["bash", Quickshell.shellPath("widgets/power/session-status.sh"), "capabilities"]
+        command: ["bash", Quickshell.shellPath("widgets/power/session-status.sh"), "capabilities", root.lockscreenPath]
         stdout: StdioCollector { id: capabilityOutput }
         onExited: code => root.capabilities = code === 0 ? root.parse(capabilityOutput.text) : ({})
     }
 
-    Process {
-        id: wallpaperProbe
-        command: ["timeout", "1s", "awww", "query", "--json"]
-        stdout: StdioCollector { id: wallpaperOutput }
-        onExited: code => root.updateWallpapers(code === 0 ? wallpaperOutput.text : "{}")
-    }
 
     Process {
         id: telemetryProbe
@@ -268,12 +263,16 @@ Item {
         id: executor
         stdout: StdioCollector { id: executionOutput }
         stderr: StdioCollector { id: executionError }
-        onStarted: {
-            if (root.runningAction === "lock")
-                root.close(false);
-        }
         onExited: code => {
             const action = root.runningAction;
+            // The lock launcher exits as soon as it daemonizes. Keep the
+            // power backdrop mapped until the lock itself confirms security.
+            if (!action || (action === "lock" && code === 0))
+                return;
+            if (action === "lock") {
+                lockReadyTimeout.stop();
+                root.pendingLockRequest = "";
+            }
             root.runningAction = "";
             const output = executionOutput.text.trim();
             if (code !== 0 || (action === "logout" && output !== "ok")) {
@@ -283,6 +282,17 @@ Item {
             } else {
                 root.close(false);
             }
+        }
+    }
+
+    Timer {
+        id: lockReadyTimeout
+        interval: 8000
+        onTriggered: {
+            root.pendingLockRequest = "";
+            root.runningAction = "";
+            root.open();
+            root.error = "Lockscreen did not report that it was ready.";
         }
     }
 
@@ -330,5 +340,6 @@ Item {
         }
         function open(): void { root.open(); }
         function close(): void { root.close(); }
+        function lockReady(request: string): void { root.lockReady(request); }
     }
 }

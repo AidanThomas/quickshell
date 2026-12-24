@@ -5,7 +5,6 @@ import qs.config
 import qs.widgets.system
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 
@@ -22,10 +21,9 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: primary && PowerSession.opened ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
-    readonly property string wallpaperPath: PowerSession.wallpapersByOutput[output.name] ?? ""
+    readonly property string wallpaperPath: WallpaperSource.pathsByOutput[output.name] ?? ""
     property bool wallpaperTimedOut: false
-    readonly property bool backgroundReady: wallpaperTimedOut || (PowerSession.wallpaperQueryReady
-        && (wallpaperPath.length === 0 || wallpaper.status === Image.Ready || wallpaper.status === Image.Error))
+    readonly property bool backgroundReady: wallpaperTimedOut || (WallpaperSource.ready && wallpaperBackdrop.wallpaperSettled)
 
     visible: (PowerSession.opened && backgroundReady) || backdrop.opacity > 0
 
@@ -67,40 +65,13 @@ PanelWindow {
             }
         }
 
-        Rectangle {
+        SessionBackdrop {
+            id: wallpaperBackdrop
             anchors.fill: parent
-            color: "#080C15"
-        }
-
-        Image {
-            id: wallpaper
-            anchors.fill: parent
-            source: (PowerSession.opened || root.visible) && root.wallpaperPath.length > 0
-                ? Qt.resolvedUrl(root.wallpaperPath) : ""
-            fillMode: Image.PreserveAspectCrop
-            sourceSize: Qt.size(Math.max(1, root.output.width / 2), Math.max(1, root.output.height / 2))
-            asynchronous: true
-            visible: status === Image.Ready
-            clip: true
-            layer.enabled: visible
-            layer.effect: MultiEffect {
-                blurEnabled: true
-                blur: 1
-                blurMax: 64
-                blurMultiplier: 1
-                autoPaddingEnabled: false
-            }
-        }
-
-        NixLogo {
-            anchors.centerIn: parent
-            iconSize: root.primary
-                ? Math.min(850 * center.scale, parent.width * 0.78, parent.height * 0.9) : 24
-            width: iconSize
-            height: iconSize
-            monochrome: false
-            opacity: 0.16
-            visible: root.primary
+            output: root.output
+            wallpaperPath: PowerSession.opened || root.visible ? root.wallpaperPath : ""
+            contentScale: center.scale
+            showLogo: root.primary
         }
 
         // Secondary outputs are covered as well; only the primary owns focus.
