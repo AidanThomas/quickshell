@@ -27,6 +27,7 @@ Item {
         : trayAttentionCount > 1 ? trayAttentionCount + " applications need attention" : ""
     readonly property var networkDevices: Networking.devices.values
     readonly property var wifiDevices: networkDevices.filter(device => device.type === DeviceType.Wifi)
+    readonly property bool canScanWifi: Networking.wifiEnabled && Networking.wifiHardwareEnabled && wifiDevices.length > 0
     readonly property int connectivity: Networking.connectivity
     readonly property bool networkAvailable: Networking.backend !== NetworkBackendType.None
         && (networkDevices.length > 0 || connectivity !== NetworkConnectivity.Unknown)
@@ -94,7 +95,7 @@ Item {
                 return "Open a browser to sign in to this network.";
             if (networkAlert === "Limited connectivity")
                 return "The network is connected, but internet access is limited.";
-            return "Choose a saved connection or check the network cable.";
+            return "Choose an available connection or check the network cable.";
         }
         if (!connectedDevice && networkConnecting)
             return "Waiting for NetworkManager.";
@@ -105,18 +106,20 @@ Item {
     readonly property var availableConnections: {
         const connections = [];
         for (const device of networkDevices) {
-            if (device.type === DeviceType.Wifi && !Networking.wifiEnabled)
+            if (device.type === DeviceType.Wifi && !canScanWifi)
                 continue;
             if (device.type === DeviceType.Wired && !device.hasLink)
                 continue;
 
             for (const network of device.networks.values) {
-                if (!network.connected && network.known && network.name)
+                if (!network.connected && network.name && (network.known || device.type === DeviceType.Wifi))
                     connections.push(network);
             }
         }
         return connections;
     }
+    readonly property var savedConnections: availableConnections.filter(network => network.known)
+    readonly property var nearbyWifiNetworks: availableConnections.filter(network => !network.known)
     readonly property bool canEnableWifi: networkAvailable && Networking.wifiHardwareEnabled
         && !Networking.wifiEnabled && wifiDevices.length > 0
     readonly property bool canCheckConnectivity: networkAvailable && Networking.canCheckConnectivity
@@ -264,7 +267,7 @@ Item {
             target: modelData
             property: "scannerEnabled"
             value: true
-            when: root.scanNetworks
+            when: root.scanNetworks && root.canScanWifi
         }
     }
 

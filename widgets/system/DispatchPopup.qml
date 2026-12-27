@@ -26,6 +26,8 @@ DisclosurePopup {
 
     property int selectedSection: -1
     property Network pendingConnection: null
+    property bool pendingUsedPassword: false
+    property WifiNetwork passwordNetwork: null
     property string connectionMessage: ""
 
     readonly property int currentSection: selectedSection >= 0 ? selectedSection : preferredSection
@@ -90,6 +92,7 @@ DisclosurePopup {
 
     function selectSection(section: int, keyboard: bool) {
         if (selectedSection !== section) {
+            passwordNetwork = null;
             selectedSection = section;
             ledger.contentY = 0;
         }
@@ -97,14 +100,45 @@ DisclosurePopup {
             sectionButtons.itemAt(section)?.forceActiveFocus(Qt.TabFocusReason);
     }
 
-    function connectNetwork(network: Network) {
+    function connectNetwork(network: Network, password: string) {
         if (!network || network.connected || network.stateChanging || pendingConnection)
             return;
 
+        passwordNetwork = null;
         connectionMessage = "";
+        pendingUsedPassword = password.length > 0;
         pendingConnection = network;
         reconnectTimeout.restart();
-        network.connect();
+        if (password.length)
+            network.connectWithPsk(password);
+        else
+            network.connect();
+    }
+
+    function supportsWifiPassword(network: Network): bool {
+        const security = network?.security;
+        return security === WifiSecurityType.WpaPsk || security === WifiSecurityType.Wpa2Psk
+            || security === WifiSecurityType.Sae;
+    }
+
+    function submitWifiPassword() {
+        if (wifiPassword.text.length)
+            connectNetwork(passwordNetwork, wifiPassword.text);
+    }
+
+    onPasswordNetworkChanged: wifiPassword.clear()
+    onInteractionEnabledChanged: {
+        if (!interactionEnabled)
+            passwordNetwork = null;
+    }
+
+    Connections {
+        target: popup.status
+
+        function onCanScanWifiChanged() {
+            if (!popup.status.canScanWifi)
+                popup.passwordNetwork = null;
+        }
     }
 
     Connections {
@@ -125,16 +159,26 @@ DisclosurePopup {
 
         function onConnectedChanged() {
             if (popup.pendingConnection?.connected) {
-                popup.connectionMessage = "Connection restored.";
+                popup.connectionMessage = "Connected.";
                 popup.pendingConnection = null;
                 reconnectTimeout.stop();
             }
         }
 
-        function onConnectionFailed() {
-            popup.connectionMessage = "Could not connect. Check the cable or saved connection.";
+        function onConnectionFailed(reason) {
+            const network = popup.pendingConnection;
             popup.pendingConnection = null;
             reconnectTimeout.stop();
+            if (reason === ConnectionFailReason.NoSecrets && popup.supportsWifiPassword(network)
+                    && popup.interactionEnabled && popup.currentSection === DispatchPopup.Network) {
+                popup.connectionMessage = popup.pendingUsedPassword ? "Password rejected. Try again." : "";
+                popup.passwordNetwork = network;
+                wifiPassword.forceActiveFocus(Qt.OtherFocusReason);
+            } else if (reason === ConnectionFailReason.NoSecrets && !popup.supportsWifiPassword(network)) {
+                popup.connectionMessage = "This network requires credentials configured in NetworkManager.";
+            } else {
+                popup.connectionMessage = "Could not connect to the selected network.";
+            }
         }
     }
 
@@ -145,6 +189,23 @@ DisclosurePopup {
             popup.connectionMessage = popup.pendingConnection
                 ? "Connection is taking longer than expected." : "The selected network is no longer available.";
             popup.pendingConnection = null;
+        }
+    }
+
+    Component {
+        id: connectionDelegate
+
+        LedgerRow {
+            required property Network modelData
+            readonly property bool newWifi: modelData ? !modelData.known : false
+            iconName: popup.linkIcon(modelData?.device)
+            title: modelData?.name ?? ""
+            detail: modelData ? popup.linkDetails(modelData.device, modelData)
+                + (newWifi ? " · " + WifiSecurityType.toString(modelData.security) : "") : ""
+            value: modelData?.stateChanging ? "Connecting…" : ""
+            actionText: modelData && !modelData.stateChanging ? (newWifi ? "Join" : "Connect") : ""
+            actionEnabled: !popup.pendingConnection && !popup.passwordNetwork
+            onActivated: popup.connectNetwork(modelData, "")
         }
     }
 
@@ -451,12 +512,70 @@ DisclosurePopup {
                         }
                     }
 
-                    LedgerGroup {
-                        visible: popup.currentSection === DispatchPopup.Network && popup.activity.monitoring
-                        title: "Network activity"
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        visible: popup.currentSection === DispatchPopup.Network
+                            && (!!popup.passwordNetwork || !!popup.pendingConnection || !!popup.connectionMessage)
 
-                        NetworkHistory {
-                            activity: popup.activity
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            visible: !!popup.passwordNetwork
+                            spacing: 6
+
+                            LedgerRow {
+                                iconName: "system.wifi"
+                                title: popup.passwordNetwork?.name ?? ""
+                                detail: popup.connectionMessage || "Enter the Wi-Fi password."
+                                actionText: "Cancel"
+                                onActivated: {
+                                    popup.passwordNetwork = null;
+                                    popup.connectionMessage = "";
+                                    sectionButtons.itemAt(DispatchPopup.Network)?.forceActiveFocus(Qt.OtherFocusReason);
+                                }
+                            }
+
+                            RowLayout {
+                                Layout.fillWidth: true
+                                Layout.leftMargin: 8
+                                Layout.rightMargin: 8
+
+                                Controls.TextField {
+                                    id: wifiPassword
+
+                                    Layout.fillWidth: true
+                                    placeholderText: "Wi-Fi password"
+                                    Accessible.name: placeholderText
+                                    echoMode: TextInput.Password
+                                    inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
+                                    font.family: Theme.fontFamily
+                                    color: Theme.textPrimary
+                                    placeholderTextColor: Theme.textMuted
+                                    background: Rectangle {
+                                        radius: 6
+                                        color: Theme.popupSurfaceRaised
+                                        border.color: wifiPassword.activeFocus ? Theme.accentCyan : Theme.borderDefault
+                                    }
+                                    onAccepted: popup.submitWifiPassword()
+                                }
+
+                                DispatchButton {
+                                    text: "Join"
+                                    enabled: wifiPassword.text.length > 0 && !popup.pendingConnection
+                                    onClicked: popup.submitWifiPassword()
+                                }
+                            }
+                        }
+
+                        Text {
+                            Layout.fillWidth: true
+                            Layout.topMargin: 4
+                            visible: !popup.passwordNetwork && text.length > 0
+                            text: popup.pendingConnection ? "Connecting to " + popup.pendingConnection.name + "…" : popup.connectionMessage
+                            color: Theme.textMuted
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 11
+                            textFormat: Text.PlainText
+                            wrapMode: Text.Wrap
                         }
                     }
 
@@ -465,37 +584,40 @@ DisclosurePopup {
                         title: "Other saved connections"
 
                         LedgerRow {
-                            visible: popup.status.availableConnections.length === 0
+                            visible: popup.status.savedConnections.length === 0
                             iconName: "system.network"
                             title: "No other saved connections available"
                             detail: "Reachable saved connections appear here."
                         }
 
                         Repeater {
-                            model: popup.currentSection === DispatchPopup.Network ? popup.status.availableConnections : []
+                            model: popup.currentSection === DispatchPopup.Network ? popup.status.savedConnections : []
+                            delegate: connectionDelegate
+                        }
+                    }
 
-                            LedgerRow {
-                                required property Network modelData
-                                iconName: popup.linkIcon(modelData.device)
-                                title: modelData.name
-                                detail: popup.linkDetails(modelData.device, modelData)
-                                value: modelData.stateChanging ? "Connecting…" : ""
-                                actionText: modelData.stateChanging ? "" : "Connect"
-                                actionEnabled: !popup.pendingConnection
-                                onActivated: popup.connectNetwork(modelData)
-                            }
+                    LedgerGroup {
+                        visible: popup.currentSection === DispatchPopup.Network && popup.status.canScanWifi
+                        title: "Nearby Wi-Fi networks"
+
+                        LedgerRow {
+                            visible: popup.status.nearbyWifiNetworks.length === 0
+                            iconName: "system.wifi"
+                            title: "Looking for nearby Wi-Fi networks…"
                         }
 
-                        Text {
-                            Layout.fillWidth: true
-                            Layout.topMargin: 4
-                            visible: text.length > 0
-                            text: popup.pendingConnection ? "Connecting to " + popup.pendingConnection.name + "…" : popup.connectionMessage
-                            color: Theme.textMuted
-                            font.family: Theme.fontFamily
-                            font.pixelSize: 11
-                            textFormat: Text.PlainText
-                            wrapMode: Text.Wrap
+                        Repeater {
+                            model: popup.currentSection === DispatchPopup.Network ? popup.status.nearbyWifiNetworks : []
+                            delegate: connectionDelegate
+                        }
+                    }
+
+                    LedgerGroup {
+                        visible: popup.currentSection === DispatchPopup.Network && popup.activity.monitoring
+                        title: "Network activity"
+
+                        NetworkHistory {
+                            activity: popup.activity
                         }
                     }
 
