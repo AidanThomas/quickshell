@@ -207,7 +207,6 @@ Item {
 
             InteractiveIsland {
                 id: notificationIsland
-                bottomAccentEnabled: false
 
                 visible: topBar.notificationsNeedSpace
                     || (topBar.layoutMode !== LayoutPolicy.Minimum && (!systemWidget.needsSpace
@@ -234,10 +233,8 @@ Item {
 
             InteractiveIsland {
                 id: volumeIsland
-                bottomAccentEnabled: false
 
                 disclosure: volumeWidget.disclosure
-                attention: volumeWidget.inputMuted || volumeWidget.outputMuted
                 wheelActionEnabled: volumeWidget.outputAvailable ?? false
                 accessibleName: "Audio"
                 accessibleDescription: volumeWidget.statusDescription ?? ""
@@ -268,7 +265,6 @@ Item {
                 visible: systemWidget.needsSpace || topBar.systemSpace >= minimumSpace
                 horizontalPadding: 9
                 disclosure: systemWidget.disclosure
-                attention: systemWidget.hasAttention
                 accessibleName: "System controls"
                 accessibleDescription: systemWidget.statusDescription
                 tooltipText: systemWidget.tooltipText

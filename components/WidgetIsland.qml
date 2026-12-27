@@ -13,11 +13,8 @@ Item {
 
     property bool hoverEnabled: true
     property bool surfaceVisible: true
-    property bool bottomAccentEnabled: true
     property bool active: false
     property bool pressed: false
-    property bool attention: false
-    property bool critical: false
     property bool keyboardFocused: false
     property bool muted: false
     property bool loading: false
@@ -25,17 +22,10 @@ Item {
     property real leadingSectionWidth: 0
     property color leadingSectionColor: "transparent"
 
-    property bool accentVisible: surfaceVisible && bottomAccentEnabled && !active && (attention || critical || keyboardFocused)
-    property color accentColor: critical
-        ? Theme.accentRed
-        : (attention ? Theme.accentAmber : Theme.accentCyan)
-    property color surfaceColor: active
-        ? Theme.islandSurfaceHover
-        : (pressed || keyboardFocused ? Theme.islandSurfaceActive
-            : (hovered ? Theme.islandSurfaceHover : Theme.islandSurface))
-    property color outlineColor: active || critical || (!bottomAccentEnabled && attention)
-        ? accentColor
-        : ((keyboardFocused || hovered) ? Theme.borderHover : Theme.borderDefault)
+    property color surfaceColor: hovered ? Theme.islandSurfaceHover : Theme.islandSurface
+    property color outlineColor: pressed || active
+        ? Theme.accentCyan
+        : (keyboardFocused || hovered ? Theme.borderHover : Theme.borderDefault)
 
     property bool hovered: hoverEnabled && hoverHandler.hovered
     implicitWidth: (contentContainer.implicitWidth + horizontalPadding * 2) * Theme.islandScale
@@ -132,36 +122,6 @@ Item {
         height: implicitHeight
         implicitWidth: childrenRect.width
         implicitHeight: childrenRect.height
-    }
-
-    Rectangle {
-        id: accent
-
-        anchors {
-            horizontalCenter: parent.horizontalCenter
-            bottom: parent.bottom
-            bottomMargin: 2
-        }
-
-        width: 20
-        height: 2
-        color: root.accentColor
-        radius: 1
-        opacity: root.accentVisible ? 1 : 0
-
-        Behavior on color {
-            ColorAnimation {
-                duration: MotionPreferences.duration(Theme.motionStateDuration)
-                easing.type: Theme.motionStateEasing
-            }
-        }
-
-        Behavior on opacity {
-            NumberAnimation {
-                duration: MotionPreferences.duration(Theme.motionStateDuration)
-                easing.type: Theme.motionStateEasing
-            }
-        }
     }
 
     HoverHandler {

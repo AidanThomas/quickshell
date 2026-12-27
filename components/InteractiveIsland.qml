@@ -13,10 +13,7 @@ FocusScope {
 
     property bool open: false
     property bool surfaceVisible: true
-    property bool bottomAccentEnabled: true
     property var disclosure: null
-    property bool attention: false
-    property bool critical: false
     property bool muted: false
     property bool loading: false
     property bool unavailable: false
@@ -80,12 +77,9 @@ FocusScope {
         verticalPadding: root.verticalPadding
         hoverEnabled: false
         surfaceVisible: root.surfaceVisible
-        bottomAccentEnabled: root.bottomAccentEnabled
         hovered: root.hovered
         active: root.effectiveOpen
         pressed: root.pressed
-        attention: root.attention
-        critical: root.critical
         keyboardFocused: root.keyboardFocused
         muted: root.muted
         loading: root.loading
