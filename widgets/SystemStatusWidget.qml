@@ -15,7 +15,8 @@ Item {
 
     readonly property alias disclosure: popup.lifecycle
     readonly property bool hasAttention: dispatchStatus.privacyIndicators.length > 0 || dispatchStatus.networkAlert.length > 0
-    readonly property bool needsSpace: hasAttention || dispatchStatus.trayItems.length > 0 || dispatchStatus.vpnConnected
+    readonly property bool needsSpace: hasAttention || dispatchStatus.trayItems.length > 0
+        || dispatchStatus.vpnConnected || !!dispatchStatus.powerDevice
     readonly property string statusDescription: {
         const conditions = dispatchStatus.privacyIndicators.map(indicator => indicator.label);
         if (dispatchStatus.networkAlert)
@@ -26,6 +27,12 @@ Item {
             conditions.push(dispatchStatus.networkTitle);
         if (dispatchStatus.vpnConnected)
             conditions.push(dispatchStatus.vpnName + " connected");
+        if (dispatchStatus.powerDevice) {
+            conditions.push(dispatchStatus.powerLabel + " " + dispatchStatus.batteryPercent + "% · "
+                + dispatchStatus.powerDescription);
+            if (dispatchStatus.batteryAlert)
+                conditions.push(dispatchStatus.batteryAlert);
+        }
         if (dispatchStatus.caffeineActive)
             conditions.push("Caffeine active");
         if (dispatchStatus.trayAlert)
@@ -85,6 +92,45 @@ Item {
             name: "system.vpn"
             iconSize: 14
             color: Theme.textPrimary
+        }
+
+        Row {
+            visible: !!dispatchStatus.powerDevice
+            anchors.verticalCenter: parent.verticalCenter
+            leftPadding: 3
+            spacing: 3
+
+            ShellIcon {
+                anchors.verticalCenter: parent.verticalCenter
+                name: {
+                    if (dispatchStatus.batteryCharging)
+                        return "system.batteryCharging";
+
+                    const percent = dispatchStatus.batteryPercent;
+                    if (percent <= 5)
+                        return "system.batteryEmpty";
+                    if (percent <= 25)
+                        return "system.batteryLow";
+                    if (percent <= 50)
+                        return "system.batteryMedium";
+                    if (percent < 95)
+                        return "system.batteryHigh";
+                    return "system.batteryFull";
+                }
+                iconSize: 16
+                color: chargeText.color
+            }
+
+            Text {
+                id: chargeText
+
+                anchors.verticalCenter: parent.verticalCenter
+                text: dispatchStatus.batteryPercent + "%"
+                font.family: Theme.fontFamily
+                font.pixelSize: 12
+                color: dispatchStatus.batteryCritical ? Theme.accentRed
+                    : dispatchStatus.batteryAlert ? Theme.accentAmber : Theme.textPrimary
+            }
         }
 
         Rectangle {

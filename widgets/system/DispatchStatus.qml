@@ -128,13 +128,14 @@ Item {
     readonly property bool bluetoothEnabled: Bluetooth.adapters.values.some(adapter => adapter.enabled)
     readonly property var powerDevice: {
         const display = UPower.displayDevice;
-        if (display.ready && (display.type === UPowerDeviceType.Ups
+        if (display?.ready && (display.type === UPowerDeviceType.Ups
                 || (display.type === UPowerDeviceType.Battery && display.isPresent)))
             return display;
         return UPower.devices.values.find(device => device.ready
             && (device.type === UPowerDeviceType.Ups || (device.isLaptopBattery && device.isPresent))) ?? null;
     }
     readonly property int batteryPercent: Math.round((powerDevice?.percentage ?? 0) * 100)
+    readonly property bool batteryCharging: powerDevice?.state === UPowerDeviceState.Charging
     readonly property string powerLabel: powerDevice?.type === UPowerDeviceType.Ups ? "UPS" : "Battery"
     readonly property bool batteryCritical: powerDevice !== null && batteryPercent <= 5
         && powerDevice.state === UPowerDeviceState.Discharging
