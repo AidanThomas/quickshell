@@ -23,9 +23,11 @@ Item {
     property color leadingSectionColor: "transparent"
 
     property color surfaceColor: hovered ? Theme.islandSurfaceHover : Theme.islandSurface
-    property color outlineColor: pressed || active
-        ? Theme.accentCyan
-        : (keyboardFocused || hovered ? Theme.borderHover : Theme.borderDefault)
+    property color stateOutlineColor: "transparent"
+    property color outlineColor: stateOutlineColor.a > 0
+        ? stateOutlineColor
+        : (pressed || active ? Theme.accentCyan
+            : (keyboardFocused || hovered ? Theme.borderHover : Theme.borderDefault))
 
     property bool hovered: hoverEnabled && hoverHandler.hovered
     implicitWidth: (contentContainer.implicitWidth + horizontalPadding * 2) * Theme.islandScale

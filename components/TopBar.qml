@@ -210,6 +210,7 @@ Item {
                         || topBar.rightSpace - topBar.rightBaseWidth >= topBar.notificationSpace + systemIsland.minimumSpace + Theme.islandGap))
 
                 disclosure: notificationWidget.disclosure
+                stateOutlineColor: notificationWidget.doNotDisturb ? Theme.accentBlue : "transparent"
                 secondaryActionEnabled: true
                 accessibleName: "Notifications"
                 accessibleDescription: notificationWidget.statusDescription ?? ""
@@ -232,6 +233,8 @@ Item {
                 id: volumeIsland
 
                 disclosure: volumeWidget.disclosure
+                stateOutlineColor: volumeWidget.inputMuted || volumeWidget.outputMuted
+                    ? Theme.accentAmber : "transparent"
                 wheelActionEnabled: volumeWidget.outputAvailable ?? false
                 accessibleName: "Audio"
                 accessibleDescription: volumeWidget.statusDescription ?? ""

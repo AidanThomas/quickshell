@@ -13,6 +13,7 @@ FocusScope {
 
     property bool open: false
     property bool surfaceVisible: true
+    property color stateOutlineColor: "transparent"
     property var disclosure: null
     property bool muted: false
     property bool loading: false
@@ -77,6 +78,7 @@ FocusScope {
         verticalPadding: root.verticalPadding
         hoverEnabled: false
         surfaceVisible: root.surfaceVisible
+        stateOutlineColor: root.stateOutlineColor
         hovered: root.hovered
         active: root.effectiveOpen
         pressed: root.pressed
