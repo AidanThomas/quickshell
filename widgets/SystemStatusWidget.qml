@@ -70,18 +70,26 @@ Item {
             spacing: 0
 
             ShellIcon {
+                readonly property real activityLevel: traffic.level(traffic.latest.upload)
+
                 name: "system.upload"
                 iconSize: 12
-                color: Theme.textPrimary
-                opacity: 0.65 + 0.35 * traffic.level(traffic.latest.upload)
+                color: traffic.latest.upload > 0
+                    ? Qt.tint(Theme.textMuted, Qt.alpha(Theme.accentBlue, 0.55 + 0.45 * activityLevel))
+                    : Theme.textMuted
+                opacity: 0.65 + 0.35 * activityLevel
                 Behavior on opacity { NumberAnimation { duration: MotionPreferences.duration(Theme.motionStateDuration) } }
             }
 
             ShellIcon {
+                readonly property real activityLevel: traffic.level(traffic.latest.download)
+
                 name: "system.download"
                 iconSize: 12
-                color: Theme.textPrimary
-                opacity: 0.65 + 0.35 * traffic.level(traffic.latest.download)
+                color: traffic.latest.download > 0
+                    ? Qt.tint(Theme.textMuted, Qt.alpha(Theme.accentCyan, 0.55 + 0.45 * activityLevel))
+                    : Theme.textMuted
+                opacity: 0.65 + 0.35 * activityLevel
                 Behavior on opacity { NumberAnimation { duration: MotionPreferences.duration(Theme.motionStateDuration) } }
             }
         }
