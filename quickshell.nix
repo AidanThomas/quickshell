@@ -1,9 +1,10 @@
-{ pinnedSource }:
+{ nixpkgs, pinnedSource }:
 { config, lib, pkgs, ... }:
 
 let
   cfg = config.my.quickshell;
-  quickshell = import ./quickshell-package.nix { inherit pkgs; };
+  quickshellPkgs = nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+  quickshell = import ./quickshell-package.nix { pkgs = quickshellPkgs; };
   configDir = if cfg.mode == "local" then cfg.localConfigDir else pinnedSource;
   command = "${lib.getExe quickshell} -p ${lib.escapeShellArg "${configDir}/shell.qml"}";
   hyprlandUsesLua = (config.wayland.windowManager.hyprland.configType or "hyprlang") == "lua";

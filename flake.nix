@@ -7,6 +7,7 @@
     { self, nixpkgs }:
     {
       homeManagerModules.default = import ./quickshell.nix {
+        inherit nixpkgs;
         pinnedSource = self.outPath;
       };
 

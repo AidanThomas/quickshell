@@ -28,9 +28,16 @@ The module starts Quickshell when Hyprland starts. Remove any existing Quickshel
 autostart entry before activating the module. Switching modes takes effect
 the next time Hyprland starts Quickshell.
 
-The module installs Quickshell with Qt Lottie support, CAVA, and curl from the
-host's Nixpkgs. Remove any separate Quickshell package or wrapper from
-your Home Manager package list when adopting the module.
+The module installs Quickshell and Qt Lottie from this flake's Nixpkgs input,
+and CAVA and curl from Home Manager's package set. To use the same Nixpkgs
+revision as your host's unstable input, add this alongside the input URL:
+
+```nix
+inputs.quickshell-config.inputs.nixpkgs.follows = "nixpkgs-unstable";
+```
+
+Use `"nixpkgs"` instead to follow your host's main package set. Remove any
+separate Quickshell package or wrapper when adopting the module.
 Configure optional integrations on the host, including PipeWire,
 NetworkManager, BlueZ, UPower, the wallpaper daemon, and the lockscreen's
 `hyprlock` PAM service.
