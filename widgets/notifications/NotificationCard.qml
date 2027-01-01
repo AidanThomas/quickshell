@@ -34,7 +34,7 @@ Rectangle {
     bottomLeftRadius: joined && joinedBottom ? Theme.popupRadius - 1 : radius
     bottomRightRadius: bottomLeftRadius
     color: cardMouse.containsMouse ? Theme.popupSurfaceRaised
-        : (joined ? (showTimestamp || joinedTop ? Theme.islandSurface : "transparent")
+        : (joined ? (showTimestamp ? Theme.islandSurface : "transparent")
             : (critical && showTimestamp
                 ? Qt.tint(Theme.islandSurfaceActive, Qt.rgba(Theme.accentRed.r, Theme.accentRed.g, Theme.accentRed.b, 0.12))
                 : Theme.islandSurfaceActive))

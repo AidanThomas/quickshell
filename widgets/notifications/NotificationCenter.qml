@@ -419,7 +419,7 @@ DisclosurePanel {
                         background: Rectangle {
                             bottomLeftRadius: Theme.popupRadius - 1
                             bottomRightRadius: Theme.popupRadius - 1
-                            color: overflowFooter.hovered ? Theme.popupSurfaceRaised : Theme.islandSurface
+                            color: overflowFooter.hovered ? Theme.popupSurfaceRaised : "transparent"
                         }
 
                         contentItem: Text {

@@ -67,24 +67,12 @@ DisclosurePopup {
     }
 
     DisclosureSurface {
-        id: surface
-
         anchors.fill: parent
         geometry: root.geometry
         revealProgress: root.revealProgress
         originEdge: root.originEdge
         connected: false
-        materialVisible: false
         padding: Math.round(16 * root.contentScale)
-
-        TechnicalSurface {
-            anchors.fill: parent
-            anchors.margins: -surface.padding
-            fillColor: Theme.islandSurface
-            outlineWidth: Theme.islandBorderWidth
-            outlineColor: Theme.borderDefault
-            radius: Theme.popupRadius
-        }
 
         Column {
             width: parent.width / root.contentScale

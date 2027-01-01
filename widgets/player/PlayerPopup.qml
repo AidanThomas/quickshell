@@ -43,19 +43,7 @@ DisclosurePopup {
                 width: popupContent.width - albumArt.width
                 height: parent.height
 
-                TechnicalSurface {
-                    // Extend behind the artwork so only the outer-right
-                    // corners are exposed; the centre seam remains square.
-                    x: -Theme.popupRadius
-                    width: parent.width + Theme.popupRadius
-                    height: parent.height
-                    fillColor: Theme.popupSurface
-                    outlineWidth: 0
-                    radius: Theme.popupRadius
-                }
-
                 Column {
-                    z: 1
                     anchors {
                         fill: parent
                         margins: 19
@@ -156,16 +144,6 @@ DisclosurePopup {
                     }
                 }
             }
-        }
-
-        TechnicalSurface {
-            z: 10
-            anchors.fill: parent
-            fillColor: "transparent"
-            outlineWidth: Theme.islandBorderWidth
-            outlineColor: Theme.borderHover
-            highlightVisible: false
-            radius: Theme.popupRadius
         }
     }
 }

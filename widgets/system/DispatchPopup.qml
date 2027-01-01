@@ -238,17 +238,7 @@ DisclosurePopup {
         revealProgress: popup.revealProgress
         originEdge: popup.originEdge
         connected: false
-        materialVisible: false
         padding: 12
-
-        TechnicalSurface {
-            anchors.fill: parent
-            anchors.margins: -surface.padding
-            fillColor: Theme.islandSurface
-            outlineWidth: Theme.islandBorderWidth
-            outlineColor: Theme.borderDefault
-            radius: Theme.popupRadius
-        }
 
         GridLayout {
             id: dispatchContent

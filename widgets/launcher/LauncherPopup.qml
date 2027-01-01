@@ -239,17 +239,7 @@ DisclosurePopup {
         revealProgress: root.revealProgress
         originEdge: root.originEdge
         connected: false
-        materialVisible: false
         padding: 12
-
-        TechnicalSurface {
-            anchors.fill: parent
-            anchors.margins: -12
-            fillColor: Theme.islandSurface
-            outlineWidth: Theme.islandBorderWidth
-            outlineColor: Theme.borderDefault
-            radius: Theme.popupRadius
-        }
 
         ColumnLayout {
             anchors.fill: parent
