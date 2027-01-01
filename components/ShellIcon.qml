@@ -82,8 +82,6 @@ Item {
     opacity: unavailable ? Theme.iconUnavailableOpacity : 1
 
     Image {
-        id: sourceImage
-
         anchors.centerIn: parent
         anchors.horizontalCenterOffset: root.opticalOffset.x
         anchors.verticalCenterOffset: root.opticalOffset.y

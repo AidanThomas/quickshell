@@ -92,7 +92,6 @@ Item {
             }
 
             WidgetIsland {
-                id: workspaceIsland
                 horizontalPadding: 4
 
                 keyboardFocused: workspacesWidget.activeFocus
@@ -125,8 +124,6 @@ Item {
             }
 
             WindowTitleIsland {
-                id: activeContextIsland
-
                 visible: topBar.layoutMode !== LayoutPolicy.Minimum
                 compact: topBar.layoutMode === LayoutPolicy.Compact
             }

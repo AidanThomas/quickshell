@@ -40,7 +40,6 @@ DisclosurePopup {
             }
 
             Item {
-                id: rackPanel
                 width: popupContent.width - albumArt.width
                 height: parent.height
 
@@ -64,7 +63,6 @@ DisclosurePopup {
                     spacing: 5
 
                     PlayerMetadata {
-                        id: metadata
                         player: root.player
                         width: parent.width
                     }
@@ -91,7 +89,6 @@ DisclosurePopup {
                         }
 
                         AudioVisualizerWidget {
-                            id: popupVisualizer
                             anchors {
                                 fill: parent
                                 leftMargin: 7
@@ -154,7 +151,6 @@ DisclosurePopup {
                     }
 
                     PlayerProgressControl {
-                        id: progressControl
                         player: root.player
                         width: parent.width
                     }

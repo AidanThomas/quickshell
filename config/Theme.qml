@@ -14,7 +14,6 @@ Singleton {
     readonly property color popupSurface: "#D9111621"
     readonly property color popupSurfaceRaised: "#E71C2230"
     readonly property color glassEdgeHighlight: "#30FFFFFF"
-    readonly property color glassSheen: "#14FFFFFF"
 
     // Borders
     readonly property color borderDefault: "#24FFFFFF"

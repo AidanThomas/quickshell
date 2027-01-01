@@ -90,8 +90,6 @@ DisclosurePopup {
             spacing: 10
 
             Item {
-                id: tabRow
-
                 Layout.fillWidth: true
                 Layout.preferredHeight: 38
 

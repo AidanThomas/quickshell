@@ -84,7 +84,6 @@ Column {
                 }
 
                 Rectangle {
-                    id: handle
                     width: 10
                     height: 10
                     radius: width / 2

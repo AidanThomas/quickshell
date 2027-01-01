@@ -34,11 +34,7 @@ QtObject {
     readonly property rect originTargetRect: internal.originTargetRect
     readonly property point originAnchorGlobal: internal.originAnchorGlobal
     readonly property point originAnchorTarget: internal.originAnchorTarget
-    readonly property rect desiredSurfaceRect: internal.desiredSurfaceRect
     readonly property rect surfaceRect: internal.surfaceRect
-    readonly property point surfaceOffset: Qt.point(surfaceRect.x - desiredSurfaceRect.x, surfaceRect.y - desiredSurfaceRect.y)
-    readonly property bool placementAdjusted: !root.fuzzyEqual(surfaceOffset.x, 0) || !root.fuzzyEqual(surfaceOffset.y, 0)
-    readonly property bool surfaceConstrained: !root.fuzzyEqual(surfaceRect.width, desiredSurfaceRect.width) || !root.fuzzyEqual(surfaceRect.height, desiredSurfaceRect.height)
     readonly property real connectorCenter: internal.connectorCenter
     readonly property rect connectorRect: internal.connectorRect
 

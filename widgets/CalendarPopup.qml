@@ -133,7 +133,6 @@ DisclosurePopup {
                     spacing: 2
 
                     IslandAction {
-                        id: todayButton
                         width: 30
                         height: 28
                         text: "Today"

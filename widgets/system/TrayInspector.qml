@@ -127,8 +127,6 @@ Item {
                     model: inspector.active ? SystemTray.items : null
 
                     TrayItemSelector {
-                        id: selector
-
                         required property SystemTrayItem modelData
                         trayItem: modelData
                         width: appList.width

@@ -55,7 +55,6 @@ FocusScope {
     readonly property int transitionDuration: 300
     readonly property real railContentWidth: workspaceEntries.length * indicatorSlotWidth
         + Math.max(0, workspaceEntries.length - 1) * indicatorSpacing
-    readonly property bool moving: transitionAnimation.running
     readonly property string activeDisplayNumber: activeWorkspaceIndex >= 0
         ? String(activeWorkspaceIndex + 1).padStart(2, "0")
         : "--"
@@ -236,18 +235,15 @@ FocusScope {
         }
 
         Item {
-            id: railContainer
             implicitWidth: root.railContentWidth + 8
             implicitHeight: 32
 
             Item {
-                id: workspaceLayer
                 x: 4
                 width: root.railContentWidth
                 height: parent.height
 
                 Repeater {
-                    id: workspacesRepeater
                     model: root.workspaceEntries
 
                     Item {

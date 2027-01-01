@@ -9,11 +9,8 @@ Singleton {
         Full
     }
 
-    readonly property int minimumSupportedWidth: 800
     readonly property int compactWidth: 960
     readonly property int fullWidth: 1280
-    readonly property real minimumSupportedScale: 1
-    readonly property real maximumSupportedScale: 2.5
 
     readonly property string preferredPrimaryName: (Quickshell.env("QUICKSHELL_PRIMARY_MONITOR") ?? "").trim()
 

@@ -59,8 +59,6 @@ Item {
         clip: true
 
         Item {
-            id: surfaceLayer
-
             x: -revealViewport.x
             y: -revealViewport.y
             width: root.width

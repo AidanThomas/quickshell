@@ -335,7 +335,6 @@ DisclosurePanel {
                             spacing: 0
 
                             Repeater {
-                                id: toastRepeater
                                 objectName: "notificationToastRepeater"
                                 model: toastModel
 

@@ -442,8 +442,6 @@ DisclosurePopup {
                     spacing: 3
 
                     Repeater {
-                        id: modeRepeater
-
                         onItemAdded: (index, item) => {
                             if (index === 0)
                                 modeRow.applicationsTab = item;

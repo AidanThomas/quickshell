@@ -91,7 +91,6 @@ Item {
     }
 
     Item {
-        id: content
         visible: root.spotifyAvailable
         anchors.fill: parent
         implicitHeight: 28
@@ -111,8 +110,6 @@ Item {
         }
 
         Column {
-            id: compactMetadata
-
             anchors {
                 left: parent.left
                 leftMargin: root.showVisualizer

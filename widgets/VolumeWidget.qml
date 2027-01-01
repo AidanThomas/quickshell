@@ -133,8 +133,6 @@ Item {
             }
 
             Text {
-                id: speakerVolume
-
                 anchors.verticalCenter: parent.verticalCenter
                 font.family: Theme.fontFamily
                 visible: !root.compact

@@ -5,8 +5,6 @@ import Quickshell
 import Quickshell.Wayland
 
 PanelWindow {
-    id: root
-
     required property ShellScreen output
 
     screen: output

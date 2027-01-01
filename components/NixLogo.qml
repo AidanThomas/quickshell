@@ -2,8 +2,6 @@ import QtQuick
 import Quickshell
 
 Image {
-    id: root
-
     property bool monochrome: true
     property real iconSize: 24
     readonly property string iconName: monochrome ? "nix-snowflake-white" : "nix-snowflake"

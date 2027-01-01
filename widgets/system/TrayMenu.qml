@@ -82,7 +82,6 @@ ColumnLayout {
             }
 
             Loader {
-                id: submenu
                 Layout.fillWidth: true
                 Layout.leftMargin: 14
                 active: !!entry.modelData && entry.modelData.hasChildren && root.expandedEntry === entry.modelData

@@ -1,8 +1,6 @@
 import qs.widgets
 
 WidgetIsland {
-    id: root
-
     property alias compact: titleWidget.compact
 
     hoverEnabled: false

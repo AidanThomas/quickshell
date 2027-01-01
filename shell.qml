@@ -7,8 +7,6 @@ import Quickshell
 import Quickshell.Wayland
 
 ShellRoot {
-    id: root
-
     Variants {
         model: Quickshell.screens
         PowerMenu {

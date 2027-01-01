@@ -179,8 +179,6 @@ PopupWindow {
     }
 
     property QtObject adapterState: QtObject {
-        id: state
-
         property bool mapped: false
     }
 

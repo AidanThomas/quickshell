@@ -150,10 +150,6 @@ Item {
         setQuiet(doNotDisturb ? 0 : -1);
     }
 
-    function requestPopupOpen(inputSource = DisclosureLifecycle.ProgrammaticInput): bool {
-        return notificationCenter.openHistory(inputSource);
-    }
-
     function togglePopup(inputSource = DisclosureLifecycle.ProgrammaticInput): bool {
         return notificationCenter.toggleHistory(inputSource);
     }
